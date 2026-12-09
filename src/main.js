@@ -14,13 +14,15 @@ import { drawBuilding, hitTest, maxCam, spaceRect, coinRect, coinVisible } from 
 import { advanceTutorial } from './core/tutorial.js';
 import { drawHint, updateMural } from './ui/mural.js';
 import { getSelection, selectionRevision } from './ui/selection.js';
+import { bindKeyboard, drawCursor } from './ui/keyboard.js';
+import { baseFloorOf, roomAt } from './core/grid.js';
 import { drawSelection, roomRect } from './render/selection.js';
 import { drawRings } from './render/rings.js';
 import { loadPrefs } from './core/prefs.js';
 import { diffAway, snapshot } from './core/away.js';
 import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
 import { bindInput } from './ui/input.js';
-import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
+import { closeSheet, isSheetOpen, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
 import { updateMissions } from './core/missions.js';
@@ -88,6 +90,19 @@ bindInput(canvas, {
       emit(hit.room ? 'tapRoom' : 'uiOpen', hit.room ? { type: hit.room.type, building: !!hit.room.building } : {});
       openSheet(B, state, hit.floor, hit.cell);
     } else { closeSheet(); emit('uiClose'); }
+  },
+});
+
+// teclado: Enter abre o mesmo que o toque abriria
+bindKeyboard(canvas, {
+  getCtx: () => ({ B, state, view }),
+  isOpen: isSheetOpen,
+  close: () => { closeSheet(); emit('uiClose'); },
+  status: document.getElementById('kbd-status'),
+  open: (floor, cell) => {
+    const room = cell >= 0 ? roomAt(B, state, floor, cell) : null;
+    emit(room ? 'tapRoom' : 'uiOpen', room ? { type: room.type, building: !!room.building } : {});
+    openSheet(B, state, room ? baseFloorOf(state, room) : floor, room ? room.x : cell, { focus: true });
   },
 });
 
@@ -211,6 +226,8 @@ function frame(now) {
   keepSelectionInView();
   if (getSelection()) drawSelection(ctx, B, state, view, getSelection(), tNow);
   else drawHint(ctx, B, state, view, tNow);
+  drawCursor(ctx, B, state, view, tNow);
+  fx.reduced = calm; // a opção do menu vale também para partículas e tremida
   drawFx(ctx, B, state, view);
   updateMural(B, state);
   updateHud(B, state);

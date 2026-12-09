@@ -72,16 +72,17 @@ function refreshCore() {
   if (f.innerHTML !== html) f.innerHTML = html;
 }
 
-export function openSheet(B, state, floor, cell) {
+export function openSheet(B, state, floor, cell, { focus = false } = {}) {
   ctx = { B, state };
   current = { floor, cell };
-  if (cell < 0) { clearSelection(); shownKind = 'nucleo'; return renderCore(); }
+  if (cell < 0) { clearSelection(); shownKind = 'nucleo'; renderCore(); if (focus) el().querySelector('.build-elev')?.focus(); return; }
   const room = roomHere();
   const prev = getSelection();
   // espaço livre: fica selecionado; a sala já escolhida continua valendo se couber no novo vão
   const keep = !room && prev?.type && !previewBuild(B, state, floor, cell, prev.type).reason?.startsWith('Não cabe') ? prev.type : null;
   if (room) clearSelection(); else setSelection({ floor, cell, type: keep });
   render();
+  if (focus) el().querySelector('.opt:not([aria-disabled=true]), .close')?.focus();
 }
 
 const roomHere = () => roomAt(ctx.B, ctx.state, current.floor, current.cell);
@@ -282,3 +283,5 @@ export function refreshSheet() {
   if (p.innerHTML !== text) p.innerHTML = text;
   refreshActions();
 }
+
+export const isSheetOpen = () => !!current;
