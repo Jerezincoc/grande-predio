@@ -5,8 +5,12 @@ import { load, save, wipe } from './core/save.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { unlockedTypes } from './core/residents.js';
-import { fmtDuration, fmtMoney } from './core/format.js';
+import { floorCost } from './core/econ.js';
+import { fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
+import { loadPrefs } from './core/prefs.js';
+import { diffAway, snapshot } from './core/away.js';
+import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
 import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
@@ -18,9 +22,14 @@ const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 aceler
 // ----- estado: carrega o save e aplica o tempo offline
 let state = load(B, localStorage) ?? createState(B);
 let lastWall = Date.now();
+const prefs = loadPrefs(localStorage);
+applyPrefs(prefs);
 function catchUp(seconds) {
+  const before = snapshot(state);
   const r = applyOffline(B, state, seconds);
-  if (r) toast(`Enquanto você estava fora (${fmtDuration(r.seconds)}): +$ ${fmtMoney(r.earned)}`);
+  if (!r) return;
+  if (r.seconds >= 60) showAway(diffAway(before, snapshot(state), r));
+  else toast(`Enquanto você estava fora: +$ ${fmtMoney(r.earned)}`);
 }
 if (state.savedAt) catchUp((Date.now() - state.savedAt) / 1000);
 
@@ -59,18 +68,29 @@ bindInput(canvas, {
   },
 });
 
-document.getElementById('btn-floor').addEventListener('click', () => { buildFloor(B, state); });
-document.getElementById('btn-reset').addEventListener('click', () => {
-  if (!confirm('Apagar o progresso e recomeçar?')) return;
-  wipe(localStorage);
-  state = createState(B);
-  known = new Set(unlockedTypes(B, state));
-  view.cam = 0;
-  closeSheet();
+document.getElementById('btn-floor').addEventListener('click', () => {
+  const r = buildFloor(B, state);
+  if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(floorCost(B, state.floors.length + 1) - state.money)))} para o andar.` : r.reason);
 });
 
 // ----- salvar
-const persist = () => save(localStorage, state, Date.now());
+let warnedSave = false;
+const persist = () => {
+  const ok = save(localStorage, state, Date.now());
+  if (!ok && !warnedSave) { warnedSave = true; toast('Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000); }
+  if (ok) warnedSave = false;
+  return ok;
+};
+bindMenu({
+  prefs, storage: localStorage, toast, saveNow: persist, lastSavedAt: () => state.savedAt,
+  wipe() {
+    wipe(localStorage);
+    state = createState(B);
+    known = new Set(unlockedTypes(B, state));
+    view.cam = 0;
+    closeSheet();
+  },
+});
 setInterval(persist, B.save.intervalSeconds * 1000);
 window.addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => {
@@ -101,7 +121,7 @@ function frame(now) {
 
   ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  drawBuilding(ctx, B, state, view, now / 1000);
+  drawBuilding(ctx, B, state, view, isMotionReduced() ? 0 : now / 1000);
   updateHud(B, state);
   refreshSheet();
   requestAnimationFrame(frame);

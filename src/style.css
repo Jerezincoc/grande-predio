@@ -7,9 +7,9 @@
 html, body { margin: 0; height: 100%; background: var(--tinta); color: var(--creme); overscroll-behavior: none; }
 #app { display: flex; flex-direction: column; height: 100dvh; max-width: 760px; margin: 0 auto; position: relative; }
 button { font: inherit; color: var(--creme); background: var(--tinta-2); border: 2px solid var(--linha); padding: 10px 14px; min-height: 44px; cursor: pointer; border-radius: 2px; }
-button:hover:not(:disabled) { border-color: var(--ambar); }
-button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, summary:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+button:hover:not(:disabled):not([aria-disabled=true]) { border-color: var(--ambar); }
+button:disabled, button[aria-disabled=true] { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 #hud { display: flex; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: var(--tinta-2); border-bottom: 2px solid var(--linha); font-variant-numeric: tabular-nums; }
 #hud .lbl { color: #b9a98f; font-size: 12px; display: block; }
 #money, .hud-time #clock { color: var(--ambar); font-size: 20px; }
@@ -20,8 +20,6 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--ambar); o
 #dock { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--tinta-2); border-top: 2px solid var(--linha); }
 #btn-floor { flex: 1; text-align: left; }
 #btn-floor strong { color: var(--ambar); }
-details#menu summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border: 2px solid var(--linha); cursor: pointer; list-style: none; }
-details#menu[open] { position: relative; } details#menu[open] button { position: absolute; right: 0; bottom: 52px; white-space: nowrap; }
 #sheet { max-height: 45dvh; overflow-y: auto; background: var(--tinta); border-top: 3px solid var(--ambar); padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 0 rgba(0,0,0,.25); }
 #sheet h2 { margin: 0 0 8px; font-weight: normal; font-size: 18px; }
 #sheet p { margin: 4px 0 10px; color: #d8c7a8; }
@@ -36,3 +34,22 @@ details#menu[open] { position: relative; } details#menu[open] button { position:
 @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1ms; } }
 .hud-res { text-align: center; } .hud-res strong { font-weight: normal; }
 .bar { height: 4px; background: var(--linha); margin-top: 2px; } .bar i { display: block; height: 100%; background: var(--creme); }
+
+.dim { color: #b9a98f; }
+#btn-menu { align-self: stretch; }
+dialog { background: var(--tinta); color: var(--creme); border: 3px solid var(--ambar); padding: 18px; width: min(92vw, 420px); max-height: 88dvh; overflow-y: auto; border-radius: 0; }
+dialog::backdrop { background: rgba(20, 12, 14, .72); }
+dialog h2 { margin: 0 0 8px; font-weight: normal; font-size: 20px; }
+dialog p { margin: 6px 0 12px; line-height: 1.4; }
+dialog .close { width: 100%; margin-top: 14px; }
+.cfg-list { display: grid; gap: 10px; }
+.cfg-toggle { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 6px 2px; cursor: pointer; }
+.cfg-toggle input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--ambar); flex: none; }
+.cfg-toggle small { display: block; color: #b9a98f; font-size: 13px; }
+button.danger { border-color: var(--terracota); }
+.row { display: flex; gap: 10px; } .row button { flex: 1; }
+#back-body ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
+#back-body .big { color: var(--ambar); font-size: 24px; }
+html[data-texto=grande] #sheet, html[data-texto=grande] #dock, html[data-texto=grande] dialog { font-size: 1.25em; }
+html[data-movimento=reduzido] .float { animation-duration: 1ms; }
+html[data-movimento=reduzido] * { scroll-behavior: auto !important; }

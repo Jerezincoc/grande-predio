@@ -20,11 +20,31 @@
     <section id="sheet" hidden aria-live="polite"></section>
     <footer id="dock">
       <button id="btn-floor" type="button"></button>
-      <details id="menu"><summary>Menu</summary>
-        <button id="btn-reset" type="button">Reiniciar jogo</button>
-      </details>
+      <button id="btn-menu" type="button" aria-haspopup="dialog">Menu</button>
     </footer>
     <div id="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="dlg-config" aria-labelledby="cfg-title">
+      <h2 id="cfg-title">Menu</h2>
+      <p id="cfg-saved" class="dim"></p>
+      <div class="cfg-list">
+        <button id="cfg-save" type="button">Salvar agora</button>
+        <label class="cfg-toggle"><input id="cfg-reduce" type="checkbox"> <span>Reduzir movimento<small>Para as animações do prédio e das moedas.</small></span></label>
+        <label class="cfg-toggle"><input id="cfg-big" type="checkbox"> <span>Letras maiores<small>Aumenta o texto dos menus.</small></span></label>
+        <div id="cfg-wipe-box">
+          <button id="cfg-wipe" type="button" class="danger">Apagar progresso</button>
+          <div id="cfg-wipe-ask" hidden>
+            <p>Isso apaga o prédio, o dinheiro e os moradores deste aparelho. Não dá para desfazer.</p>
+            <div class="row"><button id="cfg-wipe-no" type="button">Voltar</button><button id="cfg-wipe-yes" type="button" class="danger">Apagar tudo</button></div>
+          </div>
+        </div>
+      </div>
+      <button id="cfg-close" type="button" class="close">Fechar</button>
+    </dialog>
+    <dialog id="dlg-back" aria-labelledby="back-title">
+      <h2 id="back-title">Bem-vindo de volta</h2>
+      <div id="back-body"></div>
+      <button id="back-ok" type="button" class="close">Seguir</button>
+    </dialog>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>
