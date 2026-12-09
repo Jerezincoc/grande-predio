@@ -2,6 +2,7 @@ import { buildFloor, collectRoom } from './core/actions.js';
 import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
+import { safeStorage } from './core/storage.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { collection, incomePerSecond } from './core/econ.js';
@@ -22,7 +23,8 @@ const params = new URLSearchParams(location.search);
 const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 acelera o jogo para testar
 
 // ----- estado: carrega o save e aplica o tempo offline
-let state = load(B, localStorage) ?? createState(B);
+const storage = safeStorage();
+let state = load(B, storage) ?? createState(B);
 let lastWall = Date.now();
 function catchUp(seconds) {
   const r = applyOffline(B, state, seconds);
@@ -70,7 +72,7 @@ bindInput(canvas, {
 document.getElementById('btn-floor').addEventListener('click', () => { buildFloor(B, state); });
 document.getElementById('btn-reset').addEventListener('click', () => {
   if (!confirm('Apagar o progresso e recomeçar?')) return;
-  wipe(localStorage);
+  wipe(storage);
   state = createState(B);
   known = new Set(unlockedTypes(B, state));
   view.cam = 0;
@@ -78,7 +80,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 });
 
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
-initAudio({ storage: localStorage, getPhase: () => phaseOf(B, state.time) });
+initAudio({ storage, getPhase: () => phaseOf(B, state.time) });
 wireAudio();
 wireFx(() => ({ B, state, view }));
 fx.lite = () => engine.settings.lite;
@@ -95,7 +97,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') 
 document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
 
 // ----- salvar
-const persist = () => save(localStorage, state, Date.now());
+const persist = () => save(storage, state, Date.now());
 setInterval(persist, B.save.intervalSeconds * 1000);
 window.addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => {

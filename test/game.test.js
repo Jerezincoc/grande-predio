@@ -262,3 +262,32 @@ describe('offline e save', () => {
     expect(migrate(B, { version: 4 })).toBeNull();
   });
 });
+
+describe('save adulterado', () => {
+  const put = (obj) => { const st = memStorage(); st.setItem('grande-predio:save', JSON.stringify(obj)); return st; };
+  const base = () => ({ version: 4, time: 100, money: 50, builders: 1, nextJobId: 1, nextRoomId: 2, resident: { xp: 0, level: 1 }, floors: [{ rooms: [] }], jobs: [], stats: { earned: 0 }, savedAt: 1 });
+  it('andar sem lista de salas e sala de tipo desconhecido não travam o jogo', () => {
+    const a = load(B, put({ ...base(), floors: [{}] }));
+    expect(a.floors[0].rooms).toEqual([]);
+    const b = load(B, put({ ...base(), floors: [{ rooms: [{ id: 1, type: 'fantasma', x: 0 }, { id: 2, type: 'apto', x: 0 }, { id: 3, type: 'apto', x: 99 }] }] }));
+    expect(b.floors[0].rooms.map((r) => r.id)).toEqual([2]);
+    expect(b.floors[0].rooms[0]).toMatchObject({ stock: 0, level: 1 });
+  });
+  it('números inválidos e obras quebradas são corrigidos', () => {
+    const s = load(B, put({ ...base(), money: -5, jobs: [{}, { id: 1, kind: 'floor', floor: 2, remaining: 5, total: 10 }] }));
+    expect(s.money).toBe(0);
+    expect(s.jobs).toHaveLength(1);
+  });
+});
+
+describe('cópia do save ilegível', () => {
+  it('guarda o texto original antes de recomeçar', () => {
+    const st = memStorage();
+    st.setItem('grande-predio:save', '{"version":99,"x":1}');
+    expect(load(B, st)).toBeNull();
+    expect(st.getItem('grande-predio:save-backup')).toBe('{"version":99,"x":1}');
+    st.setItem('grande-predio:save', '{lixo');
+    expect(load(B, st)).toBeNull();
+    expect(st.getItem('grande-predio:save-backup')).toBe('{lixo');
+  });
+});

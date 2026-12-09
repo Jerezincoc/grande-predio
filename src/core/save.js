@@ -1,4 +1,5 @@
 import { SAVE_VERSION, createState } from './state.js';
+import { sanitize } from './sanitize.js';
 
 export const SAVE_KEY = 'grande-predio:save';
 
@@ -34,13 +35,20 @@ export function save(storage, state, nowMs) {
   }
 }
 
+function backup(storage, text) {
+  try { storage.setItem(`${SAVE_KEY}-backup`, text); } catch { /* sem espaço: segue sem cópia */ }
+}
+
 export function load(B, storage) {
   try {
     const text = storage.getItem(SAVE_KEY);
-    return text ? migrate(B, JSON.parse(text)) : null;
+    const m = text ? migrate(B, JSON.parse(text)) : null;
+    if (text && !m) backup(storage, text); // save ilegível: guarda cópia antes que o próximo salvamento o sobrescreva
+    return m && sanitize(B, m);
   } catch {
+    try { const t = storage.getItem(SAVE_KEY); if (t) backup(storage, t); } catch { /* ignora */ }
     return null;
   }
 }
 
-export const wipe = (storage) => storage.removeItem(SAVE_KEY);
+export const wipe = (storage) => { storage.removeItem(SAVE_KEY); storage.removeItem(`${SAVE_KEY}-backup`); };
