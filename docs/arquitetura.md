@@ -31,6 +31,9 @@ Sem Central de Cobrança, cada sala guarda a renda (`room.stock`, teto de `colle
 ## Moradores
 `core/residents.js`. Moradores = soma de `people` das moradias prontas (`housing: true`). Eles acumulam experiência com o tempo (1 por morador por segundo) e sobem de nível (`residents` em balance.json), o que dá bônus de renda. Cada sala pode ter `unlock: { residents, residentLevel }`; o menu de construção mostra o que falta e o jogo avisa quando algo é liberado. Save versão 4 (migra a 3).
 
+## Salas de vários andares
+Uma sala tem `cells` (largura) e `height` (andares, padrão 1) em balance.json; o mercado é 4 espaços × 2 andares. Ela é guardada no andar de baixo; o de cima precisa existir e estar livre nos mesmos espaços, e `grid.roomAt` enxerga a sala nos dois andares. A parte de cima é placeholder (repete o sprite, a P4 desenha a sala alta inteira).
+
 ## Lacunas conhecidas (viram PRs pequenos)
 - Só existem arte de apartamento (noite) e padaria (dia): faltam escritório, lobby/térreo e variantes por fase (hoje a fase só escurece a cena por cima). Depende da P4.
 - Sem contratar pedreiro, sem subsolo/energia, estrelas e reformas: aguardam a economia (P5).

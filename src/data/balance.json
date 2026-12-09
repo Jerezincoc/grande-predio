@@ -67,8 +67,8 @@
       }
     },
     "mercado": {
-      "label": "Mercado (4×2)",
-      "cells": 8,
+      "label": "Mercado (2 andares)",
+      "cells": 4,
       "art": "padaria",
       "baseCost": 600,
       "rate": 1.12,
@@ -83,7 +83,8 @@
       "unlock": {
         "residents": 12,
         "residentLevel": 2
-      }
+      },
+      "height": 2
     },
     "lobby": {
       "label": "Lobby",

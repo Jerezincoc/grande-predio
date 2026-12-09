@@ -22,13 +22,13 @@ export function openSheet(B, state, floor, cell) {
   render();
 }
 
-const roomHere = () => roomAt(ctx.B, ctx.state.floors[current.floor - 1], current.cell);
+const roomHere = () => roomAt(ctx.B, ctx.state, current.floor, current.cell);
 const kindOf = (room) => (!room ? 'vazia' : room.building ? 'obra' : 'pronta');
 
 function describe(B, state, floor, room) {
   const r = B.rooms[room.type];
   const job = state.jobs.find((j) => j.kind === 'room' && j.roomId === room.id);
-  const head = `<strong>${r.label}</strong> · ${r.cells} espaços`;
+  const head = `<strong>${r.label}</strong> · ${r.cells} espaços${r.height > 1 ? ` × ${r.height} andares` : ''}`;
   if (room.building) {
     return `${head}<br>Em obra: ${fmtDuration(job ? job.remaining : 0)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}.`;
   }
@@ -71,7 +71,7 @@ function render() {
   root.hidden = false;
   const head = `<h2>Andar ${floor}</h2>`;
   if (!room) {
-    const run = freeRun(B, state.floors[floor - 1], cell);
+    const run = freeRun(B, state, floor, cell);
     root.innerHTML = head + `<p>${run.end - run.start} espaços livres aqui. O que vai funcionar?</p><div class="opts"></div>`;
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
@@ -81,7 +81,7 @@ function render() {
       b.type = 'button';
       b.className = 'opt';
       b.dataset.type = type;
-      b.dataset.info = `· ${r.cells} esp. · ${fmtDuration(roomTime(B, state, floor, type))}`;
+      b.dataset.info = `· ${r.cells} esp.${r.height > 1 ? ` × ${r.height} andares` : ''} · ${fmtDuration(roomTime(B, state, floor, type))}`;
       b.innerHTML = `<span>${r.label} <small></small></span><b></b>`;
       b.addEventListener('click', () => {
         if (buildRoom(B, state, floor, cell, type).ok) closeSheet();
@@ -123,9 +123,10 @@ function refreshOptions() {
   for (const b of el().querySelectorAll('.opt')) {
     const cost = roomCost(B, state, current.floor, b.dataset.type);
     b.querySelector('b').textContent = `$ ${fmtMoney(cost)}`;
-    const lock = lockReason(B, state, b.dataset.type);
-    b.querySelector('small').textContent = lock ? `· ${lock}` : b.dataset.info;
-    b.disabled = !canBuildRoom(B, state, current.floor, current.cell, b.dataset.type).ok;
+    const check = canBuildRoom(B, state, current.floor, current.cell, b.dataset.type);
+    const why = lockReason(B, state, b.dataset.type) ?? (check.reason?.startsWith('Dinheiro') ? null : check.reason);
+    b.querySelector('small').textContent = !check.ok && why ? `· ${why}` : b.dataset.info;
+    b.disabled = !check.ok;
   }
 }
 
