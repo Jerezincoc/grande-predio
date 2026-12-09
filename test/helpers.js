@@ -1,4 +1,5 @@
 import { BALANCE } from '../src/core/balance.js';
+import { levelOf } from '../src/core/grid.js';
 import { createState } from '../src/core/state.js';
 import { finishedTutorial } from '../src/core/tutorial.js';
 
@@ -16,6 +17,6 @@ export const memStorage = () => {
 /** Coloca uma sala pronta direto no estado (sem passar pela obra). */
 export function addRoom(state, floor, type, x, extra = {}) {
   const room = { id: state.nextRoomId++, type, x, building: false, stock: 0, level: 1, ...extra };
-  state.floors[floor - 1].rooms.push(room);
+  levelOf(state, floor).rooms.push(room);
   return room;
 }

@@ -1,13 +1,14 @@
 import { newTutorial } from './tutorial.js';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /**
  * Estado do jogo: só dados simples (serializável em JSON).
  * floors[i] é o andar i+1 (o térreo é o andar 1). rooms: [{ id, type, x, building, stock, level }] (stock = renda ainda não coletada; level = nível,
  * usado pela Central de Cobrança), com x = primeiro
  * espaço da sala na grade (ver grid.js).
- * jobs é a fila de obras: { id, kind: 'floor'|'room', floor, roomId?, remaining, total }.
+ * jobs é a fila de obras: { id, kind: 'floor'|'room'|'dig', floor, roomId?, remaining, total }; floor negativo = subsolo (-1 = B1);
+ * kind 'dig' é a escavação do subsolo `floor` (negativo).
  */
 export function createState(B) {
   return {
@@ -19,6 +20,8 @@ export function createState(B) {
     nextRoomId: 1,
     resident: { xp: 0, level: 1 },
     floors: [{ rooms: [] }],
+    basements: [], // subsolos: basements[0] é o B1 (piso -1); cada um tem rooms como um andar
+
     jobs: [],
     gems: 0,
     shop: { queue: 0, deposit: 0 }, // compras com gemas (vagas extras de fila e depósitos de ausência)

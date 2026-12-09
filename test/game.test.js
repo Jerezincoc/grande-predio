@@ -3,6 +3,7 @@ import { buildFloor, buildRoom, canBuildFloor, collectRoom, hireBuilder, upgrade
 import { collection, floorCost, incomePerSecond, roomCost, stockCap, totalCapacity } from '../src/core/econ.js';
 import { lockReason, residentCount, unlockedTypes, xpNeeded } from '../src/core/residents.js';
 import { applyOffline } from '../src/core/offline.js';
+import { SAVE_VERSION } from '../src/core/state.js';
 import { load, migrate, save, saveGame } from '../src/core/save.js';
 import { diffAway, snapshot } from '../src/core/away.js';
 import { advance } from '../src/core/sim.js';
@@ -178,7 +179,7 @@ describe('coleta e Central de Cobrança', () => {
     delete old.floors[0].rooms[0].stock;
     delete old.floors[0].rooms[0].level;
     const back = migrate(B, old);
-    expect(back.version).toBe(7);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.tutorial.step).toBeGreaterThan(0); // save antigo não repete o tutorial
     expect(back.resident).toEqual({ xp: 0, level: 1 });
     expect(back.floors[0].rooms[0]).toMatchObject({ type: 'apto', stock: 0, level: 1 });
@@ -201,7 +202,7 @@ describe('moradores', () => {
     expect(lockReason(B, s, 'banca')).toBeNull();
     expect(buildRoom(B, s, 1, 4, 'banca').ok).toBe(true);
     expect(unlockedTypes(B, s)).toContain('banca');
-    expect(unlockedTypes(B, s)).not.toContain('gerador'); // wip: sem mecânica ainda
+    expect(unlockedTypes(B, s)).toContain('gerador'); // subsolo e serviços já são jogáveis (sem wip)
   });
   it('convivência dá experiência, sobe de nível e aumenta a renda', () => {
     const s = newState();
@@ -393,7 +394,7 @@ describe('persistência', () => {
   it('save v5 antigo migra até a versão atual sem perder nada', () => {
     const old = { ...newState(), version: 5 }; delete old.rev; delete old.gems; delete old.missions; delete old.shop;
     const m = migrate(B, old);
-    expect(m.version).toBe(7);
+    expect(m.version).toBe(SAVE_VERSION);
     expect(m.rev).toBe(0);
     expect(m.gems).toBe(0);
     expect(m.missions.done).toEqual([]);
