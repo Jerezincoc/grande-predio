@@ -2,10 +2,10 @@
 
 function complete(B, state, job) {
   if (job.kind === 'floor') {
-    state.floors.push({ slots: Array(B.slotsPerFloor).fill(null) });
+    state.floors.push({ rooms: [] });
   } else {
-    const slot = state.floors[job.floor - 1].slots[job.slot];
-    if (slot) slot.building = false;
+    const room = state.floors[job.floor - 1].rooms.find((r) => r.id === job.roomId);
+    if (room) room.building = false;
   }
 }
 

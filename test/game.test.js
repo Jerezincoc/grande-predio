@@ -12,9 +12,9 @@ describe('construção', () => {
     const cost = roomCost(B, s, 1, 'apto');
     expect(buildRoom(B, s, 1, 0, 'apto').ok).toBe(true);
     expect(s.money).toBe(B.startMoney - cost);
-    expect(s.floors[0].slots[0].building).toBe(true);
+    expect(s.floors[0].rooms[0].building).toBe(true);
     advance(B, s, B.rooms.apto.baseTime + 1);
-    expect(s.floors[0].slots[0].building).toBe(false);
+    expect(s.floors[0].rooms[0].building).toBe(false);
     expect(s.jobs).toHaveLength(0);
     const before = s.money;
     advance(B, s, 10);
@@ -23,10 +23,10 @@ describe('construção', () => {
   it('recusa vaga ocupada, sala inexistente e falta de dinheiro', () => {
     const s = newState();
     buildRoom(B, s, 1, 0, 'apto');
-    expect(buildRoom(B, s, 1, 0, 'apto').ok).toBe(false);
+    expect(buildRoom(B, s, 1, 1, 'apto').ok).toBe(false); // espaço 1 já é da primeira sala
     expect(buildRoom(B, s, 9, 0, 'apto').ok).toBe(false);
     s.money = 1;
-    expect(buildRoom(B, s, 1, 1, 'loja').ok).toBe(false);
+    expect(buildRoom(B, s, 1, 6, 'loja').ok).toBe(false);
   });
   it('constrói andar novo, um por vez', () => {
     const s = newState({ money: 1000 });
@@ -40,13 +40,13 @@ describe('construção', () => {
   it('um pedreiro faz uma obra por vez; dois fazem duas', () => {
     const a = newState({ money: 1000 });
     buildRoom(B, a, 1, 0, 'apto');
-    buildRoom(B, a, 1, 1, 'apto');
+    buildRoom(B, a, 1, 4, 'apto');
     advance(B, a, B.rooms.apto.baseTime + 0.5);
     expect(a.jobs).toHaveLength(1);
     const b = newState({ money: 1000 });
     hireBuilder(B, b, 0);
     buildRoom(B, b, 1, 0, 'apto');
-    buildRoom(B, b, 1, 1, 'apto');
+    buildRoom(B, b, 1, 4, 'apto');
     advance(B, b, B.rooms.apto.baseTime * 1.1 + 0.5);
     expect(b.jobs).toHaveLength(0);
   });
@@ -63,11 +63,46 @@ describe('construção', () => {
   });
 });
 
+describe('grade de 12 espaços', () => {
+  const rooms = (s) => s.floors[0].rooms.map((r) => [r.type, r.x]);
+  it('salas ocupam vários espaços e não se sobrepõem', () => {
+    const s = newState({ money: 1e6 });
+    expect(buildRoom(B, s, 1, 0, 'familiar').ok).toBe(true); // 5 espaços: 0..4
+    expect(buildRoom(B, s, 1, 3, 'apto').ok).toBe(false); // espaço 3 ocupado
+    expect(buildRoom(B, s, 1, 5, 'loja').ok).toBe(true);
+  });
+  it('desliza para a esquerda para caber no vão', () => {
+    const s = newState({ money: 1e6 });
+    buildRoom(B, s, 1, 0, 'familiar'); // 0..4, vão 5..11 = 7 espaços
+    buildRoom(B, s, 1, 10, 'loja'); // 4 espaços tocando o espaço 10: desliza para x=8
+    expect(rooms(s)).toContainEqual(['loja', 8]);
+  });
+  it('recusa o que não cabe no vão', () => {
+    const s = newState({ money: 1e6 });
+    buildRoom(B, s, 1, 0, 'familiar');
+    expect(buildRoom(B, s, 1, 5, 'mercado').ok).toBe(false); // vão de 7, mercado pede 8
+  });
+  it('lobby só no térreo e só um', () => {
+    const s = newState({ money: 1e6 });
+    s.floors.push({ rooms: [] });
+    expect(buildRoom(B, s, 2, 0, 'lobby').ok).toBe(false);
+    expect(buildRoom(B, s, 1, 0, 'lobby').ok).toBe(true);
+    expect(buildRoom(B, s, 1, 6, 'lobby').ok).toBe(false);
+  });
+  it('as salas somam no máximo 12 espaços por andar', () => {
+    const s = newState({ money: 1e9 });
+    for (let c = 0; c < 12; c++) buildRoom(B, s, 1, c, 'apto');
+    const used = s.floors[0].rooms.reduce((n, r) => n + B.rooms[r.type].cells, 0);
+    expect(used).toBeLessThanOrEqual(B.cellsPerFloor);
+    expect(used).toBe(12);
+  });
+});
+
 describe('offline e save', () => {
   it('offline rende pela taxa reduzida e respeita o teto', () => {
     const mk = () => {
       const s = newState();
-      s.floors[0].slots[0] = { type: 'apto', building: false };
+      s.floors[0].rooms.push({ id: 1, type: 'apto', x: 0, building: false });
       return s;
     };
     const on = mk();
@@ -93,6 +128,7 @@ describe('offline e save', () => {
     st.setItem('grande-predio:save', '{lixo');
     expect(load(B, st)).toBeNull();
     expect(migrate(B, { version: 99, floors: [{}], jobs: [], money: 1, time: 0 })).toBeNull();
-    expect(migrate(B, { version: 1 })).toBeNull();
+    expect(migrate(B, { version: 1, floors: [{}], jobs: [], money: 1, time: 0 })).toBeNull();
+    expect(migrate(B, { version: 2 })).toBeNull();
   });
 });

@@ -23,10 +23,11 @@ tools/sprites/      gerador de sprites (P4)
 ```
 
 ## O que já funciona
-Térreo com 3 vagas, construir andar (esqueleto) e salas (apartamento, padaria), fila de obras com pedreiros anônimos (a vaga em obra mostra a cena de obra), renda com ciclo dia/noite (loja rende menos à noite), save em `localStorage`, ganho offline, ajuste de céu/luz por fase.
+Térreo com grade de 12 espaços, salas de 2 a 8 espaços (`cells` em balance.json), construir andar (esqueleto) e salas (apartamento, padaria), fila de obras com pedreiros anônimos (a vaga em obra mostra a cena de obra), renda com ciclo dia/noite (loja rende menos à noite), save em `localStorage`, ganho offline, ajuste de céu/luz por fase.
 
 ## Lacunas conhecidas (viram PRs pequenos)
 - Só existem arte de apartamento (noite) e padaria (dia): faltam escritório, lobby/térreo e variantes por fase (hoje a fase só escurece a cena por cima). Depende da P4.
 - Sem contratar pedreiro, sem subsolo/energia, estrelas e reformas: aguardam a economia (P5).
 - Fontes e UI são provisórias (P1). Sem som (P6).
-- Teto de 3 vagas por andar vem da direção criativa; a economia v0.2 fala em 4. É só `slotsPerFloor`.
+- Grade: 12 espaços por andar (`cellsPerFloor`), decisão do usuário. A arte de sala é um sprite 64×40; para outras larguras `fitSprite` corta ou repete espelhado (placeholder). Lobby e área verde usam arte provisória. A P4 precisa de uma arte por tamanho.
+- Saves antigos (versão 1, com 3 vagas) são descartados ao carregar.

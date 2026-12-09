@@ -49,7 +49,7 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
-    if (hit) openSheet(B, state, hit.floor, hit.slot);
+    if (hit) openSheet(B, state, hit.floor, hit.cell);
     else closeSheet();
   },
 });

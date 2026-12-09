@@ -4,7 +4,7 @@ import { phaseOf } from './clock.js';
 /** Quantas salas do tipo já existem (prontas ou em obra). Sobe o custo das próximas. */
 export function roomCount(state, type) {
   let n = 0;
-  for (const f of state.floors) for (const s of f.slots) if (s && s.type === type) n++;
+  for (const f of state.floors) for (const r of f.rooms) if (r.type === type) n++;
   return n;
 }
 
@@ -36,7 +36,7 @@ export function roomIncome(B, type, floorNumber, phase) {
 export function incomePerSecond(B, state, phase = phaseOf(B, state.time)) {
   let total = 0;
   state.floors.forEach((f, i) => {
-    for (const s of f.slots) if (s && !s.building) total += roomIncome(B, s.type, i + 1, phase);
+    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase);
   });
   return total;
 }
