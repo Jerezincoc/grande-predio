@@ -12,6 +12,8 @@ import { fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
 import { advanceTutorial } from './core/tutorial.js';
 import { drawHint, updateMural } from './ui/mural.js';
+import { getSelection, selectionRevision } from './ui/selection.js';
+import { drawSelection, roomRect } from './render/selection.js';
 import { loadPrefs } from './core/prefs.js';
 import { diffAway, snapshot } from './core/away.js';
 import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
@@ -137,6 +139,20 @@ function checkUnlocks() {
   }
 }
 
+// Ao escolher uma vaga o painel de baixo cobre parte do prédio: rola a câmera até a vaga ficar à vista.
+let seenSel = -1, seenH = 0;
+function keepSelectionInView() {
+  const sel = getSelection();
+  if (!sel) { seenSel = selectionRevision(); return; }
+  if (seenSel === selectionRevision() && seenH === view.h) return;
+  seenSel = selectionRevision(); seenH = view.h;
+  const r = roomRect(B, state, view, sel.floor, sel.cell, 1, B.rooms[sel.type]?.height ?? 1);
+  const margin = 16;
+  if (r.y < margin) view.cam += margin - r.y; // cam maior mostra as partes de cima do prédio
+  else if (r.y + r.h > view.h - margin) view.cam -= r.y + r.h - (view.h - margin);
+  clampCam();
+}
+
 // ----- laço: simulação em passo fixo, desenho a cada quadro
 let prev = performance.now(), acc = 0, snap = null, coinT = 0, workT = 0;
 function frame(now) {
@@ -164,7 +180,9 @@ function frame(now) {
   const calm = isMotionReduced();
   const tNow = calm ? 0 : now / 1000;
   drawBuilding(ctx, B, state, view, tNow, (kind, id) => (calm ? [0, 0] : jiggle(state, kind, id, now / 1000)));
-  drawHint(ctx, B, state, view, tNow);
+  keepSelectionInView();
+  if (getSelection()) drawSelection(ctx, B, state, view, getSelection(), tNow);
+  else drawHint(ctx, B, state, view, tNow);
   drawFx(ctx, B, state, view);
   updateMural(B, state);
   updateHud(B, state);
