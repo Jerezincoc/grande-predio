@@ -1,7 +1,7 @@
 // Feedback visual ("juice"): moedas e números que sobem, tremida de obra, poeira, confete, bumbo de
 // tela ao concluir, e a virada do dia (onda de cor, luzes acendendo, passarinhos).
 // Tudo desenhado em pixels inteiros por cima do prédio; o estado do jogo não é tocado.
-import { roomIncome } from '../core/econ.js';
+import { collection, roomIncome } from '../core/econ.js';
 import { fmtMoney } from '../core/format.js';
 import { on } from '../events.js';
 import { CELL, CORE_W, FLOOR_H, SIDE, layout } from '../render/building.js';
@@ -40,7 +40,8 @@ const builtRooms = (B, state) => state.floors.flatMap((f, i) => f.rooms.filter((
 // ---------- disparadores
 function coinPop(phase) {
   const { B, state } = fx.get();
-  const list = builtRooms(B, state);
+  const auto = collection(B, state).auto; // só quem paga direto no caixa (Central) faz chover moeda
+  const list = builtRooms(B, state).filter(({ r }) => auto.has(r.id));
   if (!list.length || fx.quality() < 1) return;
   const n = Math.min(list.length, fx.quality() >= 3 ? 3 : 1);
   for (let k = 0; k < n; k++) {
@@ -113,6 +114,13 @@ export function wireFx(getCtx) {
     burst({ x: 0, fy: (floor - 1) * FLOOR_H, w: w.bw, h: FLOOR_H }, 28, 1.6);
   });
   on('phase', ({ phase }) => phaseChange(phase));
+  on('collect', ({ floor, id }) => { // coleta manual: três moedinhas saltam da sala
+    const { B, state } = fx.get();
+    const room = state.floors[floor - 1]?.rooms.find((r) => r.id === id);
+    if (!room || fx.quality() < 1) return;
+    const b = roomBox(B, floor, room);
+    for (let i = 0; i < 3; i++) add({ kind: 'coin', x: b.x + b.w - 14 + i * 3, fy: b.fy + 30, vy: 28 + i * 8, life: 0.8 });
+  });
   on('workTick', () => {
     const { B, state } = fx.get();
     if (fx.quality() < 2) return;

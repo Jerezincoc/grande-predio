@@ -43,7 +43,7 @@ const acts = {
     const j = J(), m = await imp('/src/core/actions.js');
     j.state.money = 1e7; j.state.builders = 3;
     m.buildFloor(j.B, j.state);
-    [[0, 'apto'], [2, 'kitinete'], [4, 'loja'], [8, 'banca'], [10, 'apto']].forEach(([c, t]) => m.buildRoom(j.B, j.state, 1, c, t));
+    [[0, 'apto'], [2, 'apto'], [4, 'loja'], [8, 'central'], [11, 'apto']].forEach(([c, t]) => m.buildRoom(j.B, j.state, 1, c, t));
   },
   reiniciar() { f.contentWindow.localStorage.clear(); f.contentWindow.location.reload(); },
   moedas() { J().emit('coins', { phase: 'dia' }); setTimeout(() => J().emit('coins', { phase: 'dia' }), 400); },

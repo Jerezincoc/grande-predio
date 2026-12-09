@@ -4,7 +4,7 @@ import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
-import { incomePerSecond } from './core/econ.js';
+import { collection, incomePerSecond } from './core/econ.js';
 import { unlockedTypes } from './core/residents.js';
 import { fmtDuration, fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
@@ -58,7 +58,7 @@ bindInput(canvas, {
     const hit = hitTest(B, state, view, lx, ly);
     if (hit?.room && !hit.room.building) {
       const got = collectRoom(state, hit.floor, hit.room.id);
-      if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount }); }
+      if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount, floor: hit.floor, id: hit.room.id }); }
     }
     if (hit) {
       emit(hit.room ? 'tapRoom' : 'uiOpen', hit.room ? { type: hit.room.type, building: !!hit.room.building } : {});
@@ -127,7 +127,7 @@ function frame(now) {
   // eventos para som e efeitos (comparando o estado), com ritmo em tempo real
   const phase = phaseOf(B, state.time);
   snap = diffState(snap, state, phase);
-  if (now - coinT > 1800 && incomePerSecond(B, state, phase) > 0) { coinT = now; emit('coins', { phase }); }
+  if (now - coinT > 1800 && collection(B, state).auto.size > 0 && incomePerSecond(B, state, phase) > 0) { coinT = now; emit('coins', { phase }); }
   if (now - workT > 700 && state.jobs.length) { workT = now; emit('workTick', {}); }
 
   updateFx(dt);
