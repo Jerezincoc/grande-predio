@@ -1,0 +1,19 @@
+{
+  "_aviso": "PROVISÓRIO (P2). Números de teste inspirados na economia v0.2/v0.3 da P5. Quando a P5 fechar, só este arquivo muda; nenhum número de balanceamento mora no código.",
+  "slotsPerFloor": 3,
+  "maxFloors": 40,
+  "startMoney": 100,
+  "skeleton": { "baseCost": 70, "rate": 1.44, "baseTime": 20, "timePerFloor": 0.22 },
+  "floorCostMult": 1.1,
+  "floorTimeMult": 0.2,
+  "repeatTimeMult": 1.03,
+  "floorIncomeMult": 0.08,
+  "rooms": {
+    "apto": { "label": "Apartamento", "baseCost": 40, "rate": 1.08, "baseTime": 8, "income": 0.6, "mult": { "dia": 1, "entardecer": 1, "noite": 1 } },
+    "loja": { "label": "Padaria", "baseCost": 160, "rate": 1.09, "baseTime": 20, "income": 1.1, "mult": { "dia": 1, "entardecer": 0.6, "noite": 0.3 } }
+  },
+  "builders": { "start": 1, "max": 6 },
+  "clock": { "cycleSeconds": 1440, "startHour": 8, "dayFrom": 6, "duskFrom": 17, "nightFrom": 19 },
+  "offline": { "incomeRate": 0.5, "jobsRate": 1, "capHours": 8, "minSeconds": 20 },
+  "save": { "intervalSeconds": 10 }
+}

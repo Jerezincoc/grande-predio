@@ -1,0 +1,95 @@
+import { buildFloor } from './core/actions.js';
+import { BALANCE as B } from './core/balance.js';
+import { applyOffline } from './core/offline.js';
+import { load, save, wipe } from './core/save.js';
+import { tick } from './core/sim.js';
+import { createState } from './core/state.js';
+import { fmtDuration, fmtMoney } from './core/format.js';
+import { drawBuilding, hitTest, maxCam } from './render/building.js';
+import { bindInput } from './ui/input.js';
+import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
+import { toast, updateHud } from './ui/hud.js';
+
+const STEP = 0.25; // passo fixo da simulação, em segundos de jogo
+const params = new URLSearchParams(location.search);
+const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 acelera o jogo para testar
+
+// ----- estado: carrega o save e aplica o tempo offline
+let state = load(B, localStorage) ?? createState(B);
+let lastWall = Date.now();
+function catchUp(seconds) {
+  const r = applyOffline(B, state, seconds);
+  if (r) toast(`Enquanto você estava fora (${fmtDuration(r.seconds)}): +$ ${fmtMoney(r.earned)}`);
+}
+if (state.savedAt) catchUp((Date.now() - state.savedAt) / 1000);
+
+// ----- tela
+const canvas = document.getElementById('view');
+const ctx = canvas.getContext('2d');
+const view = { w: 0, h: 0, cam: 0, scale: 1 };
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  // escala inteira em pixels do dispositivo; o prédio tem ~248 px de largura lógica
+  const S = Math.max(1, Math.floor((cssW * dpr) / 260));
+  canvas.width = Math.floor(cssW * dpr);
+  canvas.height = Math.floor(cssH * dpr);
+  view.scale = S / dpr; // px lógicos -> px CSS
+  view.w = Math.floor(canvas.width / S);
+  view.h = Math.floor(canvas.height / S);
+  view.devScale = S;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const clampCam = () => (view.cam = Math.min(Math.max(0, view.cam), maxCam(B, state, view)));
+bindInput(canvas, {
+  getScale: () => view.scale,
+  onScroll: (dy) => { view.cam += dy; clampCam(); },
+  onTap: (lx, ly) => {
+    const hit = hitTest(B, state, view, lx, ly);
+    if (hit) openSheet(B, state, hit.floor, hit.slot);
+    else closeSheet();
+  },
+});
+
+document.getElementById('btn-floor').addEventListener('click', () => { buildFloor(B, state); });
+document.getElementById('btn-reset').addEventListener('click', () => {
+  if (!confirm('Apagar o progresso e recomeçar?')) return;
+  wipe(localStorage);
+  state = createState(B);
+  view.cam = 0;
+  closeSheet();
+});
+
+// ----- salvar
+const persist = () => save(localStorage, state, Date.now());
+setInterval(persist, B.save.intervalSeconds * 1000);
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+  else { catchUp((Date.now() - lastWall) / 1000); lastWall = Date.now(); }
+});
+
+// ----- laço: simulação em passo fixo, desenho a cada quadro
+let prev = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min((now - prev) / 1000, 0.5);
+  prev = now;
+  lastWall = Date.now();
+  acc += dt * SPEED;
+  for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
+  clampCam();
+
+  ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  drawBuilding(ctx, B, state, view, now / 1000);
+  updateHud(B, state);
+  refreshSheet();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// gancho de depuração: window.__jogo no console
+window.__jogo = { get state() { return state; }, B };

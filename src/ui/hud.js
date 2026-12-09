@@ -1,0 +1,32 @@
+import { formatClock, dayOf, hourOf } from '../core/clock.js';
+import { incomePerSecond, floorCost } from '../core/econ.js';
+import { canBuildFloor } from '../core/actions.js';
+import { fmtMoney } from '../core/format.js';
+
+const $ = (id) => document.getElementById(id);
+
+export function updateHud(B, state) {
+  $('money').textContent = '$ ' + fmtMoney(state.money);
+  $('income').textContent = `+${incomePerSecond(B, state).toFixed(1).replace('.', ',')}/s`;
+  $('clock').textContent = formatClock(hourOf(B, state.time));
+  $('day').textContent = `Dia ${dayOf(B, state.time)}`;
+  const busy = Math.min(state.jobs.length, state.builders);
+  $('builders').textContent = `${busy}/${state.builders}`;
+
+  const n = state.floors.length + 1;
+  const btn = $('btn-floor');
+  const pending = state.jobs.some((j) => j.kind === 'floor');
+  if (n > B.maxFloors) btn.innerHTML = 'Prédio completo';
+  else if (pending) btn.innerHTML = `Andar ${n - 0} em obra…`;
+  else btn.innerHTML = `Construir andar ${n} <strong>$ ${fmtMoney(floorCost(B, n))}</strong>`;
+  btn.disabled = !canBuildFloor(B, state).ok;
+}
+
+let toastTimer = 0;
+export function toast(text, ms = 4000) {
+  const el = $('toast');
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), ms);
+}
