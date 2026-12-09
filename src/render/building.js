@@ -104,6 +104,7 @@ function drawElevator(ctx, L, state, contentH, t) {
  * tamanho: mais estreita corta o centro; mais larga repete o sprite espelhado.
  */
 function fitSprite(ctx, img, x, y, w) {
+  if (img.width === w) { ctx.drawImage(img, x, y); return; } // arte exportada com o tamanho exato da sala
   if (w <= ROOM_W) {
     const sx = Math.floor((ROOM_W - w) / 2);
     ctx.drawImage(img, sx, 0, w, ROOM_H, x, y, w, ROOM_H);
@@ -196,13 +197,17 @@ export function drawBuilding(ctx, B, state, view, t) {
     drawCore(ctx, L, y);
     const gx = L.x0 + SIDE + CORE_W;
     if (!built) {
-      for (let c = 0; c < L.cells; c += 4) fitSprite(ctx, roomSprite('apto', 'obra', phase, frame), gx + c * CELL, y, 4 * CELL); // andar em obra
+      // andar em obra: esqueleto do andar inteiro (12 espaços) se a arte existe, senão blocos de 4
+      const whole = roomSprite('apto', 'obra', phase, frame, L.cells);
+      if (whole.width === L.cells * CELL) ctx.drawImage(whole, gx, y);
+      else for (let c = 0; c < L.cells; c += 4) fitSprite(ctx, roomSprite('apto', 'obra', phase, frame, 4), gx + c * CELL, y, 4 * CELL);
     } else {
       const floor = state.floors[n - 1];
       for (let c = 0; c < L.cells; c++) if (!roomAt(B, floor, c)) drawEmptyCell(ctx, gx + c * CELL, y);
       for (const r of floor.rooms) {
         const def = B.rooms[r.type];
-        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame), gx + r.x * CELL, y, def.cells * CELL);
+        if (def.art === 'verde') { ctx.fillStyle = C.ceu[phase]; ctx.fillRect(gx + r.x * CELL, y, def.cells * CELL, ROOM_H); } // sem parede de fundo: o céu aparece
+        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0), gx + r.x * CELL, y, def.cells * CELL);
       }
     }
     drawFloorFrame(ctx, L, y);
