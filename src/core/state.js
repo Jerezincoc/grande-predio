@@ -1,4 +1,6 @@
-export const SAVE_VERSION = 4;
+import { newTutorial } from './tutorial.js';
+
+export const SAVE_VERSION = 5;
 
 /**
  * Estado do jogo: só dados simples (serializável em JSON).
@@ -18,7 +20,8 @@ export function createState(B) {
     resident: { xp: 0, level: 1 },
     floors: [{ rooms: [] }],
     jobs: [],
-    stats: { earned: 0 },
+    stats: { earned: 0, collects: 0 },
+    tutorial: newTutorial(),
     savedAt: 0,
   };
 }

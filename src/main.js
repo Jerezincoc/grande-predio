@@ -6,8 +6,14 @@ import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { collection, incomePerSecond } from './core/econ.js';
 import { unlockedTypes } from './core/residents.js';
-import { fmtDuration, fmtMoney } from './core/format.js';
+import { floorCost } from './core/econ.js';
+import { fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
+import { advanceTutorial } from './core/tutorial.js';
+import { drawHint, updateMural } from './ui/mural.js';
+import { loadPrefs } from './core/prefs.js';
+import { diffAway, snapshot } from './core/away.js';
+import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
 import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
@@ -24,9 +30,14 @@ const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 aceler
 // ----- estado: carrega o save e aplica o tempo offline
 let state = load(B, localStorage) ?? createState(B);
 let lastWall = Date.now();
+const prefs = loadPrefs(localStorage);
+applyPrefs(prefs);
 function catchUp(seconds) {
+  const before = snapshot(state);
   const r = applyOffline(B, state, seconds);
-  if (r) toast(`Enquanto você estava fora (${fmtDuration(r.seconds)}): +$ ${fmtMoney(r.earned)}`);
+  if (!r) return;
+  if (r.seconds >= 60) showAway(diffAway(before, snapshot(state), r));
+  else toast(`Enquanto você estava fora: +$ ${fmtMoney(r.earned)}`);
 }
 if (state.savedAt) catchUp((Date.now() - state.savedAt) / 1000);
 
@@ -67,14 +78,9 @@ bindInput(canvas, {
   },
 });
 
-document.getElementById('btn-floor').addEventListener('click', () => { buildFloor(B, state); });
-document.getElementById('btn-reset').addEventListener('click', () => {
-  if (!confirm('Apagar o progresso e recomeçar?')) return;
-  wipe(localStorage);
-  state = createState(B);
-  known = new Set(unlockedTypes(B, state));
-  view.cam = 0;
-  closeSheet();
+document.getElementById('btn-floor').addEventListener('click', () => {
+  const r = buildFloor(B, state);
+  if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(floorCost(B, state.floors.length + 1) - state.money)))} para o andar.` : r.reason);
 });
 
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
@@ -95,7 +101,23 @@ window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') 
 document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
 
 // ----- salvar
-const persist = () => save(localStorage, state, Date.now());
+let warnedSave = false;
+const persist = () => {
+  const ok = save(localStorage, state, Date.now());
+  if (!ok && !warnedSave) { warnedSave = true; toast('Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000); }
+  if (ok) warnedSave = false;
+  return ok;
+};
+bindMenu({
+  prefs, storage: localStorage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
+  wipe() {
+    wipe(localStorage);
+    state = createState(B);
+    known = new Set(unlockedTypes(B, state));
+    view.cam = 0;
+    closeSheet();
+  },
+});
 setInterval(persist, B.save.intervalSeconds * 1000);
 window.addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => {
@@ -121,6 +143,9 @@ function frame(now) {
   lastWall = Date.now();
   acc += dt * SPEED;
   for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
+  const tut = advanceTutorial(B, state, dt * SPEED);
+  if (tut?.done) { closeSheet(); toast(tut.last ? 'Prédio de pé. A obra agora é sua, no seu ritmo.' : 'Feito. Próxima do mural.', 2500); }
+  if (tut?.grant) toast(`A administração completou $ ${fmtMoney(Math.ceil(tut.grant))} para você seguir.`, 3500);
   clampCam();
   checkUnlocks();
 
@@ -131,11 +156,15 @@ function frame(now) {
   if (now - workT > 700 && state.jobs.length) { workT = now; emit('workTick', {}); }
 
   updateFx(dt);
-  const [sx, sy] = camShake();
+  const [sx, sy] = isMotionReduced() ? [0, 0] : camShake();
   ctx.setTransform(view.devScale, 0, 0, view.devScale, sx * view.devScale, sy * view.devScale);
   ctx.imageSmoothingEnabled = false;
-  drawBuilding(ctx, B, state, view, now / 1000, (kind, id) => jiggle(state, kind, id, now / 1000));
+  const calm = isMotionReduced();
+  const tNow = calm ? 0 : now / 1000;
+  drawBuilding(ctx, B, state, view, tNow, (kind, id) => (calm ? [0, 0] : jiggle(state, kind, id, now / 1000)));
+  drawHint(ctx, B, state, view, tNow);
   drawFx(ctx, B, state, view);
+  updateMural(B, state);
   updateHud(B, state);
   refreshSheet();
   requestAnimationFrame(frame);
@@ -143,4 +172,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // gancho de depuração: window.__jogo no console
-window.__jogo = { get state() { return state; }, B, emit };
+window.__jogo = { get state() { return state; }, B, view, canvas, emit };
