@@ -4,6 +4,7 @@ import { phaseOf } from '../core/clock.js';
 import { centralCapacity, collection, roomCost, roomIncome, roomTime, stockCap, upgradeCost } from '../core/econ.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
+import { lockReason } from '../core/residents.js';
 
 const el = () => document.getElementById('sheet');
 let current = null; // { floor, cell }
@@ -80,7 +81,8 @@ function render() {
       b.type = 'button';
       b.className = 'opt';
       b.dataset.type = type;
-      b.innerHTML = `<span>${r.label} <small>· ${r.cells} esp. · ${fmtDuration(roomTime(B, state, floor, type))}</small></span><b></b>`;
+      b.dataset.info = `· ${r.cells} esp. · ${fmtDuration(roomTime(B, state, floor, type))}`;
+      b.innerHTML = `<span>${r.label} <small></small></span><b></b>`;
       b.addEventListener('click', () => {
         if (buildRoom(B, state, floor, cell, type).ok) closeSheet();
       });
@@ -121,6 +123,8 @@ function refreshOptions() {
   for (const b of el().querySelectorAll('.opt')) {
     const cost = roomCost(B, state, current.floor, b.dataset.type);
     b.querySelector('b').textContent = `$ ${fmtMoney(cost)}`;
+    const lock = lockReason(B, state, b.dataset.type);
+    b.querySelector('small').textContent = lock ? `· ${lock}` : b.dataset.info;
     b.disabled = !canBuildRoom(B, state, current.floor, current.cell, b.dataset.type).ok;
   }
 }

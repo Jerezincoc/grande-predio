@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /**
  * Estado do jogo: só dados simples (serializável em JSON).
@@ -15,6 +15,7 @@ export function createState(B) {
     builders: B.builders.start,
     nextJobId: 1,
     nextRoomId: 1,
+    resident: { xp: 0, level: 1 },
     floors: [{ rooms: [] }],
     jobs: [],
     stats: { earned: 0 },

@@ -28,6 +28,9 @@ Térreo com grade de 12 espaços, salas de 2 a 8 espaços (`cells` em balance.js
 ## Coleta de renda
 Sem Central de Cobrança, cada sala guarda a renda (`room.stock`, teto de `collect.capSeconds` de produção) e o jogador coleta tocando na sala (moeda âmbar sobre ela). Cada Central pronta atende `baseCapacity + perLevel × (nível−1)` pessoas (`people` de cada sala, em balance.json); as salas atendidas, das mais antigas para as mais novas, pagam direto no caixa. Passou da capacidade: constrói outra Central ou melhora o nível (instantâneo, só dinheiro). Salvamento versão 3 (migra a versão 2).
 
+## Moradores
+`core/residents.js`. Moradores = soma de `people` das moradias prontas (`housing: true`). Eles acumulam experiência com o tempo (1 por morador por segundo) e sobem de nível (`residents` em balance.json), o que dá bônus de renda. Cada sala pode ter `unlock: { residents, residentLevel }`; o menu de construção mostra o que falta e o jogo avisa quando algo é liberado. Save versão 4 (migra a 3).
+
 ## Lacunas conhecidas (viram PRs pequenos)
 - Só existem arte de apartamento (noite) e padaria (dia): faltam escritório, lobby/térreo e variantes por fase (hoje a fase só escurece a cena por cima). Depende da P4.
 - Sem contratar pedreiro, sem subsolo/energia, estrelas e reformas: aguardam a economia (P5).

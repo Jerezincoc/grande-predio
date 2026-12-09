@@ -26,7 +26,8 @@
         "entardecer": 1,
         "noite": 1
       },
-      "people": 2
+      "people": 2,
+      "housing": true
     },
     "familiar": {
       "label": "Apartamento familiar",
@@ -41,7 +42,11 @@
         "entardecer": 1,
         "noite": 1
       },
-      "people": 5
+      "people": 5,
+      "housing": true,
+      "unlock": {
+        "residents": 4
+      }
     },
     "loja": {
       "label": "Padaria",
@@ -56,7 +61,10 @@
         "entardecer": 0.6,
         "noite": 0.3
       },
-      "people": 2
+      "people": 2,
+      "unlock": {
+        "residents": 2
+      }
     },
     "mercado": {
       "label": "Mercado (4×2)",
@@ -71,7 +79,11 @@
         "entardecer": 0.6,
         "noite": 0.3
       },
-      "people": 6
+      "people": 6,
+      "unlock": {
+        "residents": 12,
+        "residentLevel": 2
+      }
     },
     "lobby": {
       "label": "Lobby",
@@ -88,7 +100,10 @@
         "entardecer": 1,
         "noite": 1
       },
-      "people": 1
+      "people": 1,
+      "unlock": {
+        "residents": 6
+      }
     },
     "area_verde": {
       "label": "Área verde",
@@ -103,7 +118,10 @@
         "entardecer": 1,
         "noite": 1
       },
-      "people": 1
+      "people": 1,
+      "unlock": {
+        "residents": 6
+      }
     },
     "central": {
       "label": "Central de Cobrança",
@@ -125,6 +143,9 @@
         "dia": 1,
         "entardecer": 1,
         "noite": 1
+      },
+      "unlock": {
+        "residents": 4
       }
     }
   },
@@ -152,5 +173,12 @@
   "collect": {
     "capSeconds": 300,
     "_nota": "Sem Central de Cobrança a renda fica na sala (até capSeconds de produção) e se coleta tocando nela. Com Central, as salas atendidas (por ordem de construção, medidas em pessoas) pagam direto no caixa."
+  },
+  "residents": {
+    "_nota": "Moradores vêm das salas com housing:true (people). Eles acumulam xp enquanto moram no prédio; cada nível dá bônus de renda e pode desbloquear salas (unlock.residentLevel).",
+    "xpBase": 300,
+    "xpRate": 1.8,
+    "maxLevel": 10,
+    "incomeBonusPerLevel": 0.03
   }
 }

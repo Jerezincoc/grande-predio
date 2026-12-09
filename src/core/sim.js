@@ -1,6 +1,7 @@
 import { advanceJobs } from './builders.js';
 import { phaseOf } from './clock.js';
 import { collection, roomIncome, stockCap } from './econ.js';
+import { gainResidentXp, residentBonus } from './residents.js';
 
 /**
  * Um passo de simulação de `dt` segundos.
@@ -12,16 +13,18 @@ export function tick(B, state, dt, { incomeMult = 1, jobsMult = 1 } = {}) {
   advanceJobs(B, state, dt * jobsMult);
   const phase = phaseOf(B, state.time);
   const { auto } = collection(B, state);
+  const bonus = residentBonus(B, state);
   let earned = 0;
   state.floors.forEach((f, i) => {
     for (const r of f.rooms) {
       if (r.building) continue;
-      const amount = roomIncome(B, r.type, i + 1, phase) * dt * incomeMult;
+      const amount = roomIncome(B, r.type, i + 1, phase, bonus) * dt * incomeMult;
       if (amount <= 0) continue;
       if (auto.has(r.id)) earned += amount;
       else r.stock = Math.min(stockCap(B, r.type, i + 1), (r.stock ?? 0) + amount);
     }
   });
+  gainResidentXp(B, state, dt * incomeMult);
   state.money += earned;
   state.stats.earned += earned;
   state.time += dt;

@@ -34,3 +34,5 @@ details#menu[open] { position: relative; } details#menu[open] button { position:
 .float { position: absolute; transform: translate(-50%, -100%); color: var(--ambar); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 var(--tinta); pointer-events: none; animation: sobe 900ms ease-out forwards; z-index: 4; }
 @keyframes sobe { to { transform: translate(-50%, calc(-100% - 36px)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1ms; } }
+.hud-res { text-align: center; } .hud-res strong { font-weight: normal; }
+.bar { height: 4px; background: var(--linha); margin-top: 2px; } .bar i { display: block; height: 100%; background: var(--creme); }
