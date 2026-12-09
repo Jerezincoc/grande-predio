@@ -12,6 +12,7 @@ export function wireAudio() {
   on('tapRoom', ({ type, building }) => play(building ? 'obra.serra' : roomSound(type)));
   on('uiOpen', () => play('ui.open'));
   on('uiClose', () => play('ui.close'));
+  on('collect', ({ amount }) => play(amount > 50 ? 'money.moedaGrande' : 'money.moeda'));
   on('workTick', () => play('obra.martelo'));
   // ganho: moedinha de dia (cada uma sobe um degrau da escala), luzinha acesa de noite
   on('coins', ({ phase }) => {

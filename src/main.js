@@ -1,15 +1,16 @@
-import { buildFloor } from './core/actions.js';
+import { buildFloor, collectRoom } from './core/actions.js';
 import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { incomePerSecond } from './core/econ.js';
+import { unlockedTypes } from './core/residents.js';
 import { fmtDuration, fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
 import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
-import { toast, updateHud } from './ui/hud.js';
+import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
 import { diffState, emit } from './events.js';
 import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
@@ -45,7 +46,7 @@ function resize() {
   view.h = Math.floor(canvas.height / S);
   view.devScale = S;
 }
-window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(canvas); // também quando o painel inferior abre e fecha
 resize();
 
 const clampCam = () => (view.cam = Math.min(Math.max(0, view.cam), maxCam(B, state, view)));
@@ -54,6 +55,10 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
+    if (hit?.room && !hit.room.building) {
+      const got = collectRoom(state, hit.floor, hit.room.id);
+      if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount }); }
+    }
     if (hit) {
       emit(hit.room ? 'tapRoom' : 'uiOpen', hit.room ? { type: hit.room.type, building: !!hit.room.building } : {});
       openSheet(B, state, hit.floor, hit.cell);
@@ -66,6 +71,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   if (!confirm('Apagar o progresso e recomeçar?')) return;
   wipe(localStorage);
   state = createState(B);
+  known = new Set(unlockedTypes(B, state));
   view.cam = 0;
   closeSheet();
 });
@@ -94,6 +100,16 @@ document.addEventListener('visibilitychange', () => {
   else { catchUp((Date.now() - lastWall) / 1000); lastWall = Date.now(); }
 });
 
+// ----- avisos de salas novas liberadas pelos moradores
+let known = new Set(unlockedTypes(B, state));
+function checkUnlocks() {
+  for (const t of unlockedTypes(B, state)) {
+    if (known.has(t)) continue;
+    known.add(t);
+    toast(`Nova sala liberada: ${B.rooms[t].label}`);
+  }
+}
+
 // ----- laço: simulação em passo fixo, desenho a cada quadro
 let prev = performance.now(), acc = 0, snap = null, coinT = 0, workT = 0;
 function frame(now) {
@@ -103,6 +119,7 @@ function frame(now) {
   acc += dt * SPEED;
   for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
   clampCam();
+  checkUnlocks();
 
   // eventos para som e efeitos (comparando o estado), com ritmo em tempo real
   const phase = phaseOf(B, state.time);

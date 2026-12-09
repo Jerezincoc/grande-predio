@@ -2,6 +2,7 @@ import { formatClock, dayOf, hourOf } from '../core/clock.js';
 import { incomePerSecond, floorCost } from '../core/econ.js';
 import { canBuildFloor } from '../core/actions.js';
 import { fmtMoney } from '../core/format.js';
+import { residentCount, xpNeeded } from '../core/residents.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -10,6 +11,9 @@ export function updateHud(B, state) {
   $('income').textContent = `+${incomePerSecond(B, state).toFixed(1).replace('.', ',')}/s`;
   $('clock').textContent = formatClock(hourOf(B, state.time));
   $('day').textContent = `Dia ${dayOf(B, state.time)}`;
+  const lvl = state.resident.level;
+  $('residents').textContent = `${residentCount(B, state)} · nível ${lvl}`;
+  $('res-bar').style.width = lvl >= B.residents.maxLevel ? '100%' : `${Math.min(100, (state.resident.xp / xpNeeded(B, lvl)) * 100)}%`;
   const busy = Math.min(state.jobs.length, state.builders);
   $('builders').textContent = `${busy}/${state.builders}`;
 
@@ -29,4 +33,15 @@ export function toast(text, ms = 4000) {
   el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
+}
+
+/** Texto que sobe e some sobre o prédio (px CSS relativos ao palco). */
+export function floatText(text, x, y) {
+  const el = document.createElement('div');
+  el.className = 'float';
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  document.getElementById('stage').append(el);
+  el.addEventListener('animationend', () => el.remove());
 }

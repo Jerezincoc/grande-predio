@@ -2,7 +2,8 @@
 // sempre inteira (regra da direção criativa). O desenho depende só do estado e da vista.
 import { hourOf, phaseOfHour } from '../core/clock.js';
 import { C, mix } from './palette.js';
-import { roomAt } from '../core/grid.js';
+import { stockCap } from '../core/econ.js';
+import { baseFloorOf, roomAt } from '../core/grid.js';
 import { ROOM_H, ROOM_W, roomSprite } from './sprites.js';
 
 export const FLOOR_H = 48; // sala 40 + laje 8
@@ -36,7 +37,8 @@ export function hitTest(B, state, view, lx, ly) {
   if (cell < 0 || cell >= L.cells) return null;
   const inRoom = L.contentH - GROUND_H - wy - (fromBottom - 1) * FLOOR_H > 8; // acima da laje
   if (!inRoom) return null;
-  return { floor: fromBottom, cell, room: roomAt(B, state.floors[fromBottom - 1], cell) ?? null };
+  const room = roomAt(B, state, fromBottom, cell) ?? null;
+  return { floor: room ? baseFloorOf(state, room) : fromBottom, cell, room }; // sala alta: sempre o andar de baixo
 }
 
 function sky(ctx, view, phase, hour, t) {
@@ -56,15 +58,27 @@ function sky(ctx, view, phase, hour, t) {
   }
 }
 
-function drawFloorFrame(ctx, L, y) {
+/** Preenche o retângulo, pulando os trechos horizontais de `gaps` ([{ x, w }]). */
+function fillExcept(ctx, color, x, y, w, h, gaps) {
+  ctx.fillStyle = color;
+  let cx = x;
+  for (const g of [...gaps].sort((a, b) => a.x - b.x)) {
+    if (g.x > cx) ctx.fillRect(cx, y, g.x - cx, h);
+    cx = Math.max(cx, g.x + g.w);
+  }
+  if (cx < x + w) ctx.fillRect(cx, y, x + w - cx, h);
+}
+
+/** `gaps`: trechos em que uma sala alta atravessa a laje (a laje não é desenhada ali). */
+function drawFloorFrame(ctx, L, y, gaps) {
   const { x0 } = L;
   // pilares laterais e laje
   ctx.fillStyle = C.concreto;
   ctx.fillRect(x0, y, SIDE, FLOOR_H);
   ctx.fillRect(x0 + L.bw - SIDE, y, SIDE, FLOOR_H);
-  ctx.fillRect(x0, y + ROOM_H, L.bw, FLOOR_H - ROOM_H);
+  fillExcept(ctx, C.concreto, x0, y + ROOM_H, L.bw, FLOOR_H - ROOM_H, gaps);
+  fillExcept(ctx, C.concretoSombra, x0, y + FLOOR_H - 3, L.bw, 3, gaps);
   ctx.fillStyle = C.concretoSombra;
-  ctx.fillRect(x0, y + FLOOR_H - 3, L.bw, 3);
   ctx.fillRect(x0 + SIDE - 2, y, 2, ROOM_H);
   // brise-soleil: aba sobre cada sala
   const rx = x0 + SIDE + CORE_W, rw = L.cells * CELL;
@@ -121,6 +135,17 @@ function fitSprite(ctx, img, x, y, w) {
       ctx.restore();
     }
   }
+}
+
+/** Moeda âmbar sobre a sala: há renda para coletar (toque na sala). */
+function drawCoin(ctx, x, y) {
+  ctx.fillStyle = C.tinta;
+  ctx.fillRect(x, y + 1, 7, 5);
+  ctx.fillRect(x + 1, y, 5, 7);
+  ctx.fillStyle = C.ambar;
+  ctx.fillRect(x + 1, y + 1, 5, 5);
+  ctx.fillStyle = C.tinta;
+  ctx.fillRect(x + 3, y + 2, 1, 3);
 }
 
 function drawEmptyCell(ctx, rx, y) {
@@ -203,14 +228,32 @@ export function drawBuilding(ctx, B, state, view, t) {
       else for (let c = 0; c < L.cells; c += 4) fitSprite(ctx, roomSprite('apto', 'obra', phase, frame, 4), gx + c * CELL, y, 4 * CELL);
     } else {
       const floor = state.floors[n - 1];
-      for (let c = 0; c < L.cells; c++) if (!roomAt(B, floor, c)) drawEmptyCell(ctx, gx + c * CELL, y);
+      for (let c = 0; c < L.cells; c++) if (!roomAt(B, state, n, c)) drawEmptyCell(ctx, gx + c * CELL, y);
       for (const r of floor.rooms) {
         const def = B.rooms[r.type];
         if (def.art === 'verde') { ctx.fillStyle = C.ceu[phase]; ctx.fillRect(gx + r.x * CELL, y, def.cells * CELL, ROOM_H); } // sem parede de fundo: o céu aparece
-        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0), gx + r.x * CELL, y, def.cells * CELL);
+        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0, def.height ?? 1), gx + r.x * CELL, y, def.cells * CELL);
+        if (!r.building && def.income > 0 && r.stock >= stockCap(B, r.type, n) * 0.15) {
+          const full = r.stock >= stockCap(B, r.type, n) * 0.95;
+          drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 4 - (full && frame % 2 ? 1 : 0));
+        }
       }
     }
-    drawFloorFrame(ctx, L, y);
+    // salas altas vindas de andares de baixo: parte de cima e vão da laje
+    const gaps = [];
+    for (let f = Math.max(1, n - 3); f < n && n <= state.floors.length; f++) {
+      for (const r of state.floors[f - 1].rooms) {
+        const def = B.rooms[r.type];
+        if (f + (def.height ?? 1) - 1 < n) continue;
+        const rx = gx + r.x * CELL, rw = def.cells * CELL;
+        // PLACEHOLDER: a parte de cima repete o sprite da sala (a P4 desenha a sala alta inteira)
+        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame + 2), rx, y, rw);
+        ctx.fillStyle = C.concretoEscuro;
+        ctx.fillRect(rx, y + ROOM_H, rw, FLOOR_H - ROOM_H);
+        gaps.push({ x: rx, w: rw });
+      }
+    }
+    drawFloorFrame(ctx, L, y, gaps);
   }
   drawElevator(ctx, L, state, top + L.contentH, t);
   return L;

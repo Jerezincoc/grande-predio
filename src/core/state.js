@@ -1,8 +1,9 @@
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 4;
 
 /**
  * Estado do jogo: só dados simples (serializável em JSON).
- * floors[i] é o andar i+1 (o térreo é o andar 1). rooms: [{ id, type, x, building }], com x = primeiro
+ * floors[i] é o andar i+1 (o térreo é o andar 1). rooms: [{ id, type, x, building, stock, level }] (stock = renda ainda não coletada; level = nível,
+ * usado pela Central de Cobrança), com x = primeiro
  * espaço da sala na grade (ver grid.js).
  * jobs é a fila de obras: { id, kind: 'floor'|'room', floor, roomId?, remaining, total }.
  */
@@ -14,6 +15,7 @@ export function createState(B) {
     builders: B.builders.start,
     nextJobId: 1,
     nextRoomId: 1,
+    resident: { xp: 0, level: 1 },
     floors: [{ rooms: [] }],
     jobs: [],
     stats: { earned: 0 },

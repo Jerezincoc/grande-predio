@@ -1,6 +1,7 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
-import { floorCost, floorTime, roomCost, roomCount, roomTime } from './econ.js';
+import { floorCost, floorTime, roomCost, roomCount, roomTime, upgradeCost } from './econ.js';
 import { placeX } from './grid.js';
+import { lockReason } from './residents.js';
 
 const no = (reason) => ({ ok: false, reason });
 
@@ -30,9 +31,13 @@ export function canBuildRoom(B, state, floor, cell, type) {
   const def = B.rooms[type];
   if (!f) return no('Esse andar ainda não existe.');
   if (!def) return no('Tipo de sala desconhecido.');
+  const locked = lockReason(B, state, type);
+  if (locked) return no(`${def.label} bloqueado: ${locked.toLowerCase()}.`);
   if (def.onlyFloor && def.onlyFloor !== floor) return no(`${def.label} só pode ficar no andar ${def.onlyFloor}.`);
   if (def.max && roomCount(state, type) >= def.max) return no(`Só pode haver ${def.max} ${def.label.toLowerCase()}.`);
-  if (placeX(B, f, cell, def.cells) < 0) return no('Não cabe nesse espaço.');
+  const h = def.height ?? 1;
+  if (floor + h - 1 > state.floors.length) return no('Precisa de um andar acima para essa sala.');
+  if (placeX(B, state, floor, cell, def.cells, h) < 0) return no('Não cabe nesse espaço.');
   if (state.money < roomCost(B, state, floor, type)) return no('Dinheiro insuficiente.');
   return { ok: true };
 }
@@ -43,8 +48,8 @@ export function buildRoom(B, state, floor, cell, type) {
   const total = roomTime(B, state, floor, type);
   state.money -= roomCost(B, state, floor, type);
   const id = state.nextRoomId++;
-  const x = placeX(B, state.floors[floor - 1], cell, B.rooms[type].cells);
-  state.floors[floor - 1].rooms.push({ id, type, x, building: true });
+  const x = placeX(B, state, floor, cell, B.rooms[type].cells, B.rooms[type].height ?? 1);
+  state.floors[floor - 1].rooms.push({ id, type, x, building: true, stock: 0, level: 1 });
   state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, roomId: id, remaining: total, total });
   return { ok: true };
 }
@@ -54,5 +59,30 @@ export function hireBuilder(B, state, cost) {
   if (state.money < cost) return no('Dinheiro insuficiente.');
   state.money -= cost;
   state.builders += 1;
+  return { ok: true };
+}
+
+/** Coleta a renda guardada numa sala (toque). Devolve { ok, amount }. */
+export function collectRoom(state, floor, roomId) {
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  if (!room || room.building) return { ok: false, amount: 0 };
+  const amount = Math.floor(room.stock);
+  if (amount < 1) return { ok: false, amount: 0 };
+  room.stock -= amount;
+  state.money += amount;
+  state.stats.earned += amount;
+  return { ok: true, amount };
+}
+
+/** Sobe o nível da Central de Cobrança (instantâneo, só dinheiro). */
+export function upgradeCentral(B, state, floor, roomId) {
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  const def = room && B.rooms[room.type];
+  if (!def?.central || room.building) return no('Só a Central de Cobrança pronta pode melhorar.');
+  const cost = upgradeCost(def, room.level);
+  if (cost === null) return no('Já está no nível máximo.');
+  if (state.money < cost) return no('Dinheiro insuficiente.');
+  state.money -= cost;
+  room.level += 1;
   return { ok: true };
 }
