@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Conferência de efeitos · Grande Prédio</title>
+<style>
+  :root { --tinta:#2b2024; --tinta2:#3a2c30; --linha:#4a383c; --creme:#f3e2c4; --ambar:#ffd36b; --suave:#b9a98f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--tinta); color:var(--creme); font:16px/1.45 Georgia,serif; display:grid; grid-template-columns:minmax(280px,1fr) 400px; gap:16px; padding:12px; height:100dvh; }
+  h1 { font-weight:normal; margin:0 0 4px; font-size:22px; } p { color:var(--suave); margin:6px 0; }
+  button { font:inherit; color:var(--creme); background:var(--tinta2); border:2px solid var(--linha); padding:8px 12px; min-height:44px; cursor:pointer; border-radius:2px; }
+  button:hover { border-color:var(--ambar); } button:focus-visible { outline:3px solid var(--ambar); outline-offset:2px; }
+  .col { display:flex; flex-direction:column; gap:8px; overflow:auto; } .col div { display:flex; flex-wrap:wrap; gap:8px; }
+  h2 { font-weight:normal; color:var(--ambar); font-size:16px; margin:10px 0 0; border-bottom:2px solid var(--linha); }
+  iframe { width:100%; height:100%; border:2px solid var(--linha); background:#000; }
+  @media (max-width:760px) { body { grid-template-columns:1fr; grid-template-rows:60dvh auto; height:auto; } iframe { height:60dvh; } }
+</style>
+</head>
+<body>
+<iframe id="jogo" src="/?speed=4" title="O jogo"></iframe>
+<div class="col">
+  <h1>Conferência de efeitos</h1>
+  <p>O jogo de verdade, à esquerda, com botões para provocar cada efeito na hora. Toque no jogo uma vez para liberar o som.</p>
+  <h2>Preparar</h2>
+  <div><button data-a="preparar">Dar dinheiro e construir salas</button><button data-a="reiniciar">Recomeçar</button></div>
+  <h2>Dinheiro</h2>
+  <div><button data-a="moedas">Moedas e números subindo</button><button data-a="gasto">Gasto (balanço do caixa)</button></div>
+  <h2>Obra</h2>
+  <div><button data-a="obra">Encomendar obra (tremida e poeira)</button><button data-a="pronta">Sala pronta (confete e tranco)</button><button data-a="andar">Andar pronto</button></div>
+  <h2>Dia e noite</h2>
+  <div><button data-h="17.2">Entardecer 17:12</button><button data-h="19.3">Noite 19:18</button><button data-h="5.9">Amanhecer (passa das 6h em seguida)</button></div>
+  <h2>Acessibilidade</h2>
+  <p>Com "reduzir movimento" ligado no sistema, a tremida e as partículas somem e ficam só os números. Para ver sem nada: <code>/?fx=off</code>.</p>
+</div>
+<script>
+const f = document.getElementById('jogo');
+const J = () => f.contentWindow.__jogo;
+const imp = (p) => f.contentWindow.eval(`import(${JSON.stringify(p)})`);
+const acts = {
+  async preparar() {
+    const j = J(), m = await imp('/src/core/actions.js');
+    j.state.money = 1e7; j.state.builders = 3;
+    m.buildFloor(j.B, j.state);
+    [[0, 'apto'], [2, 'kitinete'], [4, 'loja'], [8, 'banca'], [10, 'apto']].forEach(([c, t]) => m.buildRoom(j.B, j.state, 1, c, t));
+  },
+  reiniciar() { f.contentWindow.localStorage.clear(); f.contentWindow.location.reload(); },
+  moedas() { J().emit('coins', { phase: 'dia' }); setTimeout(() => J().emit('coins', { phase: 'dia' }), 400); },
+  gasto() { J().emit('buildStart', {}); },
+  async obra() { const j = J(), m = await imp('/src/core/actions.js'); j.state.money = Math.max(j.state.money, 1e6); m.buildRoom(j.B, j.state, 1, 6, 'banca') || 0; },
+  pronta() { const s = J().state; s.jobs.forEach((x) => (x.remaining = 0.2)); },
+  async andar() { const j = J(), m = await imp('/src/core/actions.js'); j.state.money = Math.max(j.state.money, 1e7); j.state.builders = 3; m.buildFloor(j.B, j.state); j.state.jobs.forEach((x) => (x.remaining = 0.2)); },
+};
+document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => acts[b.dataset.a]()));
+document.querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => {
+  const j = J(), cyc = j.B.clock.cycleSeconds, h = +b.dataset.h, start = j.B.clock.startHour;
+  j.state.time = ((((h - start) % 24) + 24) % 24) / 24 * cyc; 
+}));
+</script>
+</body>
+</html>

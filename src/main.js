@@ -13,6 +13,7 @@ import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
 import { diffState, emit } from './events.js';
+import { camShake, fx, drawFx, jiggle, update as updateFx, wireFx } from './fx/fx.js';
 import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
 import { wireAudio } from './audio/wire.js';
 
@@ -79,6 +80,8 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
 initAudio({ storage: localStorage, getPhase: () => phaseOf(B, state.time) });
 wireAudio();
+wireFx(() => ({ B, state, view }));
+fx.lite = () => engine.settings.lite;
 const muteBtn = document.getElementById('btn-mute');
 const paintMute = () => {
   const m = engine.settings.muted;
@@ -127,9 +130,12 @@ function frame(now) {
   if (now - coinT > 1800 && incomePerSecond(B, state, phase) > 0) { coinT = now; emit('coins', { phase }); }
   if (now - workT > 700 && state.jobs.length) { workT = now; emit('workTick', {}); }
 
-  ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
+  updateFx(dt);
+  const [sx, sy] = camShake();
+  ctx.setTransform(view.devScale, 0, 0, view.devScale, sx * view.devScale, sy * view.devScale);
   ctx.imageSmoothingEnabled = false;
-  drawBuilding(ctx, B, state, view, now / 1000);
+  drawBuilding(ctx, B, state, view, now / 1000, (kind, id) => jiggle(state, kind, id, now / 1000));
+  drawFx(ctx, B, state, view);
   updateHud(B, state);
   refreshSheet();
   requestAnimationFrame(frame);
@@ -137,4 +143,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // gancho de depuração: window.__jogo no console
-window.__jogo = { get state() { return state; }, B };
+window.__jogo = { get state() { return state; }, B, emit };
