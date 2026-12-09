@@ -1,5 +1,5 @@
 import { advanceJobs } from './builders.js';
-import { phaseOf } from './clock.js';
+import { phaseOf, secondsToPhaseChange } from './clock.js';
 import { collection, roomIncome, stockCap } from './econ.js';
 import { gainResidentXp, residentBonus } from './residents.js';
 
@@ -9,16 +9,22 @@ import { gainResidentXp, residentBonus } from './residents.js';
  * Salas atendidas pela Central pagam direto no caixa; as outras guardam a renda (até o teto)
  * para o jogador coletar tocando. Devolve o dinheiro que entrou no caixa.
  */
-export function tick(B, state, dt, { incomeMult = 1, jobsMult = 1 } = {}) {
-  advanceJobs(B, state, dt * jobsMult);
-  const phase = phaseOf(B, state.time);
+export function tick(B, state, dt, opts = {}) {
+  const { incomeMult = 1, jobsMult = 1 } = opts;
+  // um passo nunca atravessa a virada de fase: renda e obras são pagas na fase em que aconteceram
+  const toChange = secondsToPhaseChange(B, state.time);
+  if (toChange > 1e-6 && dt > toChange) return tick(B, state, toChange, opts) + tick(B, state, dt - toChange, opts);
+  const finished = advanceJobs(B, state, dt * jobsMult);
+  const phase = phaseOf(B, state.time + 1e-6); // logo após a borda, se o passo começa nela
   const { auto } = collection(B, state);
   const bonus = residentBonus(B, state);
   let earned = 0;
   state.floors.forEach((f, i) => {
     for (const r of f.rooms) {
       if (r.building) continue;
-      const amount = roomIncome(B, r.type, i + 1, phase, bonus) * dt * incomeMult;
+      // sala que ficou pronta neste passo só rende o tempo que sobrou depois da obra
+      const ready = r.id in finished ? Math.min(dt, jobsMult > 0 ? finished[r.id] / jobsMult : 0) : dt;
+      const amount = roomIncome(B, r.type, i + 1, phase, bonus) * ready * incomeMult;
       if (amount <= 0) continue;
       if (auto.has(r.id)) earned += amount;
       else r.stock = Math.min(stockCap(B, r.type, i + 1), (r.stock ?? 0) + amount);

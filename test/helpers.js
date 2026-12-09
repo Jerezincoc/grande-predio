@@ -1,11 +1,13 @@
 import { BALANCE } from '../src/core/balance.js';
 import { createState } from '../src/core/state.js';
+import { finishedTutorial } from '../src/core/tutorial.js';
 
 export const B = BALANCE;
 /** Balanceamento sem bloqueios por moradores, para testes que não tratam disso. */
 export const BFree = structuredClone(BALANCE);
 for (const r of Object.values(BFree.rooms)) delete r.unlock;
-export const newState = (over = {}) => Object.assign(createState(B), over);
+/** Partida nova SEM tutorial (os testes de regras não dependem dele); passe `tutorial: newTutorial()` para testá-lo. */
+export const newState = (over = {}) => Object.assign(createState(B), { tutorial: finishedTutorial() }, over);
 export const memStorage = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };

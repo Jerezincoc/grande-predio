@@ -9,9 +9,16 @@ function complete(B, state, job) {
   }
 }
 
-/** Avança as obras em `dt` segundos, tratando cada conclusão no instante certo. */
+export const pendingFloorJob = (state) => state.jobs.find((j) => j.kind === 'floor');
+
+/**
+ * Avança as obras em `dt` segundos, tratando cada conclusão no instante certo.
+ * Devolve { roomId: segundos de `dt` que sobraram depois da conclusão } para as salas que ficaram prontas
+ * agora (quem soma renda usa isso para só pagar o tempo em que a sala já estava pronta).
+ */
 export function advanceJobs(B, state, dt) {
   let left = dt;
+  const finished = {};
   while (left > 1e-9 && state.jobs.length) {
     const active = state.jobs.slice(0, state.builders);
     const step = Math.min(left, ...active.map((j) => j.remaining));
@@ -20,10 +27,12 @@ export function advanceJobs(B, state, dt) {
     for (const j of active) {
       if (j.remaining <= 1e-9) {
         complete(B, state, j);
+        if (j.kind === 'room') finished[j.roomId] = left;
         state.jobs.splice(state.jobs.indexOf(j), 1);
       }
     }
   }
+  return finished;
 }
 
 /** Obras em andamento (a ordem importa: as primeiras têm pedreiro). */

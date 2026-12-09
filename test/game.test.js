@@ -292,3 +292,48 @@ describe('cópia do save ilegível', () => {
     expect(st.getItem('grande-predio:save-backup')).toBe('{lixo');
   });
 });
+
+describe('correções de progressão', () => {
+  it('sala recém-pronta não recebe renda do intervalo inteiro (passo grande, obra no meio)', () => {
+    const s = newState({ time: 0 });
+    buildRoom(B, s, 1, 0, 'apto'); // 6 s de obra, renda 0,40/s
+    const r = s.floors[0].rooms[0];
+    advance(B, s, 20, undefined, 20); // um só passo de 20 s: 14 s prontos
+    expect(r.stock).toBeCloseTo(0.4 * 14, 5);
+  });
+  it('o tempo offline só paga a renda depois da obra (jobsMult e incomeMult)', () => {
+    const s = newState();
+    buildRoom(B, s, 1, 0, 'apto');
+    const r = s.floors[0].rooms[0];
+    applyOffline(B, s, 20);
+    expect(r.stock).toBeCloseTo(0.4 * 14 * B.offline.incomeRate, 5);
+  });
+  it('um passo não atravessa a virada de fase: o comércio perde só o tempo noturno', () => {
+    const s = newState({ time: 0 });
+    addRoom(s, 1, 'banca', 0);
+    const d = (B.clock.nightFrom - B.clock.startHour) / 24 * B.clock.cycleSeconds; // início da noite
+    s.time = d - 10;
+    advance(B, s, 20, undefined, 20);
+    const full = (rate) => B.rooms.banca.income * rate;
+    const expected = full(B.rooms.banca.mult.entardecer) * 10 + full(B.rooms.banca.mult.noite) * 10;
+    expect(s.floors[0].rooms[0].stock).toBeCloseTo(expected, 4);
+  });
+  it('escritório: no máximo 2 por andar, e 1 acima do 25º', () => {
+    const s = newState({ money: 1e9 });
+    s.floors = Array.from({ length: 30 }, () => ({ rooms: [] }));
+    for (const x of [0, 3]) expect(buildRoom(BFree, s, 3, x, 'escritorio').ok).toBe(true);
+    const third = buildRoom(BFree, s, 3, 6, 'escritorio');
+    expect(third.ok).toBe(false);
+    expect(third.reason).toMatch(/2 escrit/i);
+    expect(buildRoom(BFree, s, 26, 0, 'escritorio').ok).toBe(true);
+    expect(buildRoom(BFree, s, 26, 3, 'escritorio').ok).toBe(false);
+  });
+  it('Lobby: vai ao térreo e só sobe para o 2º andar se o térreo não tiver mais 6 espaços', () => {
+    const s = newState({ money: 1e9 });
+    s.floors.push({ rooms: [] });
+    expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(false); // térreo livre: tem de ser lá
+    for (const x of [0, 2, 4, 6, 8]) addRoom(s, 1, 'apto', x, { building: false }); // sobra 1 espaço
+    expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(true);
+    expect(buildRoom(BFree, s, 3, 0, 'lobby').ok).toBe(false);
+  });
+});

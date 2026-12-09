@@ -1,8 +1,9 @@
 // Tutorial guiado: as 8 primeiras missões de docs/missoes/tutorial.md (t1 a t8), adaptadas ao
 // protótipo (sem gemas ainda). Uma missão por vez, texto curto no mural, menu que cresce e
 // "garantia de custo": se faltar dinheiro por mais de 10 s, o jogo completa a diferença.
-import { pendingFloorJob } from './actions.js';
+import { pendingFloorJob } from './builders.js';
 import { floorCost, roomCost, roomCount } from './econ.js';
+import { roomAt } from './grid.js';
 import { residentCount } from './residents.js';
 
 export const WAIT_GRANT = 10; // segundos esperando dinheiro antes de completar a diferença
@@ -54,6 +55,52 @@ export const allowedTypes = (state) => currentStep(state)?.allow ?? null;
 /** O botão de andar só aparece no passo t7 em diante. */
 export const floorButtonVisible = (state) => !tutorialActive(state) || state.tutorial.step >= STEPS.findIndex((s) => s.id === 't7');
 
+/** Salas que o tutorial ainda vai pedir no térreo, com a ordem em que o jogador as encontra. */
+const REQUIRED = ['central', 'banca'];
+
+/** Moradores já garantidos (prontos ou em obra) no térreo e acima. */
+function plannedResidents(B, state) {
+  let n = 0;
+  for (const f of state.floors) for (const r of f.rooms) if (B.rooms[r.type].housing) n += B.rooms[r.type].people;
+  return n;
+}
+
+/**
+ * O que ainda cabe no térreo, se `extra` (uma sala nova { x, cells, type }) fosse construída?
+ * O tutorial exige Central + Banca (e moradores suficientes para liberá-las): quem enche o térreo com
+ * moradia nas casas erradas ficaria sem caminho. Devolve true se ainda há um jeito de terminar.
+ */
+export function tutorialFeasible(B, state, extra = null) {
+  const have = (t) => roomCount(state, t) + (extra?.type === t ? 1 : 0) > 0;
+  const need = REQUIRED.filter((t) => !have(t));
+  if (!need.length) return true;
+  const used = Array.from({ length: B.cellsPerFloor }, (_, c) => !!roomAt(B, state, 1, c));
+  if (extra) for (let c = extra.x; c < extra.x + extra.cells; c++) used[c] = true;
+  const runs = [];
+  for (let c = 0, len = 0; c <= used.length; c++) {
+    if (c < used.length && !used[c]) len++;
+    else { if (len) runs.push(len); len = 0; }
+  }
+  // encaixa as salas obrigatórias nas faixas livres (maior primeiro)
+  const widths = need.map((t) => B.rooms[t].cells).sort((a, b) => b - a);
+  for (const w of widths) {
+    const i = runs.findIndex((r) => r >= w);
+    if (i < 0) return false;
+    runs[i] -= w;
+  }
+  // moradores que ainda faltam cabem (1 por espaço, com kitinetes) no que sobrou
+  const planned = plannedResidents(B, state) + (extra && B.rooms[extra.type].housing ? B.rooms[extra.type].people : 0);
+  const want = Math.max(...need.map((t) => B.rooms[t].unlock?.residents ?? 0));
+  return runs.reduce((a, b) => a + b, 0) >= Math.max(0, want - planned);
+}
+
+/** Motivo para recusar uma sala nova (x já encaixado) por pôr o fim do tutorial em risco, ou null. */
+export function tutorialReserve(B, state, floor, x, type) {
+  if (!tutorialActive(state) || floor !== 1 || x < 0 || REQUIRED.includes(type)) return null;
+  if (tutorialFeasible(B, state, { x, cells: B.rooms[type].cells, type })) return null;
+  return 'Guarde espaço no térreo para a Central (3) e a banca (2).';
+}
+
 export function skipTutorial(state) { if (state.tutorial) state.tutorial.skipped = true; }
 
 /**
@@ -63,6 +110,7 @@ export function skipTutorial(state) { if (state.tutorial) state.tutorial.skipped
 export function advanceTutorial(B, state, dt) {
   if (!tutorialActive(state)) return null;
   const t = state.tutorial;
+  if (!tutorialFeasible(B, state)) { t.skipped = true; return { done: 'travado', last: true, stuck: true }; } // save antigo sem saída: libera o jogo
   const step = STEPS[t.step];
   step.entrar?.(B, state); // idempotente: roda a cada passo (a sala pode ainda estar em obra ao entrar no passo)
   t.hold += dt;
