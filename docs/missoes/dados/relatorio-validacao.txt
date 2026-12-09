@@ -1,0 +1,38 @@
+== Orçamento de gemas (missões únicas) ==
+  achados          4 missões     4 gemas
+  central          7 missões    19 gemas
+  ciclo            6 missões    15 gemas
+  comercio         5 missões    15 gemas
+  energia          3 missões     7 gemas
+  espacos          9 missões    27 gemas
+  gente            4 missões    12 gemas
+  maquinas         5 missões    14 gemas
+  moradores        8 missões    22 gemas
+  obras           85 missões   163 gemas
+  reforma         25 missões    17 gemas
+  renda           52 missões    13 gemas
+  tutorial         8 missões     3 gemas
+  TOTAL          221 missões   331 gemas (alvo 340)
+
+== Perfil ativo: 181 de 183 missões simuláveis ==
+  gemas acumuladas por minutos de jogo ativo: 30 min = 39, 60 min = 82, 120 min = 123, 600 min = 200, 1800 min = 233, 6000 min = 233
+  gemas acumuladas por dia de relógio: d0=123, d1=177, d3=193, d7=224, d14=233, d21=233, d30=233
+  primeira missão pronta em 10 s de jogo
+  muros entre 0 e 120 min de jogo (limite 10): 9.0 min (111→120); 8.0 min (64→72); 7.5 min (88→96)
+  muros entre 120 e 600 min de jogo (limite 30): 22.0 min (380→402); 20.0 min (521→541); 20.0 min (459→479)
+
+== Perfil casual: 178 de 183 missões simuláveis ==
+  gemas acumuladas por minutos de jogo ativo: 30 min = 76, 60 min = 141, 120 min = 195, 600 min = 232, 1800 min = 232, 6000 min = 232
+  gemas acumuladas por dia de relógio: d0=30, d1=85, d3=175, d7=196, d14=232, d21=232, d30=232
+  primeira missão pronta em 10 s de jogo
+  muros entre 0 e 120 min de jogo (limite 10): 6.0 min (96→102); 6.0 min (108→114); 6.0 min (90→96)
+  muros entre 120 e 600 min de jogo (limite 30): 13.0 min (276→289); 10.0 min (144→154); 9.0 min (254→263)
+
+== Perfil offline: 132 de 183 missões simuláveis ==
+  gemas acumuladas por minutos de jogo ativo: 30 min = 70, 60 min = 140, 120 min = 183, 600 min = 183, 1800 min = 183, 6000 min = 183
+  gemas acumuladas por dia de relógio: d0=1, d1=4, d3=15, d7=70, d14=140, d21=182, d30=183
+
+== Renováveis (por semana, no máximo) ==
+  diárias 3/dia, semanal 4, vistoria até 6 → 31 gemas/semana (4.4/dia)
+
+OK: todos os critérios passaram.

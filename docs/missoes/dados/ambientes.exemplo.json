@@ -1,0 +1,210 @@
+{
+ "_comentario": "Narrativa de ambiente (P3). Cada 'detalhe' é uma pequena mudança visível que uma missão libera de graça. Humor só nos ambientes; operários anônimos, sem fala.",
+ "ambientes": [
+  {
+   "id": "hall",
+   "nome": "Hall e térreo",
+   "zona": "baixo",
+   "fixo": "Mural de avisos, porta giratória, tapete que não aprendeu o nome do chão.",
+   "estado_vazio": "Luz fria acesa, capacho torto, um pombo olhando a entrada.",
+   "noite": "Grade baixa, só a vitrine acesa e o mural na penumbra.",
+   "fio": [
+    {
+     "detalhe": "placa_hall_1",
+     "quando": "t8",
+     "muda": "Aparece a primeira placa no hall: 'Obra aberta. Entrada pela esquerda.'"
+    },
+    {
+     "detalhe": "placa_hall_2",
+     "quando": "o12",
+     "muda": "A placa vira 'Obra aberta. Entrada pela esquerda (a mesma)'; o pombo fica."
+    },
+    {
+     "detalhe": "fita_inauguracao",
+     "quando": "o31",
+     "muda": "Uma fita no hall, cortada pela metade; a outra metade fica pendurada."
+    }
+   ]
+  },
+  {
+   "id": "apartamento",
+   "nome": "Apartamento",
+   "zona": "todas",
+   "fixo": "Móveis tortos, janela âmbar à noite, uma planta que está indo bem.",
+   "estado_vazio": "De dia: cama feita e gato no sofá. À noite: luz acesa e ninguém.",
+   "noite": "TV azul, panela no fogo, gato dormindo em cima do controle.",
+   "fio": [
+    {
+     "detalhe": "capacetes_cores",
+     "quando": "o03",
+     "muda": "Na janela do alojamento aparecem capacetes de várias cores, só para a silhueta."
+    }
+   ]
+  },
+  {
+   "id": "loja",
+   "nome": "Loja e padaria",
+   "zona": "baixo",
+   "fixo": "Vitrine, balcão, relógio parado em 16h.",
+   "estado_vazio": "Vitrine acesa, balcão vazio, a máquina de pão de queijo girando.",
+   "noite": "Grade pela metade, uma luz fraca no balcão.",
+   "fio": [
+    {
+     "detalhe": "pao_16h",
+     "quando": "a01",
+     "muda": "Às 16h em ponto a padaria só tem pão de queijo e nada mais, em uma bandeja só."
+    }
+   ]
+  },
+  {
+   "id": "escritorio",
+   "nome": "Escritório",
+   "zona": "meio",
+   "fixo": "Mesas em fila, ar-condicionado em guerra com o ar.",
+   "estado_vazio": "Mesas com plantas de mesa e uma cadeira girando sozinha.",
+   "noite": "Só a luz do corredor e a impressora piscando.",
+   "fio": [
+    {
+     "detalhe": "plantas_recorde",
+     "quando": "o21",
+     "muda": "Cada mesa ganha uma planta de mesa; a do canto virou arbusto."
+    }
+   ]
+  },
+  {
+   "id": "cafe",
+   "nome": "Café",
+   "zona": "meio",
+   "fixo": "Balcão, máquina, mesa de uma pessoa só.",
+   "estado_vazio": "Máquina fumegando sem ninguém; bandeja queimada esquecida no forno.",
+   "noite": "Cadeiras sobre as mesas e a máquina de café ainda quente.",
+   "fio": [
+    {
+     "detalhe": "bandeja_queimada",
+     "quando": "o15",
+     "muda": "A bandeja queimada fumega no forno e ninguém olha."
+    }
+   ]
+  },
+  {
+   "id": "alojamento",
+   "nome": "Alojamento e descanso",
+   "zona": "baixo",
+   "fixo": "Beliches, capacetes pendurados, colete laranja no gancho.",
+   "estado_vazio": "Beliches arrumados e um capacete balançando no gancho.",
+   "noite": "Luz do abajur, lençóis esticados; ao entardecer os operários saem.",
+   "fio": [
+    {
+     "detalhe": "capacete_no_rosto",
+     "quando": "o04",
+     "muda": "Na sala de descanso um capacete cobre o rosto de quem dorme (anônimo, sem nome nem fala)."
+    }
+   ]
+  },
+  {
+   "id": "elevador",
+   "nome": "Elevador e núcleo",
+   "zona": "todas",
+   "fixo": "Cabine subindo e descendo, botoeira, aviso colado.",
+   "estado_vazio": "Cabine parada no térreo, porta aberta, aviso torto.",
+   "noite": "Cabine quase vazia, luz do painel âmbar.",
+   "fio": [
+    {
+     "detalhe": "aviso_elevador",
+     "quando": "o06",
+     "muda": "Colam 'volto já' na porta do elevador que ainda não existe."
+    },
+    {
+     "detalhe": "aviso_aposentado",
+     "quando": "el15",
+     "muda": "O aviso 'volto já' é retirado e fica só a marca de fita."
+    }
+   ]
+  },
+  {
+   "id": "subsolo",
+   "nome": "Casa de máquinas",
+   "zona": "subsolo",
+   "fixo": "Tom frio, gerador, depósito, oficina, reciclagem.",
+   "estado_vazio": "Máquinas girando sozinhas; luz amarela e vapor.",
+   "noite": "Mesmo tom frio; só o ronco do gerador muda.",
+   "fio": [
+    {
+     "detalhe": "luz_subsolo",
+     "quando": "o08",
+     "muda": "Acende a primeira lâmpada do subsolo, amarela e solitária."
+    },
+    {
+     "detalhe": "duto_quente",
+     "quando": "m05",
+     "muda": "Um duto no segundo subsolo solta vapor num ritmo constante, como respiração."
+    }
+   ]
+  },
+  {
+   "id": "central",
+   "nome": "Central de Cobrança",
+   "zona": "baixo",
+   "fixo": "Balcão de atendimento, senhas, carimbo, ventilador.",
+   "estado_vazio": "Senha parada no número 12 e o ventilador girando.",
+   "noite": "Luz do balcão acesa e a gaveta de moedas fechada.",
+   "fio": [
+    {
+     "detalhe": "senha_doze",
+     "quando": "cn3",
+     "muda": "O painel da central trava no número 12; ninguém reclama."
+    },
+    {
+     "detalhe": "carimbo_achado",
+     "quando": "cn7",
+     "muda": "O carimbo perdido aparece em cima do balcão, ao lado de um bilhete 'achado'."
+    }
+   ]
+  },
+  {
+   "id": "area_verde",
+   "nome": "Área verde e lobby",
+   "zona": "meio",
+   "fixo": "Vasos grandes, banco, trilha de cobogó, tapete de entrada.",
+   "estado_vazio": "Banco vazio, planta balançando e um passarinho no cobogó.",
+   "noite": "Luz de poste baixa e folhas contra o céu azul-tinta.",
+   "fio": [
+    {
+     "detalhe": "planta_opinativa",
+     "quando": "sp7",
+     "muda": "A planta mais velha da área verde passa a ocupar o banco, sem explicações."
+    }
+   ]
+  },
+  {
+   "id": "cobertura",
+   "nome": "Cobertura e topo",
+   "zona": "topo",
+   "fixo": "Caixa d'água, antena, painel solar, varanda.",
+   "estado_vazio": "Varanda com cadeira de praia dobrada e antena nervosa.",
+   "noite": "Estrelas sobre a caixa d'água e luz âmbar na varanda.",
+   "fio": [
+    {
+     "detalhe": "letreiro_novo",
+     "quando": "o18",
+     "muda": "O letreiro do prédio é trocado por um maior, sem avisar."
+    },
+    {
+     "detalhe": "antena_nervosa",
+     "quando": "o20",
+     "muda": "A antena passa a tremer de leve; o pombo se segura nela."
+    },
+    {
+     "detalhe": "gato_cobertura",
+     "quando": "o24",
+     "muda": "Na primeira cobertura já há um gato dormindo."
+    },
+    {
+     "detalhe": "constelacao",
+     "quando": "o33",
+     "muda": "À noite, as janelas de 5 estrelas acendem juntas e desenham uma constelação."
+    }
+   ]
+  }
+ ]
+}
