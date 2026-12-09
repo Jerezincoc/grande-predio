@@ -35,4 +35,4 @@ export function lockReason(B, state, type) {
 }
 
 /** Tipos de sala já liberados. */
-export const unlockedTypes = (B, state) => Object.keys(B.rooms).filter((t) => !lockReason(B, state, t));
+export const unlockedTypes = (B, state) => Object.keys(B.rooms).filter((t) => !B.rooms[t].wip && !lockReason(B, state, t));

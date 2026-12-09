@@ -143,19 +143,21 @@ describe('coleta e Central de Cobrança', () => {
   });
   it('a capacidade acaba: as salas mais novas ficam manuais até haver outra central', () => {
     const s = newState();
-    s.floors.push({ rooms: [] });
+    for (let i = 0; i < 3; i++) s.floors.push({ rooms: [] });
     addRoom(s, 1, 'central', 9);
-    // 10 pessoas de capacidade: 5 apartamentos (2 pessoas cada) cabem, o 6º não
-    const rooms = Array.from({ length: 6 }, (_, i) => addRoom(s, i < 3 ? 1 : 2, 'apto', (i % 3) * 3));
+    const cap = B.rooms.central.central.baseCapacity;
+    const each = B.rooms.apto.people;
+    const n = Math.floor(cap / each); // cabem n apartamentos; o seguinte fica manual
+    const rooms = Array.from({ length: n + 1 }, (_, i) => addRoom(s, 1 + Math.floor(i / 4), 'apto', (i % 4) * 2));
     let c = collection(B, s);
-    expect(c.capacity).toBe(10);
-    expect(c.used).toBe(10);
+    expect(c.capacity).toBe(cap);
+    expect(c.used).toBe(n * each);
     expect(c.auto.has(rooms[0].id)).toBe(true);
-    expect(c.auto.has(rooms[5].id)).toBe(false);
-    addRoom(s, 2, 'central', 9); // outra central
+    expect(c.auto.has(rooms[n].id)).toBe(false);
+    addRoom(s, 4, 'central', 9); // outra central
     c = collection(B, s);
-    expect(c.capacity).toBe(20);
-    expect(c.auto.has(rooms[5].id)).toBe(true);
+    expect(c.capacity).toBe(2 * cap);
+    expect(c.auto.has(rooms[n].id)).toBe(true);
   });
   it('melhorar a Central aumenta a capacidade e respeita o nível máximo', () => {
     const s = newState({ money: 1e9 });
@@ -190,12 +192,14 @@ describe('moradores', () => {
   });
   it('salas ficam bloqueadas até haver moradores suficientes', () => {
     const s = newState({ money: 1e6 });
-    expect(lockReason(B, s, 'loja')).toMatch(/moradores/);
-    expect(buildRoom(B, s, 1, 4, 'loja').ok).toBe(false);
-    addRoom(s, 1, 'apto', 0); // 2 moradores
-    expect(lockReason(B, s, 'loja')).toBeNull();
-    expect(buildRoom(B, s, 1, 4, 'loja').ok).toBe(true);
-    expect(unlockedTypes(B, s)).toContain('loja');
+    expect(lockReason(B, s, 'banca')).toMatch(/moradores/);
+    expect(buildRoom(B, s, 1, 4, 'banca').ok).toBe(false);
+    addRoom(s, 1, 'apto', 0);
+    addRoom(s, 1, 'apto', 2); // 4 moradores
+    expect(lockReason(B, s, 'banca')).toBeNull();
+    expect(buildRoom(B, s, 1, 4, 'banca').ok).toBe(true);
+    expect(unlockedTypes(B, s)).toContain('banca');
+    expect(unlockedTypes(B, s)).not.toContain('gerador'); // wip: sem mecânica ainda
   });
   it('convivência dá experiência, sobe de nível e aumenta a renda', () => {
     const s = newState();
@@ -208,8 +212,9 @@ describe('moradores', () => {
   it('sala que exige nível de moradores só abre no nível', () => {
     const s = newState({ money: 1e6 });
     for (let i = 0; i < 6; i++) addRoom(s, 1, 'familiar', 0); // moradores de sobra (só estado)
-    expect(lockReason(B, s, 'mercado')).toMatch(/nível 2/);
-    s.resident.level = 2;
+    const need = B.rooms.mercado.unlock.residentLevel;
+    expect(lockReason(B, s, 'mercado')).toMatch(new RegExp(`nível ${need}`));
+    s.resident.level = need;
     expect(lockReason(B, s, 'mercado')).toBeNull();
   });
   it('o nível para no máximo', () => {

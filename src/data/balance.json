@@ -1,5 +1,5 @@
 {
-  "_aviso": "PROVISÓRIO (P2). Números de teste inspirados na economia v0.2/v0.3 da P5. Quando a P5 fechar, só este arquivo muda; nenhum número de balanceamento mora no código. Tamanhos (cells) e tipos de sala vêm do pedido do usuário: 12 espaços por andar.",
+  "_aviso": "v0.4 da P5 (economia com pesquisa de gênero). Cada número tem etiqueta de origem em docs/economia/v04.md. Salas com wip:true já têm dados mas a mecânica (serviços, subsolo, energia) ainda não existe no jogo e elas não aparecem no menu.",
   "maxFloors": 40,
   "startMoney": 100,
   "skeleton": {
@@ -13,13 +13,31 @@
   "repeatTimeMult": 1.03,
   "floorIncomeMult": 0.08,
   "rooms": {
+    "kitinete": {
+      "label": "Kitinete",
+      "cells": 1,
+      "art": "kitinete",
+      "baseCost": 14,
+      "rate": 1.05,
+      "baseTime": 4,
+      "income": 0.19,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 1,
+      "housing": true,
+      "group": "moradia",
+      "stockSeconds": 900
+    },
     "apto": {
       "label": "Apartamento",
       "cells": 2,
       "art": "apto",
-      "baseCost": 40,
-      "rate": 1.08,
-      "baseTime": 8,
+      "baseCost": 27,
+      "rate": 1.053,
+      "baseTime": 6,
       "income": 0.4,
       "mult": {
         "dia": 1,
@@ -27,23 +45,73 @@
         "noite": 1
       },
       "people": 2,
-      "housing": true
+      "housing": true,
+      "group": "moradia",
+      "stockSeconds": 900
     },
     "familiar": {
-      "label": "Apartamento familiar",
+      "label": "Casa família",
       "cells": 5,
       "art": "familia",
-      "baseCost": 150,
-      "rate": 1.1,
-      "baseTime": 18,
-      "income": 1.5,
+      "baseCost": 95,
+      "rate": 1.09,
+      "baseTime": 16,
+      "income": 1.3,
       "mult": {
         "dia": 1,
         "entardecer": 1,
         "noite": 1
       },
-      "people": 5,
+      "people": 6,
       "housing": true,
+      "group": "moradia",
+      "stockSeconds": 900,
+      "unlock": {
+        "residents": 15,
+        "residentLevel": 3
+      }
+    },
+    "apto_grande": {
+      "label": "Apartamento grande (4×2)",
+      "cells": 4,
+      "art": "apto_grande",
+      "baseCost": 230,
+      "rate": 1.1,
+      "baseTime": 30,
+      "income": 2.3,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 10,
+      "housing": true,
+      "height": 2,
+      "group": "moradia",
+      "stockSeconds": 900,
+      "unlock": {
+        "residents": 40,
+        "residentLevel": 4
+      }
+    },
+    "banca": {
+      "label": "Banca",
+      "cells": 2,
+      "art": "loja",
+      "baseCost": 107,
+      "rate": 1.06,
+      "baseTime": 14,
+      "income": 1.0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 0.6,
+        "noite": 0.3
+      },
+      "people": 1,
+      "group": "comercio",
+      "stockSeconds": 900,
+      "staff": 1,
+      "customerCapacity": 6,
       "unlock": {
         "residents": 4
       }
@@ -52,76 +120,70 @@
       "label": "Padaria",
       "cells": 4,
       "art": "padaria",
-      "baseCost": 160,
+      "baseCost": 210,
       "rate": 1.09,
-      "baseTime": 20,
-      "income": 1.1,
+      "baseTime": 22,
+      "income": 2.1,
       "mult": {
         "dia": 1,
         "entardecer": 0.6,
         "noite": 0.3
       },
       "people": 2,
+      "group": "comercio",
+      "stockSeconds": 1800,
+      "staff": 2,
+      "customerCapacity": 14,
       "unlock": {
-        "residents": 2
+        "residents": 10,
+        "residentLevel": 2
       }
     },
     "mercado": {
-      "label": "Mercado (2 andares)",
+      "label": "Mercado (4×2)",
       "cells": 4,
-      "art": "padaria",
-      "baseCost": 600,
+      "art": "mercado",
+      "baseCost": 520,
       "rate": 1.12,
       "baseTime": 40,
-      "income": 4.5,
+      "income": 5.0,
       "mult": {
         "dia": 1,
         "entardecer": 0.6,
         "noite": 0.3
       },
-      "people": 6,
+      "people": 4,
+      "height": 2,
+      "group": "comercio",
+      "stockSeconds": 3600,
+      "staff": 4,
+      "customerCapacity": 36,
       "unlock": {
-        "residents": 12,
-        "residentLevel": 2
-      },
-      "height": 2
-    },
-    "lobby": {
-      "label": "Lobby",
-      "cells": 6,
-      "art": "lobby",
-      "baseCost": 200,
-      "rate": 1.5,
-      "baseTime": 25,
-      "income": 0,
-      "onlyFloor": 1,
-      "max": 1,
-      "mult": {
-        "dia": 1,
-        "entardecer": 1,
-        "noite": 1
-      },
-      "people": 1,
-      "unlock": {
-        "residents": 6
+        "residents": 25,
+        "residentLevel": 3
       }
     },
-    "area_verde": {
-      "label": "Área verde",
+    "escritorio": {
+      "label": "Escritório",
       "cells": 3,
-      "art": "verde",
-      "baseCost": 120,
-      "rate": 1.15,
-      "baseTime": 15,
-      "income": 0.25,
+      "art": "escritorio",
+      "baseCost": 700,
+      "rate": 1.1,
+      "baseTime": 45,
+      "income": 3.0,
       "mult": {
-        "dia": 1,
-        "entardecer": 1,
-        "noite": 1
+        "dia": 2.0,
+        "entardecer": 0.5,
+        "noite": 0
       },
-      "people": 1,
+      "people": 5,
+      "group": "trabalho",
+      "stockSeconds": 1200,
+      "staff": 5,
+      "maxPerFloor": 2,
       "unlock": {
-        "residents": 6
+        "residents": 20,
+        "residentLevel": 2
       }
     },
     "central": {
@@ -134,11 +196,11 @@
       "income": 0,
       "people": 0,
       "central": {
-        "baseCapacity": 10,
-        "perLevel": 8,
-        "maxLevel": 5,
+        "baseCapacity": 20,
+        "perLevel": 12,
+        "maxLevel": 10,
         "upgradeCost": 250,
-        "upgradeRate": 2.0
+        "upgradeRate": 1.9
       },
       "mult": {
         "dia": 1,
@@ -146,7 +208,184 @@
         "noite": 1
       },
       "unlock": {
-        "residents": 4
+        "residents": 5
+      },
+      "group": "gestao"
+    },
+    "lobby": {
+      "label": "Lobby",
+      "cells": 6,
+      "art": "lobby",
+      "baseCost": 500,
+      "rate": 2.0,
+      "baseTime": 40,
+      "income": 0,
+      "onlyFloor": 1,
+      "max": 1,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 1,
+      "unlock": {
+        "residents": 10,
+        "residentLevel": 2
+      },
+      "group": "gestao"
+    },
+    "area_verde": {
+      "label": "Área verde",
+      "cells": 3,
+      "art": "verde",
+      "baseCost": 180,
+      "rate": 1.3,
+      "baseTime": 16,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 1,
+      "unlock": {
+        "residents": 12,
+        "residentLevel": 2
+      },
+      "group": "gestao"
+    },
+    "faztudo": {
+      "label": "Faz-tudo",
+      "cells": 2,
+      "art": "faztudo",
+      "baseCost": 150,
+      "rate": 1.3,
+      "baseTime": 18,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "servico",
+      "serves": 20,
+      "upkeepPct": 1.2,
+      "wip": true,
+      "unlock": {
+        "residents": 12,
+        "residentLevel": 2
+      }
+    },
+    "lavanderia": {
+      "label": "Lavanderia",
+      "cells": 2,
+      "art": "lavanderia",
+      "baseCost": 190,
+      "rate": 1.3,
+      "baseTime": 18,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "servico",
+      "serves": 25,
+      "upkeepPct": 1.2,
+      "wip": true,
+      "unlock": {
+        "residents": 18,
+        "residentLevel": 3
+      }
+    },
+    "seguranca": {
+      "label": "Segurança",
+      "cells": 3,
+      "art": "seguranca",
+      "baseCost": 320,
+      "rate": 1.35,
+      "baseTime": 26,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "servico",
+      "serves": 40,
+      "upkeepPct": 1.2,
+      "wip": true,
+      "unlock": {
+        "residents": 30,
+        "residentLevel": 4
+      }
+    },
+    "creche": {
+      "label": "Creche",
+      "cells": 4,
+      "art": "creche",
+      "baseCost": 420,
+      "rate": 1.4,
+      "baseTime": 32,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "servico",
+      "serves": 30,
+      "upkeepPct": 1.2,
+      "wip": true,
+      "unlock": {
+        "residents": 40,
+        "residentLevel": 5
+      }
+    },
+    "gerador": {
+      "label": "Gerador",
+      "cells": 4,
+      "art": "gerador",
+      "baseCost": 233,
+      "rate": 1.27,
+      "baseTime": 23,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "subsolo",
+      "basement": true,
+      "energy": 8,
+      "wip": true
+    },
+    "baterias": {
+      "label": "Baterias",
+      "cells": 3,
+      "art": "baterias",
+      "baseCost": 330,
+      "rate": 1.35,
+      "baseTime": 28,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "subsolo",
+      "basement": true,
+      "nightEnergy": 10,
+      "wip": true,
+      "unlock": {
+        "residents": 25,
+        "residentLevel": 3
       }
     }
   },
@@ -173,7 +412,7 @@
   "cellsPerFloor": 12,
   "collect": {
     "capSeconds": 300,
-    "_nota": "Sem Central de Cobrança a renda fica na sala (até capSeconds de produção) e se coleta tocando nela. Com Central, as salas atendidas (por ordem de construção, medidas em pessoas) pagam direto no caixa."
+    "_nota": "Sem Central de Cobrança a renda fica na sala (até stockSeconds de produção, ou capSeconds se a sala não tiver) e se coleta tocando nela: é o relógio do gênero (Tiny Tower). Com Central, as salas atendidas (por ordem de construção, medidas em pessoas) pagam direto no caixa."
   },
   "residents": {
     "_nota": "Moradores vêm das salas com housing:true (people). Eles acumulam xp enquanto moram no prédio; cada nível dá bônus de renda e pode desbloquear salas (unlock.residentLevel).",
@@ -181,5 +420,92 @@
     "xpRate": 1.8,
     "maxLevel": 10,
     "incomeBonusPerLevel": 0.03
+  },
+  "v04": {
+    "_nota": "Regras novas da v0.4 ainda sem código no protótipo; ficam aqui para a P2 ler.",
+    "dependencias": {
+      "_nota": "Estrela exige variedade (categorias distintas com cobertura): moradia ★2..★5 precisa de 1,3,5,7; escritório de 1,2,3,4 entre banca, padaria, mercado, segurança e faz-tudo.",
+      "moradia": [
+        0,
+        1,
+        3,
+        5,
+        7
+      ],
+      "escritorio": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "coberturaMinima": 0.5
+    },
+    "demandaPorCategoria": {
+      "clientesPorMorador": 0.4,
+      "clientesPorFuncionario": 1.0,
+      "parte": {
+        "banca": 0.25,
+        "loja": 0.4,
+        "mercado": 0.35
+      },
+      "passantes": 0.1,
+      "almocoBase": 0.5
+    },
+    "manutencaoServicoPctDaRenda": 1.2,
+    "combos": {
+      "cafe_da_manha": 0.15,
+      "vila": 0.1,
+      "hora_do_almoco": 0.2,
+      "lar_completo": 0.12,
+      "guarita": 0.1,
+      "crechinha": 0.2,
+      "pateo": 0.08
+    },
+    "prestigio": {
+      "formula": "selos = floor(12 * sqrt(rendaDaRodada / 1e9))",
+      "bonusPorSelo": 0.02,
+      "avisarQuandoGanhoMaiorQue": 0.5
+    },
+    "gemas": {
+      "ralos": [
+        [
+          "pedreiro",
+          30
+        ],
+        [
+          "pedreiro",
+          60
+        ],
+        [
+          "fila",
+          25
+        ],
+        [
+          "pedreiro",
+          100
+        ],
+        [
+          "deposito",
+          30
+        ],
+        [
+          "pedreiro",
+          150
+        ],
+        [
+          "fila",
+          25
+        ],
+        [
+          "deposito",
+          30
+        ],
+        [
+          "pedreiro",
+          220
+        ]
+      ]
+    }
   }
 }

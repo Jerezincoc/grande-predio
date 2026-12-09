@@ -69,9 +69,9 @@ export function collection(B, state) {
   return { auto, used, capacity, total: rooms.reduce((n, r) => n + peopleOf(B, r.type), 0) };
 }
 
-/** Quanto uma sala guarda no máximo antes de parar de render (renda de `capSeconds`). */
+/** Quanto uma sala guarda no máximo antes de parar de render (renda de `stockSeconds` da sala, ou `capSeconds`). */
 export const stockCap = (B, type, floorNumber) =>
-  B.rooms[type].income * (1 + B.floorIncomeMult * (floorNumber - 1)) * B.collect.capSeconds;
+  B.rooms[type].income * (1 + B.floorIncomeMult * (floorNumber - 1)) * (B.rooms[type].stockSeconds ?? B.collect.capSeconds);
 
 /** Produção total por segundo no tempo de jogo atual (vá para o caixa ou fique nas salas). */
 export function incomePerSecond(B, state, phase = phaseOf(B, state.time)) {

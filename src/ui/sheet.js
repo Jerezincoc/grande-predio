@@ -75,6 +75,7 @@ function render() {
     root.innerHTML = head + `<p>${run.end - run.start} espaços livres aqui. O que vai funcionar?</p><div class="opts"></div>`;
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
+      if (r.wip) continue; // dados prontos, mecânica ainda não existe (serviços, subsolo)
       if (r.cells > run.end - run.start) continue; // não cabe
       if (r.onlyFloor && r.onlyFloor !== floor) continue;
       const b = document.createElement('button');
