@@ -17,6 +17,7 @@ export function migrate(B, raw) {
   if (raw.version === 3) raw = { ...raw, resident: { xp: 0, level: 1 }, version: 4 }; // v4: moradores
   if (raw.version === 4) raw = { ...raw, tutorial: finishedTutorial(), version: 5 }; // v5: tutorial (quem já jogava não passa por ele)
   if (raw.version === 5) raw = { ...raw, rev: 0, version: 6 }; // v6: revisão do save (detecta gravação de outra aba)
+  if (raw.version === 6) raw = { ...raw, version: 7 }; // v7: gemas, compras e missões (os campos novos nascem de createState)
   if (raw.version !== SAVE_VERSION) return null; // versão futura ou desconhecida: recomeça
   // Quando o jogo estabilizar, migrações de versão para versão entram aqui.
   const base = createState(B);
@@ -24,7 +25,7 @@ export function migrate(B, raw) {
     Array.isArray(raw.floors) && raw.floors.length > 0 && Array.isArray(raw.jobs) &&
     Number.isFinite(raw.money) && Number.isFinite(raw.time);
   if (!ok) return null;
-  return { ...base, ...raw, stats: { ...base.stats, ...raw.stats }, resident: { ...base.resident, ...raw.resident }, tutorial: { ...base.tutorial, ...raw.tutorial }, version: SAVE_VERSION };
+  return { ...base, ...raw, stats: { ...base.stats, ...raw.stats }, shop: { ...base.shop, ...raw.shop }, missions: { ...base.missions, ...raw.missions }, resident: { ...base.resident, ...raw.resident }, tutorial: { ...base.tutorial, ...raw.tutorial }, version: SAVE_VERSION };
 }
 
 /** Revisão gravada no armazenamento (0 se não há save ou ele não tem revisão). */

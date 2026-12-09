@@ -39,6 +39,7 @@ export function tick(B, state, dt, opts = {}) {
   gainResidentXp(B, state, dt * incomeMult);
   state.money += earned;
   state.stats.earned += earned;
+  if (!opts.offline) state.stats.earnedActive += earned;
   state.time += dt;
   return earned;
 }

@@ -511,5 +511,36 @@
         ]
       ]
     }
+  },
+  "gems": {
+    "_nota": "Gemas só vêm de missões (docs/missoes/gemas.md). Ralos da economia v0.5 (docs/economia/README.md seção 6): pedreiro 30/60/100/150/220, vaga de fila 25 x2, depósito de ausência 30 x2, aceleração 1 gema por 10 min restantes.",
+    "tiers": {
+      "R1": 1,
+      "R2": 2,
+      "R3": 3,
+      "R4": 5,
+      "R5": 8,
+      "R6": 12
+    },
+    "shop": {
+      "builder": [
+        30,
+        60,
+        100,
+        150,
+        220
+      ],
+      "queue": [
+        25,
+        25
+      ],
+      "deposit": [
+        30,
+        30
+      ],
+      "depositHours": 2,
+      "rushSeconds": 600
+    },
+    "queueBase": 1
   }
 }

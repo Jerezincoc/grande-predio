@@ -8,6 +8,11 @@ export function sanitize(B, s) {
   s.time = num(s.time, 0, 0);
   s.builders = Math.floor(num(s.builders, 1, 1));
   s.savedAt = num(s.savedAt, 0, 0);
+  s.gems = Math.floor(num(s.gems, 0, 0));
+  s.shop.queue = Math.min(B.gems.shop.queue.length, Math.floor(num(s.shop.queue, 0, 0)));
+  s.shop.deposit = Math.min(B.gems.shop.deposit.length, Math.floor(num(s.shop.deposit, 0, 0)));
+  s.missions.done = [...new Set((Array.isArray(s.missions.done) ? s.missions.done : []).filter((id) => typeof id === 'string'))];
+  s.missions.recent = [];
   s.floors = s.floors.slice(0, B.maxFloors).map((f) => {
     const rooms = (Array.isArray(f?.rooms) ? f.rooms : []).filter((r) => {
       const def = r && B.rooms[r.type];

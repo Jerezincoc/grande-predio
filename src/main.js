@@ -19,6 +19,8 @@ import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
+import { updateMissions } from './core/missions.js';
+import { gameView } from './core/view.js';
 import { diffState, emit } from './events.js';
 import { camShake, fx, drawFx, jiggle, update as updateFx, wireFx } from './fx/fx.js';
 import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
@@ -161,6 +163,7 @@ function frame(now) {
   if (tut?.grant) toast(`A administração completou $ ${fmtMoney(Math.ceil(tut.grant))} para você seguir.`, 3500);
   clampCam();
   checkUnlocks();
+  for (const m of updateMissions(B, state)) { toast(`Missão cumprida: ${m.titulo}${m.gems ? ` · +${m.gems} ${m.gems > 1 ? 'gemas' : 'gema'}` : ''}`, 3500); emit('missionDone', m); }
 
   // eventos para som e efeitos (comparando o estado), com ritmo em tempo real
   const phase = phaseOf(B, state.time);
@@ -185,7 +188,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // gancho de depuração: window.__jogo no console
-window.__jogo = { get state() { return state; }, B, view, canvas, emit };
+window.__jogo = { get state() { return state; }, B, view, canvas, emit, get api() { return gameView(B, state); } };
 
 // ----- PWA: cache offline (só no build; no `vite dev` o service worker atrapalharia)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

@@ -178,7 +178,7 @@ describe('coleta e Central de Cobrança', () => {
     delete old.floors[0].rooms[0].stock;
     delete old.floors[0].rooms[0].level;
     const back = migrate(B, old);
-    expect(back.version).toBe(6);
+    expect(back.version).toBe(7);
     expect(back.tutorial.step).toBeGreaterThan(0); // save antigo não repete o tutorial
     expect(back.resident).toEqual({ xp: 0, level: 1 });
     expect(back.floors[0].rooms[0]).toMatchObject({ type: 'apto', stock: 0, level: 1 });
@@ -248,7 +248,7 @@ describe('offline e save', () => {
   });
   it('salva e carrega o mesmo estado', () => {
     const st = memStorage();
-    const s = newState();
+    const s = newState({ shop: { queue: 1, deposit: 1 } });
     buildRoom(B, s, 1, 0, 'loja');
     expect(save(st, s, 123)).toBe(true);
     const back = load(B, st);
@@ -390,11 +390,13 @@ describe('persistência', () => {
     saveGame(st, reopened, T0 + 600_000);
     expect(load(B, st).savedAt).toBe(T0 + 600_000);
   });
-  it('save v5 antigo migra para v6 sem perder nada', () => {
-    const old = { ...newState(), version: 5 }; delete old.rev;
+  it('save v5 antigo migra até a versão atual sem perder nada', () => {
+    const old = { ...newState(), version: 5 }; delete old.rev; delete old.gems; delete old.missions; delete old.shop;
     const m = migrate(B, old);
-    expect(m.version).toBe(6);
+    expect(m.version).toBe(7);
     expect(m.rev).toBe(0);
+    expect(m.gems).toBe(0);
+    expect(m.missions.done).toEqual([]);
   });
 });
 
