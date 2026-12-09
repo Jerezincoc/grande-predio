@@ -32,13 +32,23 @@ function finish(c) {
   light(c.b, c.lights, amb, k);
   return c.b;
 }
-// registra uma sala
+// registra uma sala. Cada sala é desenhada NV vezes (variantes, ver 05-variacao.js); `draw` abaixo devolve um quadro.
 function sala(o) {
   const cells = o.cells, floors = o.floors || 1;
   const w = cells * CELLPX, h = floors === 2 ? 88 : RH;
-  ROOMS.push({ id: o.id, label: o.label, cells, floors, w, h, group: o.group, note: o.note, draw: (f, fase, nivel) => {
-    const c = ctxOf(w, h, fase, f, nivel, o.mode); o.draw(c, f, fase, nivel); return finish(c);
-  } });
+  const nv = o.group === "obra" || o.var === false ? 1 : NV;
+  const memo = new Map();
+  // 24 quadros (3 fases x 8) de uma variante e nível, já com adereços, sombra e luz
+  const nivelBufs = (v, nivel) => {
+    const key = v + "|" + nivel; let r = memo.get(key); if (r) return r;
+    VAR.v = v; VAR.id = o.id;
+    const cs = [];
+    for (const fase of PH) for (let f = 0; f < FR; f++) { const c = ctxOf(w, h, fase, f, nivel, o.mode); o.draw(c, f, fase, nivel); cs.push(c); }
+    if (nv > 1) decorar(cs, o, v, nivel);
+    r = cs.map(finish); memo.set(key, r); return r;
+  };
+  ROOMS.push({ id: o.id, label: o.label, cells, floors, w, h, group: o.group, note: o.note, variantes: nv,
+    draw: (f, fase, nivel, v = 0) => nivelBufs(v, nivel)[PH.indexOf(fase) * FR + f] });
 }
 
 // ----- superfícies -----
@@ -49,7 +59,7 @@ function wall(b, x, y, w, h, c1, c2, pat) {
     else if (pat === "dots") c = ((i + (j >> 1 & 1) * 3) % 6 == 0 && j % 4 == 1) ? c2 : c1;
     else if (pat === "tile") c = (i % 8 == 0 || j % 8 == 0) ? c2 : c1;
     else if (pat === "brick") { const row = j >> 1, off = row % 2 ? 3 : 0; c = (j % 2 == 1 || (i + off) % 6 == 0) ? c2 : c1; }
-    else if (pat === "grain") c = ((i * 7 + j * 13) % 11 == 0) ? c2 : c1;
+    else if (pat === "grain") { const hh = (Math.imul(i >> 1, 73856093) ^ Math.imul(j >> 1, 19349663)) >>> 0; c = (hh % 100) < 7 + 22 * Math.pow(j / Math.max(1, h), 3) ? c2 : c1; } // manchas em blocos de 2 px, mais sujas perto do chão
     else if (pat === "azul") c = ((i >> 2) + (j >> 2)) % 2 ? c1 : c2;
     b.set(x + i, y + j, c);
   }
@@ -60,7 +70,7 @@ function floor(b, x, y, w, h, c1, c2, pat) {
     if (pat === "wood") c = ((i + ((j >> 2) % 2 ? 6 : 0)) % 12 == 0 || j % 4 == 3) ? c2 : c1;
     else if (pat === "check") c = (((i >> 2) + (j >> 2)) % 2) ? c1 : c2;
     else if (pat === "tile") c = (i % 8 == 0 || j % 4 == 3) ? c2 : c1;
-    else if (pat === "conc") c = ((i * 5 + j * 9) % 13 == 0) ? c2 : c1;
+    else if (pat === "conc") { const hh = (Math.imul(i >> 1, 2654435761) ^ Math.imul(j, 40503)) >>> 0; c = (hh % 100) < 9 ? c2 : c1; }
     b.set(x + i, y + j, c);
   }
   b.rect(x, y, w, 1, mixc(c2, "#1c1218", .25));
@@ -168,7 +178,7 @@ P.watch = (f) => ({ hy: 19, lean: 0, hd: [1, f % 4 == 3 ? 1 : 0], aF: [3, 2, 5, 
 P.nap = (f) => ({ hy: 19, lean: 0, hd: [0, 2], eyes: "shut", aF: [2, 3, 3, 6], aB: [1, 3, 2, 6], lB: [4, 0, 4, 6], lF: [5, 0, 5, 6] });
 P.look = (f) => Object.assign({}, P.stand(f), { eyes: "side", hd: [1, f % 2] });
 // põe uma pessoa: x = centro, fy = chão (pés), flip = olha para a esquerda
-function pessoa(b, st, pose, x, fy, flip) { const p = person(st, pose); b.blit(p, x - 11 + (flip ? 1 : 0), fy - 25, flip); }
+function pessoa(b, st, pose, x, fy, flip) { const p = person(varGente(st), pose); b.blit(p, x - 11 + (flip ? 1 : 0), fy - 25, flip); }
 // anda de xa a xb em n quadros (fica fora de quadro nas pontas se xa/xb forem negativos/largos)
 function anda(c, st, xa, xb, fy, f, n = FR) { const t = (f % n) / (n - 1), x = Math.round(xa + (xb - xa) * t); pessoa(c.b, st, P.walk(f % 4), x, fy, xb < xa); }
 // ----- objetos comuns -----

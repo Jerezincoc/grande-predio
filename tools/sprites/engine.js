@@ -7,7 +7,7 @@ class Buf{constructor(w,h){this.w=w;this.h=h;this.d=new Array(w*h).fill(null)}
  line(x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){this.set(x0,y0,c);if(x0==x1&&y0==y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
  disc(cx,cy,r,c){for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.6)this.set(cx+i,cy+j,c)}
  blit(s,ox,oy,flip){for(let j=0;j<s.h;j++)for(let i=0;i<s.w;i++){const c=s.d[j*s.w+i];if(c)this.set(ox+(flip?s.w-1-i:i),oy+j,c)}}
- outline(k=.62,ink="#1c1218"){const add=[];for(let j=0;j<this.h;j++)for(let i=0;i<this.w;i++){if(this.get(i,j))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=this.get(i+dx,j+dy);if(c){add.push([i,j,mixc(c,ink,k)]);break}}}add.forEach(a=>this.set(a[0],a[1],a[2]))}
+ outline(k=.62,ink="#1c1218"){const add=[];for(let j=0;j<this.h;j++)for(let i=0;i<this.w;i++){if(this.get(i,j))continue;for(const[dx,dy]of[[1,0],[0,1],[0,-1]]){const c=this.get(i+dx,j+dy);if(c){add.push([i,j,mixc(c,ink,k)]);break}}}add.forEach(a=>this.set(a[0],a[1],a[2]))}
  draw(ctx){ctx.clearRect(0,0,this.w,this.h);for(let j=0;j<this.h;j++)for(let i=0;i<this.w;i++){const c=this.d[j*this.w+i];if(c){ctx.fillStyle=c;ctx.fillRect(i,j,1,1)}}}}
 const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 // iluminação: luzes {x,y,r1,r2,col}; fora do alcance vira ambiente (rampa escura); borda em dithering
