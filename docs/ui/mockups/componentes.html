@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grande Prédio · UI · componentes</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body{margin:0;background:#17120f;color:#d8c7a8;font:14px/1.45 system-ui,sans-serif;padding:24px 20px 60px}
+h1{font:600 22px Georgia,serif;color:#f3e2c4;margin:0 0 4px}h2{font:600 16px Georgia,serif;color:#ffd36b;margin:34px 0 4px;border-top:1px solid #4a383c;padding-top:14px}
+p{max-width:720px;margin:4px 0 12px;color:#b9a98f}a{color:#ffd36b}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.amostra{padding:12px;background:var(--sombra);min-width:200px}
+.sw{display:flex;gap:0;flex-wrap:wrap}.sw div{width:92px;padding:8px 6px;font:11px/1.3 ui-monospace,monospace;color:#2b2024}
+.rot{font:11px ui-monospace,monospace;color:#8f7f69;margin:6px 0 2px}
+.fases{display:flex;flex-wrap:wrap;gap:0}.fases>div{padding:14px;min-width:230px;background:var(--ceu)}
+.ics{display:flex;flex-wrap:wrap;gap:12px}.ics div{text-align:center;font:11px ui-monospace,monospace;color:#b9a98f;width:70px;padding:8px 0;background:#241a1d}
+table{border-collapse:collapse;max-width:900px}td,th{border:1px solid #4a383c;padding:5px 9px;text-align:left;font-size:13px}th{color:#f3e2c4}
+</style></head><body>
+<h1>Grande Prédio · kit de componentes da UI</h1>
+<p>Tudo aqui é desenhado por código com a fonte Prumo e os ícones de <code>pixfont.js</code> e os estilos de <code>ui.css</code>. <a href="index.html">← telas do jogo</a> · documento: <a href="../README.md">docs/ui/README.md</a></p>
+
+<h2>Tipografia · Prumo 5×7 (HUD, números, botões)</h2>
+<p>Só maiúsculas, com acentos do português (2 linhas acima, cedilha 1 abaixo). Tamanhos permitidos: 1× (nota, só apoio), 2× (rótulo e botão), 3× (números principais), 4× (títulos de tela). Entre letras 1 px; avanço 6 px. Texto corrido usa serifada humanista.</p>
+<div class="row fase-noite"><div class="pn" style="padding:14px;margin:6px">
+ <div class="px" data-px="ABCDEFGHIJKLM" data-s="3" style="color:#ffd36b"></div><br><div class="px" data-px="NOPQRSTUVWXYZ" data-s="3" style="color:#ffd36b"></div><br>
+ <div class="px" data-px="0123456789 .,:!?+-/%×()·" data-s="3" style="color:#f3e2c4"></div><br>
+ <div class="px" data-px="ÁÀÂÃ ÉÊ Í ÓÔÕ Ú Ç · AÇÃO · ANDAR · ENERGIA" data-s="3" style="color:#f3e2c4"></div><br><br>
+ <div style="display:flex;gap:20px;align-items:flex-end"><span class="px" data-px="1×: NOTA" data-s="1" style="color:#b9a98f"></span><span class="px" data-px="2×: RÓTULO" data-s="2" style="color:#f3e2c4"></span><span class="px" data-px="3×: 12.501" data-s="3" style="color:#ffd36b"></span><span class="px" data-px="4×: OBRAS" data-s="4" style="color:#f3e2c4"></span></div>
+ <p class="txt" style="margin-top:14px;font-size:15px">Texto corrido (serifada): <b>"Aviso do síndico:</b> o elevador está de luto pelo andar 13, que nunca existiu."</p>
+</div></div>
+
+<h2>Cores · uma dominante, uma de apoio, um destaque</h2>
+<p>Âmbar só para luz, dinheiro e a ação principal. Painéis nunca são pretos puros: puxam para o quente (dia e entardecer) ou para o azul-tinta (noite).</p>
+<div class="sw"><div style="background:#CDBFA8">concreto<br>#CDBFA8</div><div style="background:#A8997F">concreto-s<br>#A8997F</div><div style="background:#6D6354;color:#f3e2c4">concreto-ss<br>#6D6354</div><div style="background:#2B2024;color:#f3e2c4">tinta<br>#2B2024</div><div style="background:#C8664A">terracota<br>#C8664A</div><div style="background:#4F7FA0">azul<br>#4F7FA0</div><div style="background:#5F8A6A">verde<br>#5F8A6A</div><div style="background:#FFD36B">âmbar<br>#FFD36B</div><div style="background:#F3E2C4">creme<br>#F3E2C4</div></div>
+
+<h2>Painéis e fases do dia</h2>
+<p>O mesmo componente nas três fases: só as variáveis <code>--panel</code>, <code>--borda</code> e <code>--sombra</code> trocam (troca de rampa, igual à arte). A borda esquenta no entardecer e esfria à noite.</p>
+<div class="fases">
+ <div class="fase-dia"><div class="pn" style="padding:10px"><span class="px" data-px="DIA" data-s="3"></span><div class="bar"><i style="--v:60%"></i></div><button class="bt pri"><span class="px" data-px="CONSTRUIR" data-s="2"></span></button></div></div>
+ <div class="fase-tarde"><div class="pn" style="padding:10px"><span class="px" data-px="ENTARDECER" data-s="3"></span><div class="bar"><i style="--v:60%"></i></div><button class="bt pri"><span class="px" data-px="CONSTRUIR" data-s="2"></span></button></div></div>
+ <div class="fase-noite"><div class="pn" style="padding:10px"><span class="px" data-px="NOITE" data-s="3"></span><div class="bar"><i style="--v:60%"></i></div><button class="bt pri"><span class="px" data-px="CONSTRUIR" data-s="2"></span></button></div></div>
+</div>
+
+<h2>Botões · repouso, pressionado, desligado</h2>
+<p>Sombra de 2 px embaixo; ao pressionar o botão desce 2 px (sem sombra). Desligado fica opaco e tem o motivo escrito ao lado (nunca só cinza). Alvo mínimo de toque: 48 px de CSS.</p>
+<div class="row fase-dia"><div class="amostra">
+ <div class="rot">primário · repouso / pressionado / desligado</div>
+ <button class="bt pri"><span class="px" data-px="INSTALAR" data-s="2"></span><i data-ic="moeda" data-s="1"></i></button>
+ <button class="bt pri press"><span class="px" data-px="INSTALAR" data-s="2"></span></button>
+ <button class="bt off"><span class="px" data-px="INSTALAR" data-s="2"></span></button>
+ <div class="rot">secundário · suave · alerta</div>
+ <button class="bt"><span class="px" data-px="VER" data-s="2"></span></button>
+ <button class="bt suave"><span class="px" data-px="CONTRATAR" data-s="2"></span></button>
+ <button class="bt pergunta"><span class="px" data-px="DEMOLIR" data-s="2"></span></button>
+ <div class="rot">foco de teclado e gamepad</div>
+ <button class="bt pri foco"><span class="px" data-px="FOCO" data-s="2"></span></button>
+</div></div>
+
+<h2>Barras, chips e mural</h2>
+<p>Barras em segmentos de 4 px: progresso de obra (âmbar), energia (azul), saúde/estado bom (verde), alerta (terracota). Chips de efeito têm sinal e forma, nunca só cor: buff com seta para cima, debuff com seta para baixo, sinergia com ícone de prédio. O mural é papel colado com fita, serifada, para avisos de humor curto.</p>
+<div class="row fase-noite"><div class="amostra" style="width:340px">
+ <div class="rot">obra · energia · bom · alerta</div>
+ <div class="bar"><i style="--v:64%"></i></div><div class="bar azul"><i style="--v:62%"></i></div><div class="bar verde"><i style="--v:80%"></i></div><div class="bar terra"><i style="--v:18%"></i></div>
+ <div class="rot">chips</div>
+ <span class="chip buff"><i data-ic="seta" data-s="1"></i><span class="px" data-px="+10% DE DIA" data-s="1"></span></span><span class="chip debuff"><i data-ic="seta" data-s="1" class="flipy"></i><span class="px" data-px="-15% RUÍDO" data-s="1"></span></span><span class="chip sin"><i data-ic="predio" data-s="1"></i><span class="px" data-px="PADARIA+LOJA +4%" data-s="1"></span></span>
+ <div class="rot">mural (toast)</div>
+ <div class="aviso" style="transform:rotate(-1deg)">Aviso do elevador: é proibido ficar parado no andar 3. Ele sabe.</div>
+</div></div>
+
+<h2>Ícones 9×9</h2>
+<p>Contorno colorido, 2 a 3 tons, sem brilho. Exibidos a 3×. Moeda e gema nunca mudam de forma entre dia e noite.</p>
+<div class="ics fase-noite" id="ics"></div>
+
+<h2>Feedback de ganho · dia e noite</h2>
+<p>Toque no quadro: de dia a moedinha voa até o contador; ao entardecer e à noite sobe uma luzinha da janela. Com "reduzir animações" ligado o número só muda (sem voo).</p>
+<div class="row"><div class="fase-dia" style="position:relative;width:260px;height:150px;background:var(--ceu);cursor:pointer" id="fb1"><div class="pn" style="position:absolute;left:8px;top:8px;padding:6px 10px" id="fb1c"><i data-ic="moeda" data-s="2"></i> <span class="px" data-px="12.501" data-s="3" style="color:#ffd36b"></span></div><span class="px" data-px="TOQUE AQUI (DIA)" data-s="1" style="position:absolute;left:10px;bottom:10px;color:#2b2024"></span></div>
+<div class="fase-noite" style="position:relative;width:260px;height:150px;background:var(--ceu);cursor:pointer" id="fb2"><div class="pn" style="position:absolute;left:8px;top:8px;padding:6px 10px"><i data-ic="moeda" data-s="2"></i> <span class="px" data-px="12.501" data-s="3" style="color:#ffd36b"></span></div><span class="px" data-px="TOQUE AQUI (NOITE)" data-s="1" style="position:absolute;left:10px;bottom:10px;color:#c9b99a"></span></div></div>
+
+<script src="../../../tools/sprites/engine.js"></script><script src="pixfont.js"></script>
+<script>
+document.getElementById('ics').innerHTML=Object.keys(ICONS).map(n=>`<div><i data-ic="${n}" data-s="4"></i><br>${n}</div>`).join('');
+hydrateAll();
+function fx(box,dia,e){const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,el=document.createElement('div');
+ el.className='fx';el.style.cssText=`position:absolute;left:${x}px;top:${y}px;`;
+ if(dia){el.innerHTML='<i data-ic="moeda" data-s="2"></i>';el.style.setProperty('--dx',(30-x)+'px');el.style.setProperty('--dy',(24-y)+'px')}
+ else{el.innerHTML='<i style="display:block;width:6px;height:6px;background:#ffd36b;box-shadow:6px -8px 0 -1px #fff0c4,-6px -4px 0 -2px #ffd36b"></i>';el.style.setProperty('--dx','0px');el.style.setProperty('--dy','-70px')}
+ box.appendChild(el);hydrateIcons(el);setTimeout(()=>el.remove(),700)}
+document.getElementById('fb1').onclick=e=>fx(e.currentTarget,true,e);document.getElementById('fb2').onclick=e=>fx(e.currentTarget,false,e);
+</script>
+<style>.fx{position:absolute;pointer-events:none;animation:voa .7s steps(7) both}</style>
+</body></html>

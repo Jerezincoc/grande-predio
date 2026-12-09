@@ -1,0 +1,80 @@
+/* Grande Prédio · UI · tokens e componentes (protótipo de design, não é o jogo)
+   1 pixel de arte da UI = var(--u). Cantos "entalhados" por box-shadow, sem border-radius, sem gradiente suave. */
+:root{
+  --u:2px;
+  --concreto:#CDBFA8; --concreto-s:#A8997F; --concreto-ss:#6D6354;
+  --tinta:#2B2024; --tinta-2:#3A2C30; --noite:#1F2036;
+  --terracota:#C8664A; --azul:#4F7FA0; --verde:#5F8A6A;
+  --ambar:#FFD36B; --ambar-s:#C99A2E; --creme:#F3E2C4; --creme-s:#B9A98F;
+}
+/* fases do dia: só trocam estas variáveis (a "troca de rampa" da UI) */
+.fase-dia   {--panel:#3A2C30; --panel-2:#4A383C; --borda:#A8997F; --ceu:#8FB8B0; --acento:#FFD36B; --sombra:#241A1D}
+.fase-tarde {--panel:#3A2526; --panel-2:#4C3030; --borda:#C8664A; --ceu:#D9885A; --acento:#FFD36B; --sombra:#241518}
+.fase-noite {--panel:#241F36; --panel-2:#2E2946; --borda:#55597F; --ceu:#1F2036; --acento:#FFD36B; --sombra:#14121F}
+
+*{box-sizing:border-box}
+.px{display:inline-block;line-height:0;vertical-align:middle}
+.px canvas,[data-ic] canvas{image-rendering:pixelated;display:block}
+[data-ic]{display:inline-block;line-height:0;vertical-align:middle}
+
+/* painel entalhado */
+.pn{background:var(--panel);color:var(--creme);margin:var(--u);position:relative;
+  box-shadow:0 calc(var(--u)*-1) 0 0 var(--borda),0 var(--u) 0 0 var(--borda),calc(var(--u)*-1) 0 0 0 var(--borda),var(--u) 0 0 0 var(--borda),
+             inset 0 var(--u) 0 0 rgba(255,240,196,.07),inset 0 calc(var(--u)*-1) 0 0 rgba(0,0,0,.28)}
+.pn.fundo{background:var(--sombra)}
+.pn.alt{background:var(--panel-2)}
+
+/* botões: 3 estados visíveis (repouso, pressionado, desligado) */
+.bt{--bg:var(--concreto);--bs:var(--concreto-s);--fg:var(--tinta);
+  appearance:none;border:0;background:var(--bg);color:var(--fg);cursor:pointer;font:inherit;
+  min-height:calc(var(--u)*12);padding:calc(var(--u)*3) calc(var(--u)*5);margin:var(--u) var(--u) calc(var(--u)*2);
+  display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);position:relative;
+  box-shadow:0 calc(var(--u)*-1) 0 0 var(--bg),0 var(--u) 0 0 var(--bg),calc(var(--u)*-1) 0 0 0 var(--bg),var(--u) 0 0 0 var(--bg),
+             0 calc(var(--u)*3) 0 0 var(--bs),calc(var(--u)*-1) calc(var(--u)*2) 0 0 var(--bs),var(--u) calc(var(--u)*2) 0 0 var(--bs),
+             0 calc(var(--u)*2) 0 0 var(--bs),inset 0 var(--u) 0 0 rgba(255,255,255,.35)}
+.bt:active:not(.off),.bt.press{transform:translateY(calc(var(--u)*2));
+  box-shadow:0 calc(var(--u)*-1) 0 0 var(--bg),0 var(--u) 0 0 var(--bg),calc(var(--u)*-1) 0 0 0 var(--bg),var(--u) 0 0 0 var(--bg),inset 0 var(--u) 0 0 rgba(0,0,0,.18)}
+.bt.pri{--bg:var(--ambar);--bs:var(--ambar-s)}
+.bt.suave{--bg:var(--panel-2);--bs:var(--sombra);--fg:var(--creme)}
+.bt.pergunta{--bg:var(--terracota);--bs:#8A3A2A;--fg:var(--creme)}
+.bt.off{--bg:#5a4f4c;--bs:#3a302f;--fg:#9a8d84;cursor:not-allowed}
+.bt:focus-visible,.foco{outline:calc(var(--u)*2) solid var(--creme);outline-offset:calc(var(--u)*2)}
+.bt.mini{min-height:calc(var(--u)*10);padding:var(--u) calc(var(--u)*3)}
+.bt.alvo{min-width:calc(var(--u)*24);min-height:calc(var(--u)*24)}
+
+/* barras em segmentos */
+.bar{height:calc(var(--u)*5);background:var(--sombra);position:relative;
+  box-shadow:0 calc(var(--u)*-1) 0 0 var(--borda),0 var(--u) 0 0 var(--borda),calc(var(--u)*-1) 0 0 0 var(--borda),var(--u) 0 0 0 var(--borda);margin:var(--u)}
+.bar>i{display:block;height:100%;width:var(--v,50%);background:var(--cor,var(--ambar));
+  background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*4 - var(--u)),rgba(0,0,0,.28) calc(var(--u)*4 - var(--u)) calc(var(--u)*4));}
+.bar.verde{--cor:var(--verde)} .bar.azul{--cor:var(--azul)} .bar.terra{--cor:var(--terracota)}
+.bar>i::after{content:"";position:absolute;left:0;top:0;height:var(--u);width:var(--v,50%);background:rgba(255,255,255,.35)}
+
+/* chips de buff e debuff: forma + sinal, nunca só cor */
+.chip{display:inline-flex;align-items:center;gap:var(--u);padding:var(--u) calc(var(--u)*2);margin:var(--u);color:var(--creme);background:var(--panel-2);
+  box-shadow:0 calc(var(--u)*-1) 0 0 var(--c,var(--borda)),0 var(--u) 0 0 var(--c,var(--borda)),calc(var(--u)*-1) 0 0 0 var(--c,var(--borda)),var(--u) 0 0 0 var(--c,var(--borda))}
+.chip.buff{--c:var(--verde)} .chip.debuff{--c:var(--terracota)} .chip.sin{--c:var(--azul)}
+
+/* mural: avisos de papel colado (toasts) */
+.aviso{background:var(--creme);color:var(--tinta);padding:calc(var(--u)*3) calc(var(--u)*4);margin:var(--u);
+  box-shadow:var(--u) var(--u) 0 0 rgba(0,0,0,.35),0 calc(var(--u)*-1) 0 0 #e4cfa8}
+.aviso::before{content:"";position:absolute;left:calc(50% - var(--u)*3);top:calc(var(--u)*-2);width:calc(var(--u)*6);height:calc(var(--u)*3);background:var(--terracota)}
+.aviso{position:relative;font:14px/1.3 Georgia,"Times New Roman",serif}
+
+/* texto corrido: serifada humanista (Fraunces ou Young Serif na versão final) */
+.txt{font:13px/1.35 Georgia,"Times New Roman",serif;color:var(--creme-s)}
+.txt b{color:var(--creme);font-weight:600}
+
+/* ===== animação de interface: sempre em passos (steps), nunca ease suave ===== */
+@keyframes sobe{from{transform:translateY(100%)}to{transform:none}}
+@keyframes entra{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pulo{0%{transform:translateY(0)}35%{transform:translateY(calc(var(--u)*-3))}100%{transform:translateY(0)}}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes voa{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,0),var(--dy,-60px));opacity:0}}
+.anim-sobe{animation:sobe .24s steps(5) both}
+.anim-entra{animation:entra .24s steps(5) both}
+.anim-pulo{animation:pulo .24s steps(4)}
+.anim-pisca{animation:pisca 1s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){.anim-sobe,.anim-entra,.anim-pulo,.anim-pisca{animation:none}}
+body.sem-anim *{animation:none!important}
+.flipy canvas{transform:scaleY(-1)}
