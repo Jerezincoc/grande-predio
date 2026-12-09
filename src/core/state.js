@@ -27,6 +27,7 @@ export function createState(B) {
     shop: { queue: 0, deposit: 0 }, // compras com gemas (vagas extras de fila e depósitos de ausência)
     missions: { done: [], recent: [] }, // ids concluídos (únicos) e as últimas concluídas, para o aviso
     stats: { earned: 0, earnedActive: 0, collects: 0, gemsEarned: 0, gemsSpent: 0 }, // earnedActive = lucro com o jogo aberto (sem o offline)
+    elevators: 0, // cabines de elevador prontas (ver elevator.js)
     tutorial: newTutorial(),
     savedAt: 0, // relógio real (ms) até onde este estado foi simulado
     rev: 0, // revisão gravada: sobe a cada save confirmado, e uma aba atrasada não sobrescreve uma mais nova

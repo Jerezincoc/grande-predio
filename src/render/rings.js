@@ -96,7 +96,10 @@ export function drawRings(ctx, B, state, view, t) {
     const waiting = i >= state.builders;
     const f = waiting ? 0 : 1 - j.remaining / j.total;
     let rect, cells;
-    if (j.kind === 'floor') {
+    if (j.kind === 'elevator') {
+      rect = spaceRect(B, state, view, 1, -1.5, 1.5); // o poço, no térreo
+      cells = 1.5;
+    } else if (j.kind === 'floor') {
       rect = spaceRect(B, state, view, j.floor, 0, B.cellsPerFloor);
       cells = B.cellsPerFloor;
     } else {
@@ -106,9 +109,9 @@ export function drawRings(ctx, B, state, view, t) {
       rect = spaceRect(B, state, view, j.floor, room.x, cells);
     }
     if (rect.y > view.h || rect.y + rect.h < 0) return;
-    const r = j.kind === 'floor' ? 10 : Math.min(9, cells * 8 - 1);
+    const r = j.kind === 'floor' ? 10 : Math.min(9, Math.floor(cells * 8) - 1);
     const cx = Math.round(rect.x + rect.w / 2), cy = Math.round(rect.y + 15);
-    drawRing(ctx, cx, cy, r, f, waiting ? C.concretoSombra : j.kind === 'upgrade' ? '#7fb3d5' : C.ambar);
+    drawRing(ctx, cx, cy, r, f, waiting ? C.concretoSombra : j.kind === 'upgrade' || j.kind === 'elevator' ? '#7fb3d5' : C.ambar);
     labelUnder(ctx, waiting ? 'FILA' : shortTime(j.remaining), cx, cy + r + 3, waiting ? C.concreto : C.creme);
   });
 

@@ -23,7 +23,8 @@ export function sanitize(B, s) {
   };
   s.floors = s.floors.slice(0, B.maxFloors).map(fixLevel);
   s.basements = (Array.isArray(s.basements) ? s.basements : []).slice(0, B.basement.max).map(fixLevel);
-  const kindOk = (j) => j.kind === 'floor' || j.kind === 'room' || j.kind === 'dig' || (j.kind === 'upgrade' && Number.isInteger(j.toLevel));
+  const kindOk = (j) => j.kind === 'floor' || j.kind === 'room' || j.kind === 'dig' || j.kind === 'elevator' || (j.kind === 'upgrade' && Number.isInteger(j.toLevel));
   s.jobs = s.jobs.filter((j) => j && kindOk(j) && Number.isFinite(j.remaining) && Number.isFinite(j.total) && Number.isInteger(j.floor));
+  s.elevators = Math.floor(num(s.elevators, 0, 0));
   return s;
 }

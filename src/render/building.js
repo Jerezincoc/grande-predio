@@ -4,6 +4,7 @@ import { hourOf, phaseOfHour } from '../core/clock.js';
 import { C, mix } from './palette.js';
 import { stockCap, visualTier } from '../core/econ.js';
 import { baseFloorOf, roomAt } from '../core/grid.js';
+import { cabins, elevatorLoad } from '../core/elevator.js';
 import { ROOM_H, ROOM_W, roomSprite } from './sprites.js';
 
 export const FLOOR_H = 48; // sala 40 + laje 8
@@ -35,6 +36,7 @@ export function hitTest(B, state, view, lx, ly) {
   const fromBottom = Math.floor((L.contentH - GROUND_H - wy) / FLOOR_H) + 1;
   if (fromBottom < 1 || fromBottom > state.floors.length) return null;
   const cell = Math.floor((lx - (L.x0 + SIDE + CORE_W)) / CELL);
+  if (lx >= L.x0 + SIDE && lx < L.x0 + SIDE + CORE_W) return { floor: fromBottom, cell: -1, room: null, core: true }; // poço do elevador
   if (cell < 0 || cell >= L.cells) return null;
   const inRoom = L.contentH - GROUND_H - wy - (fromBottom - 1) * FLOOR_H > 8; // acima da laje
   if (!inRoom) return null;
@@ -104,10 +106,28 @@ function drawCore(ctx, L, y) {
   ctx.fillRect(cx + 2, y + 2, CORE_W - 4, ROOM_H - 2);
 }
 
-/** Elevador: uma cabine que sobe e desce entre os andares prontos. */
+/** Porta do elevador em cada andar de cima e fila de gente esperando quando a demanda passa da capacidade. */
+function drawShaftDoors(ctx, L, y, n, load, frame) {
+  const cx = L.x0 + SIDE;
+  ctx.fillStyle = C.concretoSombra;
+  ctx.fillRect(cx + 4, y + 16, 16, 24); // porta fechada
+  ctx.fillStyle = C.concreto;
+  ctx.fillRect(cx + 11, y + 16, 2, 24);
+  // lâmpada do andar: verde folgado, âmbar apertado, vermelho em gargalo
+  ctx.fillStyle = load.load > 1 ? C.terracota : load.load > 0.75 ? C.ambar : '#9be09b';
+  ctx.fillRect(cx + 11, y + 12, 2, 2);
+  const q = load.load > 1 ? Math.min(4, Math.round((load.perFloor[n - 1] ?? 0) * (1 - 1 / load.load) * 2)) : 0;
+  for (let k = 0; k < q; k++) { // gente esperando, de tamanho pequeno
+    const px = cx + 3 + k * 5, bob = (frame + k) % 4 === 0 ? 1 : 0;
+    ctx.fillStyle = C.tinta; ctx.fillRect(px, y + 31 - bob, 3, 7);
+    ctx.fillStyle = k % 2 ? C.terracota : C.creme; ctx.fillRect(px, y + 31 - bob, 3, 3);
+  }
+}
+
+/** Elevador: a cabine só existe depois da primeira entrega; antes, o poço fica vazio. */
 function drawElevator(ctx, L, state, contentH, t) {
   const n = state.floors.length;
-  if (n < 2) return;
+  if (n < 2 || cabins(state) < 1) return;
   const span = n - 1;
   const tri = (t / 4) % (2 * span);
   const pos = tri < span ? tri : 2 * span - tri; // andar (0 = térreo), contínuo
@@ -219,6 +239,7 @@ export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
   const frame = Math.floor(t * 4); // ~4 quadros por segundo
   const top = view.h - L.contentH + view.cam; // y da tela onde começa o mundo
   sky(ctx, view, phase, hour, t);
+  const eload = elevatorLoad(B, state, phase);
 
   // rua e calçada
   const groundY = top + L.contentH - GROUND_H;
@@ -238,6 +259,7 @@ export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
     ctx.fillStyle = C.concretoEscuro;
     ctx.fillRect(L.x0 + SIDE, y, L.bw - SIDE * 2, ROOM_H);
     drawCore(ctx, L, y);
+    if (built && state.floors.length >= 2) drawShaftDoors(ctx, L, y, n, eload, frame);
     const gx = L.x0 + SIDE + CORE_W;
     if (!built) {
       // andar em obra: esqueleto do andar inteiro (12 espaços) se a arte existe, senão blocos de 4
