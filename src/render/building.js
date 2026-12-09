@@ -1,0 +1,187 @@
+// Desenha o prédio em corte num canvas. Coordenadas lógicas em pixels de arte; a escala S é
+// sempre inteira (regra da direção criativa). O desenho depende só do estado e da vista.
+import { hourOf, phaseOfHour } from '../core/clock.js';
+import { C, mix } from './palette.js';
+import { ROOM_H, ROOM_W, roomSprite } from './sprites.js';
+
+export const FLOOR_H = 48; // sala 40 + laje 8
+export const CORE_W = 24; // núcleo vertical (elevador)
+export const SIDE = 8; // pilar lateral
+const ROOF_H = 72; // caixa d'água, antena e céu acima do último andar
+const GROUND_H = 24; // calçada e rua
+const COBOGO_H = 8;
+
+/** Geometria do prédio para o estado atual. */
+export function layout(B, state, viewW) {
+  const slots = B.slotsPerFloor;
+  const pending = state.jobs.some((j) => j.kind === 'floor') ? 1 : 0;
+  const rows = state.floors.length + pending;
+  const bw = SIDE * 2 + CORE_W + slots * ROOM_W;
+  return {
+    slots, rows, pending, bw,
+    x0: Math.floor((viewW - bw) / 2),
+    contentH: ROOF_H + COBOGO_H + rows * FLOOR_H + GROUND_H,
+  };
+}
+
+/** Converte um ponto da tela (px lógicos) em { floor, slot } do prédio, ou null. */
+export function hitTest(B, state, view, lx, ly) {
+  const L = layout(B, state, view.w);
+  const wy = ly - (view.h - L.contentH) - view.cam;
+  const fromBottom = Math.floor((L.contentH - GROUND_H - wy) / FLOOR_H) + 1;
+  if (fromBottom < 1 || fromBottom > state.floors.length) return null;
+  const roomX = L.x0 + SIDE + CORE_W;
+  const slot = Math.floor((lx - roomX) / ROOM_W);
+  if (slot < 0 || slot >= L.slots) return null;
+  const inRoom = (L.contentH - GROUND_H - wy) - (fromBottom - 1) * FLOOR_H > 8; // acima da laje
+  return inRoom ? { floor: fromBottom, slot } : null;
+}
+
+function sky(ctx, view, phase, hour, t) {
+  // transição suave perto das viradas de fase
+  const next = { dia: 'entardecer', entardecer: 'noite', noite: 'dia' };
+  const edge = { dia: 17, entardecer: 19, noite: 6 }[phase];
+  const dist = (edge - hour + 24) % 24; // horas até a próxima fase
+  const blend = dist < 0.5 ? 1 - dist / 0.5 : 0;
+  ctx.fillStyle = mix(C.ceu[phase], C.ceu[next[phase]], blend * 0.5);
+  ctx.fillRect(0, 0, view.w, view.h);
+  if (phase === 'noite') {
+    ctx.fillStyle = C.creme;
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 7919 + 13) % view.w, y = (i * i * 31 + i * 17) % Math.max(1, view.h - GROUND_H);
+      if ((i + Math.floor(t * 0.8)) % 7) ctx.fillRect(x, y, 1, 1);
+    }
+  }
+}
+
+function drawFloorFrame(ctx, L, y) {
+  const { x0 } = L;
+  // pilares laterais e laje
+  ctx.fillStyle = C.concreto;
+  ctx.fillRect(x0, y, SIDE, FLOOR_H);
+  ctx.fillRect(x0 + L.bw - SIDE, y, SIDE, FLOOR_H);
+  ctx.fillRect(x0, y + ROOM_H, L.bw, FLOOR_H - ROOM_H);
+  ctx.fillStyle = C.concretoSombra;
+  ctx.fillRect(x0, y + FLOOR_H - 3, L.bw, 3);
+  ctx.fillRect(x0 + SIDE - 2, y, 2, ROOM_H);
+  // brise-soleil: aba sobre cada sala
+  for (let s = 0; s < L.slots; s++) {
+    const rx = x0 + SIDE + CORE_W + s * ROOM_W;
+    ctx.fillStyle = C.concretoSombra;
+    ctx.fillRect(rx, y, ROOM_W, 2);
+    ctx.fillStyle = C.terracota;
+    for (let k = 0; k < ROOM_W; k += 4) ctx.fillRect(rx + k, y + 2, 2, 2);
+  }
+}
+
+function drawCore(ctx, L, y) {
+  const cx = L.x0 + SIDE;
+  ctx.fillStyle = C.poco;
+  ctx.fillRect(cx, y, CORE_W, ROOM_H);
+  ctx.fillStyle = C.concretoEscuro;
+  ctx.fillRect(cx + 2, y + 2, CORE_W - 4, ROOM_H - 2);
+}
+
+/** Elevador: uma cabine que sobe e desce entre os andares prontos. */
+function drawElevator(ctx, L, state, contentH, t) {
+  const n = state.floors.length;
+  if (n < 2) return;
+  const span = n - 1;
+  const tri = (t / 4) % (2 * span);
+  const pos = tri < span ? tri : 2 * span - tri; // andar (0 = térreo), contínuo
+  const y = contentH - GROUND_H - (pos + 1) * FLOOR_H + 14;
+  const cx = L.x0 + SIDE + 6;
+  ctx.fillStyle = C.terracota;
+  ctx.fillRect(cx, y, 12, 24);
+  ctx.fillStyle = C.concretoSombra;
+  ctx.fillRect(cx, y, 12, 2);
+  ctx.fillStyle = C.creme;
+  ctx.fillRect(cx + 2, y + 4, 8, 12);
+}
+
+function drawEmptySlot(ctx, rx, y, hover) {
+  ctx.fillStyle = C.vazio;
+  ctx.fillRect(rx, y, ROOM_W, ROOM_H);
+  ctx.fillStyle = C.vazioClaro;
+  for (let j = 0; j < ROOM_H; j += 4) for (let i = (j / 4) % 2 ? 2 : 0; i < ROOM_W; i += 4) ctx.fillRect(rx + i, y + j, 1, 1);
+  // "+" âmbar: ação principal
+  ctx.fillStyle = C.ambar;
+  const cx = rx + ROOM_W / 2, cy = y + ROOM_H / 2;
+  ctx.fillRect(cx - 4, cy - 1, 9, 3);
+  ctx.fillRect(cx - 1, cy - 4, 3, 9);
+}
+
+function drawRoof(ctx, L, top) {
+  const { x0, bw } = L;
+  // parapeito de cobogó
+  const y = top + ROOF_H;
+  ctx.fillStyle = C.terracota;
+  ctx.fillRect(x0, y, bw, COBOGO_H);
+  ctx.fillStyle = C.concretoSombra;
+  for (let i = 2; i < bw - 2; i += 4) for (let j = 1; j < COBOGO_H - 1; j += 3) ctx.fillRect(x0 + i, y + j, 2, 2);
+  ctx.fillStyle = C.concreto;
+  ctx.fillRect(x0 - 2, y - 2, bw + 4, 2);
+  // caixa d'água e antena
+  const wx = x0 + bw - 56;
+  ctx.fillStyle = C.concretoSombra;
+  ctx.fillRect(wx, y - 28, 28, 26);
+  ctx.fillStyle = C.concreto;
+  ctx.fillRect(wx, y - 30, 28, 4);
+  ctx.fillRect(wx + 2, y - 28, 6, 26);
+  ctx.fillStyle = C.concretoEscuro;
+  ctx.fillRect(wx + 4, y - 2, 4, 2);
+  ctx.fillRect(wx + 20, y - 2, 4, 2);
+  const ax = x0 + 24;
+  ctx.fillStyle = C.concretoEscuro;
+  ctx.fillRect(ax, y - 36, 1, 34);
+  ctx.fillRect(ax - 5, y - 30, 11, 1);
+  ctx.fillRect(ax - 3, y - 24, 7, 1);
+  ctx.fillStyle = C.ambar; // luz de aviso
+  ctx.fillRect(ax, y - 37, 1, 1);
+}
+
+/**
+ * Desenha um quadro. `view` = { w, h, cam } em px lógicos; `t` = segundos de relógio real
+ * (só para animação); o ciclo dia/noite vem de `state.time`.
+ */
+export function drawBuilding(ctx, B, state, view, t) {
+  const hour = hourOf(B, state.time);
+  const phase = phaseOfHour(B, hour);
+  const L = layout(B, state, view.w);
+  const frame = Math.floor(t * 4); // ~4 quadros por segundo
+  const top = view.h - L.contentH + view.cam; // y da tela onde começa o mundo
+  sky(ctx, view, phase, hour, t);
+
+  // rua e calçada
+  const groundY = top + L.contentH - GROUND_H;
+  ctx.fillStyle = C.rua[phase];
+  ctx.fillRect(0, groundY, view.w, view.h - groundY + GROUND_H);
+  ctx.fillStyle = C.concretoSombra;
+  ctx.fillRect(0, groundY, view.w, 3);
+
+  drawRoof(ctx, L, top);
+
+  // andares prontos, de baixo para cima (térreo = 1)
+  for (let n = 1; n <= L.rows; n++) {
+    const y = top + L.contentH - GROUND_H - n * FLOOR_H;
+    if (y > view.h || y + FLOOR_H < 0) continue;
+    const built = n <= state.floors.length;
+    // fundo da sala (visível por trás dos sprites)
+    ctx.fillStyle = C.concretoEscuro;
+    ctx.fillRect(L.x0 + SIDE, y, L.bw - SIDE * 2, ROOM_H);
+    drawCore(ctx, L, y);
+    for (let s = 0; s < L.slots; s++) {
+      const rx = L.x0 + SIDE + CORE_W + s * ROOM_W;
+      const slot = built ? state.floors[n - 1].slots[s] : null;
+      if (!built) ctx.drawImage(roomSprite('apto', 'obra', phase, frame), rx, y); // andar em obra
+      else if (!slot) drawEmptySlot(ctx, rx, y);
+      else ctx.drawImage(roomSprite(slot.type, slot.building ? 'obra' : 'pronta', phase, frame), rx, y);
+    }
+    drawFloorFrame(ctx, L, y);
+  }
+  drawElevator(ctx, L, state, top + L.contentH, t);
+  return L;
+}
+
+/** Limites da câmera (quanto se pode rolar para cima, em px lógicos). */
+export const maxCam = (B, state, view) => Math.max(0, layout(B, state, view.w).contentH - view.h);

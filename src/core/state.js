@@ -1,0 +1,20 @@
+export const SAVE_VERSION = 1;
+
+/**
+ * Estado do jogo: só dados simples (serializável em JSON).
+ * floors[i] é o andar i+1 (o térreo é o andar 1). slots[j] é null (vazio) ou { type, building }.
+ * jobs é a fila de obras: { id, kind: 'floor'|'room', floor, slot?, type?, remaining, total }.
+ */
+export function createState(B) {
+  return {
+    version: SAVE_VERSION,
+    time: 0,
+    money: B.startMoney,
+    builders: B.builders.start,
+    nextJobId: 1,
+    floors: [{ slots: Array(B.slotsPerFloor).fill(null) }],
+    jobs: [],
+    stats: { earned: 0 },
+    savedAt: 0,
+  };
+}
