@@ -20,7 +20,7 @@ const PREDIO = {
     [['central', 9]],
   ],
 };
-const HORAS = { dia: 10.5, pre17: 16.75, t17: 17.1, tarde: 18, t19: 19.1, noite: 22, t6: 6.2, antes6: 5.8 };
+const HORAS = { vazio: 8.5, dia: 10.5, pre17: 16.75, t17: 17.1, tarde: 18, t19: 19.1, noite: 22, t6: 6.2, antes6: 5.8 };
 const CENAS = process.env.CENAS ? process.env.CENAS.split(',') : ['vazio', 'dia', 'tarde', 'noite'];
 const VIEWS = { cel: { width: 390, height: 844, dpr: 2 }, pc: { width: 1280, height: 720, dpr: 1 } };
 

@@ -38,6 +38,12 @@ function placeholder(art, ctx) {
 // a sala), vale o gerador antigo logo abaixo, então o jogo nunca fica sem sprite.
 const PHASE_ROW = { dia: 0, entardecer: 1, noite: 2 };
 const sheets = new Map(); // id -> { img, w, h }
+const scenery = new Map(); // folhas do cenário: rua, passantes
+/** Folha do cenário já carregada ({ img, w, h, cols }) ou undefined. */
+export const sceneryOf = (id) => scenery.get(id);
+
+/** Faixa de arte de uma sala conforme o nível do jogo: 1 = básica, 2 a 5 = arrumada, 6 ou mais = refinada. */
+export const visualLevel = (level) => (level <= 1 ? 0 : level <= 5 ? 1 : 2);
 let atlas = null;
 if (typeof Image !== 'undefined' && typeof fetch !== 'undefined') {
   const base = import.meta.env?.BASE_URL ?? './';
@@ -45,7 +51,13 @@ if (typeof Image !== 'undefined' && typeof fetch !== 'undefined') {
     atlas = a;
     for (const [id, m] of Object.entries(a.salas)) {
       const img = new Image();
-      img.onload = () => { sheets.set(id, { img, w: m.w, h: m.h, frames: a.frames, levels: a.niveis }); cache.clear(); };
+      img.onload = () => { sheets.set(id, { img, w: m.w, h: m.h, frames: a.frames, levels: a.niveis, variants: m.variantes ?? 1 }); cache.clear(); };
+      img.src = `${base}sprites/${id}.png`;
+    }
+    for (const id of ['rua', 'passantes']) { // folhas do cenário (calçada e rua)
+      const m = a.folhas?.[id]; if (!m) continue;
+      const img = new Image();
+      img.onload = () => { scenery.set(id, { img, w: m.w, h: m.h, cols: m.cols }); };
       img.src = `${base}sprites/${id}.png`;
     }
   }).catch(() => {});
@@ -58,18 +70,18 @@ function sheetId(type, status, cells, floors) {
 
 /**
  * Sprite da sala: canvas com o tamanho exato da arte (espaços×16 por 40, ou 88 de altura em salas de
- * 2 andares). `status` é 'pronta' ou 'obra'. `level` 0..2 é o nível de reforma. Cache por quadro.
+ * 2 andares). `status` é 'pronta' ou 'obra'. `level` 0..2 é a faixa visual (ver visualLevel). `variant` escolhe uma das variantes da sala. Cache por quadro.
  */
-export function roomSprite(type, status, phase, frame, cells = 0, level = 0, floors = 1) {
+export function roomSprite(type, status, phase, frame, cells = 0, level = 0, floors = 1, variant = 0) {
   const f = ((frame % FRAMES) + FRAMES) % FRAMES;
   const sid = sheetId(type, status, cells, floors), sh = sheets.get(sid);
   if (sh) {
-    const key = `png|${sid}|${phase}|${level}|${f % sh.frames}`;
+    const vr = variant % sh.variants, key = `png|${sid}|${vr}|${phase}|${level}|${f % sh.frames}`;
     let c = cache.get(key);
     if (!c) {
       c = document.createElement('canvas');
       c.width = sh.w; c.height = sh.h;
-      const row = PHASE_ROW[phase] * sh.levels + Math.min(level, sh.levels - 1);
+      const row = (vr * 3 + PHASE_ROW[phase]) * sh.levels + Math.min(level, sh.levels - 1);
       c.getContext('2d').drawImage(sh.img, (f % sh.frames) * sh.w, row * sh.h, sh.w, sh.h, 0, 0, sh.w, sh.h);
       cache.set(key, c);
     }
