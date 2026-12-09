@@ -29,9 +29,48 @@ function placeholder(art, ctx) {
   }
 }
 
-/** Canvas 64×40 da sala. `status` é 'pronta' ou 'obra'. Cache por (arte, estado, fase, quadro). */
-export function roomSprite(type, status, phase, frame) {
+// ----- arte exportada (public/sprites, gerada por `npm run sprites`) -----
+// Cada folha tem 8 quadros em colunas e 9 linhas (fase × nível). Enquanto não carrega (ou se faltar
+// a sala), vale o gerador antigo logo abaixo, então o jogo nunca fica sem sprite.
+const PHASE_ROW = { dia: 0, entardecer: 1, noite: 2 };
+const sheets = new Map(); // id -> { img, w, h }
+let atlas = null;
+if (typeof Image !== 'undefined' && typeof fetch !== 'undefined') {
+  const base = import.meta.env?.BASE_URL ?? './';
+  fetch(`${base}sprites/atlas.json`).then((r) => r.json()).then((a) => {
+    atlas = a;
+    for (const [id, m] of Object.entries(a.salas)) {
+      const img = new Image();
+      img.onload = () => { sheets.set(id, { img, w: m.w, h: m.h, frames: a.frames, levels: a.niveis }); cache.clear(); };
+      img.src = `${base}sprites/${id}.png`;
+    }
+  }).catch(() => {});
+}
+/** Id da folha para uma arte pronta ou para uma obra de `cells` espaços (2 andares: obra_alta). */
+function sheetId(type, status, cells, floors) {
+  if (status === 'obra') return floors === 2 ? 'obra_alta' : `obra${cells}`;
+  return type;
+}
+
+/**
+ * Sprite da sala: canvas com o tamanho exato da arte (espaços×16 por 40, ou 88 de altura em salas de
+ * 2 andares). `status` é 'pronta' ou 'obra'. `level` 0..2 é o nível de reforma. Cache por quadro.
+ */
+export function roomSprite(type, status, phase, frame, cells = 0, level = 0, floors = 1) {
   const f = ((frame % FRAMES) + FRAMES) % FRAMES;
+  const sid = sheetId(type, status, cells, floors), sh = sheets.get(sid);
+  if (sh) {
+    const key = `png|${sid}|${phase}|${level}|${f % sh.frames}`;
+    let c = cache.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = sh.w; c.height = sh.h;
+      const row = PHASE_ROW[phase] * sh.levels + Math.min(level, sh.levels - 1);
+      c.getContext('2d').drawImage(sh.img, (f % sh.frames) * sh.w, row * sh.h, sh.w, sh.h, 0, 0, sh.w, sh.h);
+      cache.set(key, c);
+    }
+    return c;
+  }
   const key = `${type}|${status}|${phase}|${f}`;
   let c = cache.get(key);
   if (!c) {
