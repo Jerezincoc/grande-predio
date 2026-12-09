@@ -33,8 +33,9 @@ def main():
 
         def foto(s):
             p = s.p
-            tot = s.estado()["tot"]
             salas = list(s.salas())
+            tot = {}
+            for a, r in salas: tot[r.t] = tot.get(r.t, 0) + 1  # o estado() do simulador não traz mais "tot"
             top = max(a for a in s.pisos if a > 0)
             f = {
                 "t": s.t, "jogado": s.jogado, "andar_max": top,
