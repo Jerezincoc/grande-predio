@@ -1,6 +1,7 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
 import { floorCost, floorTime, roomCost, roomCount, roomTime, upgradeCost } from './econ.js';
 import { placeX } from './grid.js';
+import { lockReason } from './residents.js';
 
 const no = (reason) => ({ ok: false, reason });
 
@@ -30,6 +31,8 @@ export function canBuildRoom(B, state, floor, cell, type) {
   const def = B.rooms[type];
   if (!f) return no('Esse andar ainda não existe.');
   if (!def) return no('Tipo de sala desconhecido.');
+  const locked = lockReason(B, state, type);
+  if (locked) return no(`${def.label} bloqueado: ${locked.toLowerCase()}.`);
   if (def.onlyFloor && def.onlyFloor !== floor) return no(`${def.label} só pode ficar no andar ${def.onlyFloor}.`);
   if (def.max && roomCount(state, type) >= def.max) return no(`Só pode haver ${def.max} ${def.label.toLowerCase()}.`);
   if (placeX(B, f, cell, def.cells) < 0) return no('Não cabe nesse espaço.');

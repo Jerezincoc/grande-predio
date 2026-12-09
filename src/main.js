@@ -4,6 +4,7 @@ import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
+import { unlockedTypes } from './core/residents.js';
 import { fmtDuration, fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
 import { bindInput } from './ui/input.js';
@@ -63,6 +64,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   if (!confirm('Apagar o progresso e recomeçar?')) return;
   wipe(localStorage);
   state = createState(B);
+  known = new Set(unlockedTypes(B, state));
   view.cam = 0;
   closeSheet();
 });
@@ -76,6 +78,16 @@ document.addEventListener('visibilitychange', () => {
   else { catchUp((Date.now() - lastWall) / 1000); lastWall = Date.now(); }
 });
 
+// ----- avisos de salas novas liberadas pelos moradores
+let known = new Set(unlockedTypes(B, state));
+function checkUnlocks() {
+  for (const t of unlockedTypes(B, state)) {
+    if (known.has(t)) continue;
+    known.add(t);
+    toast(`Nova sala liberada: ${B.rooms[t].label}`);
+  }
+}
+
 // ----- laço: simulação em passo fixo, desenho a cada quadro
 let prev = performance.now(), acc = 0;
 function frame(now) {
@@ -85,6 +97,7 @@ function frame(now) {
   acc += dt * SPEED;
   for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
   clampCam();
+  checkUnlocks();
 
   ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
   ctx.imageSmoothingEnabled = false;
