@@ -58,9 +58,13 @@ Decisão do usuário: **sem personalidade individual**. Nada de nome, fala, mani
 ## 7b. Humor dos ambientes (referências)
 Humor de situação, sem frase de efeito: gags de fundo que ninguém no jogo comenta, como em *Playtime* de Jacques Tati (prédio modernista, vida nos cantos da cena); eventos secos e absurdos de Kairosoft; microcenas absurdas e comprometidas de WarioWare; defeito concreto e repetição de Chaves e Chapolin, aplicados aos **objetos e salas**, não a personagens fixos. Exemplos já no moodboard: bandeja queimada fumegando no forno sem ninguém olhar; gato comendo a ponta da pizza do morador que dorme; vaso morto com bilhete.
 
-## 7c. Arte: o que dá por código e o fluxo recomendado
-**Franqueza**: por código eu consigo um bom rascunho de direção (esqueleto de personagem com sombreamento e contorno colorido, animação de 4 quadros, luz com dithering, objetos específicos por sala), como no moodboard v4. Isso serve para validar composição, escala, paleta e narrativa, mas não substitui pixel art feita à mão: o acabamento, a expressão e o charme vêm de um artista.
-**Fluxo proposto**: (1) eu entrego kit: grade 16×24 e 96×48, paleta fechada em `.gpl`/`.png`, guia de rampas de luz (dia, entardecer, noite), lista de salas e de animações com quadros, e sprites-guia deste moodboard como referência; (2) o usuário ou um artista desenha no Aseprite (ou Piskel/LibreSprite, gratuitos) e exporta spritesheet PNG + JSON; (3) eu monto o carregador, o atlas e a troca de paleta no jogo; (4) enquanto a arte final não existe, o jogo roda com os sprites gerados por código como placeholder.
+## 7c. Arte: sprites gerados por código (decisão final)
+O usuário aprovou os sprites por código como **arte final**. O fluxo de arte é, portanto, um **gerador de sprites versionado neste repositório**, não pixel art feita à mão em editor.
+- **Onde fica**: `tools/sprites/engine.js` (motor: buffer de pixels, linhas, contorno colorido automático, iluminação com dithering, esqueleto de personagem com poses) e `tools/sprites/scenes.js` (salas, objetos e animações). A página `docs/direcao-criativa/moodboard/index.html` os usa e serve de visualizador.
+- **Regras que o gerador deve manter**: grade fixa e escala inteira; paleta fechada por rampas (3 a 4 tons, sombra quente); contorno com a cor escura do próprio tom; sem anti-aliasing; luz por troca de rampa e dithering Bayer 4×4 (ver `luz.md`); animação em 4 quadros.
+- **Novas salas e personagens**: adicionar uma função de sala em `scenes.js` (ou arquivo novo em `tools/sprites/`) e uma pose em `P` quando for animação nova. Cada sala precisa de objetos próprios e uma pequena narrativa de ambiente.
+- **Do gerador ao jogo**: um script de build (a criar no pilar P4) renderiza os quadros em PNG/spritesheet com os mesmos algoritmos, para o jogo carregar como arte em PNG; o gerador permanece a fonte de verdade.
+- **Operários** seguem anônimos (item 7).
 
 ## 8. Lista de proibidos
 - Gradiente roxo-azul, neon sobre preto, glow genérico, vidro fosco sem motivo.
@@ -82,5 +86,5 @@ Monument Valley (calma vertical), Unpacking (aconchego em objetos), Kairosoft (t
 
 ## 11. Próximos passos
 1. Usuário valida a identidade, as salas e o fluxo de arte (código como placeholder + arte à mão).
-2. P4 monta o guia de arte e a primeira folha de sprites (fachada em 3 estados de luz, operários anônimos, 3 moradores); P1 desenha a UI na mesma paleta; P6 o som de dia e de noite; P2/P5 ligam o ciclo à economia.
+2. P4 evolui o gerador em `tools/sprites/` e a exportação para PNG/spritesheet (fachada em 3 estados de luz, operários anônimos, 3 moradores); P1 desenha a UI na mesma paleta; P6 o som de dia e de noite; P2/P5 ligam o ciclo à economia.
 3. Commitar em `docs/direcao-criativa/` do repo `Jerezincoc/grande-predio` via PR depois da validação.
