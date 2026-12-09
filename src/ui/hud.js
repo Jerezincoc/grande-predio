@@ -16,6 +16,7 @@ export function updateHud(B, state) {
   $('residents').textContent = `${residentCount(B, state)} · nível ${lvl}`;
   $('res-bar').style.width = lvl >= B.residents.maxLevel ? '100%' : `${Math.min(100, (state.resident.xp / xpNeeded(B, lvl)) * 100)}%`;
   const busy = Math.min(state.jobs.length, state.builders);
+  $('gems').textContent = String(state.gems ?? 0);
   $('builders').textContent = `${busy}/${state.builders}`;
 
   const n = state.floors.length + 1;

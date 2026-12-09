@@ -128,7 +128,7 @@ export function wireFx(getCtx) {
     // poeira nas salas que estão sendo construídas agora
     for (const j of state.jobs.slice(0, state.builders)) {
       if (j.kind === 'room' || j.kind === 'upgrade') {
-        const room = state.floors[j.floor - 1].rooms.find((r) => r.id === j.roomId);
+        const room = state.floors[j.floor - 1]?.rooms.find((r) => r.id === j.roomId);
         if (!room) continue;
         const b = roomBox(B, j.floor, room);
         add({ kind: 'dust', x: b.x + rand(0, b.w), fy: b.fy + rand(0, 4), vx: rand(-6, 6), vy: rand(6, 14), life: 0.6 });

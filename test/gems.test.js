@@ -153,7 +153,7 @@ describe('gemas: correções da revisão', () => {
   it('o 1º elevador paga 2 gemas uma única vez, inclusive offline e após recarregar', () => {
     const st = memStorage();
     const s = fresh();
-    s.missions.done = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 'o01', 'o02', 'o03'].filter((id) => MISSIONS.some((m) => m.id === id));
+    s.missions.done = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8']; // só o tutorial: a 1ª cabine já paga
     const before = s.gems;
     s.elevators = 1; // cabine entregue enquanto o jogador estava fora (state.elevators = cabines prontas)
     const r = applyOffline(B, s, 120);

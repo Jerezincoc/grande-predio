@@ -2,7 +2,6 @@
 import { buildRoom, canBuildRoom, collectRoom, upgradeCentral, upgradeJob, upgradeRoom } from '../core/actions.js';
 import { phaseOf } from '../core/clock.js';
 import { centralCapacity, collection, levelMult, roomCost, roomIncome, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
-import { residentBonus } from '../core/residents.js';
 import { emit } from '../events.js';
 import { buildElevator, canBuildElevator, cabins, elevatorCapacity, elevatorCost, elevatorJob, elevatorLoad } from '../core/elevator.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';

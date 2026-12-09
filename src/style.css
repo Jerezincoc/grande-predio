@@ -13,6 +13,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ambar); out
 #hud { display: flex; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: var(--tinta-2); border-bottom: 2px solid var(--linha); font-variant-numeric: tabular-nums; }
 #hud .lbl { color: #b9a98f; font-size: 12px; display: block; }
 #money, .hud-time #clock { color: var(--ambar); font-size: 20px; }
+#hud .hud-gems { color: var(--ambar); font-size: 13px; } #hud .hud-gems strong { font-weight: normal; }
+#predio-body h3 { margin: 14px 0 6px; font-weight: normal; font-size: 16px; color: var(--ambar); display: flex; justify-content: space-between; }
+#predio-body .opt { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; margin-bottom: 6px; }
+#predio-body .opt b { color: var(--ambar); font-weight: normal; }
+#predio-body .rrow { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 4px 0; border-bottom: 1px solid var(--linha); }
+#predio-body .rrow small { grid-column: 1 / -1; color: #b9a98f; } #predio-body .rrow.bad b { color: var(--terracota, #d9694a); }
+#predio-body .mrow { padding: 6px 0; border-bottom: 1px solid var(--linha); display: grid; } #predio-body .mrow small { color: #b9a98f; }
 #hud small { color: #b9a98f; }
 .hud-time { text-align: center; } .hud-builders { text-align: right; }
 #stage { flex: 1; min-height: 0; position: relative; touch-action: none; }

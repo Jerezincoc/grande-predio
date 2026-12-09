@@ -27,6 +27,7 @@ import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
 import { updateMissions } from './core/missions.js';
 import { gameView } from './core/view.js';
+import { bindPredio, renderPredio } from './ui/predio.js';
 import { diffState, emit, on } from './events.js';
 import { camShake, fx, drawFx, jiggle, update as updateFx, wireFx } from './fx/fx.js';
 import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
@@ -164,6 +165,7 @@ bindMenu({
     closeSheet();
   },
 });
+bindPredio({ B, getState: () => state, toast });
 setInterval(persist, B.save.intervalSeconds * 1000);
 window.addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); }); // ao voltar, o 1º quadro vê o intervalo e credita a ausência
@@ -193,6 +195,7 @@ function keepSelectionInView() {
 }
 
 // ----- laço: simulação em passo fixo, desenho a cada quadro
+let predioT = 0;
 let prev = performance.now(), acc = 0, snap = null, coinT = 0, workT = 0;
 function frame(now) {
   const dt = Math.min((now - prev) / 1000, 0.5);
@@ -231,6 +234,7 @@ function frame(now) {
   drawFx(ctx, B, state, view);
   updateMural(B, state);
   updateHud(B, state);
+  if (now - predioT > 500) { predioT = now; renderPredio(B, state); }
   refreshSheet();
   requestAnimationFrame(frame);
 }

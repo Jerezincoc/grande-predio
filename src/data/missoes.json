@@ -2,7 +2,7 @@
 "_comentario":"Cópia de docs/missoes/dados/missoes.exemplo.json (P3) lida pelo motor. Ajustes feitos aqui estão em 'ajustes'. Metas de missões cujas métricas o motor ainda não mede ficam inertes (ver docs/gemas-e-missoes.md).",
 "ajustes":[
 "t6: sala:loja (padaria) trocado por sala:banca, a loja que o tutorial pede de fato",
-"o07: o elevador (infraestrutura, state.elevators) agora requer o03 e não o06, porque a 1ª cabine pode ser encomendada no 2º andar, antes do 5º"
+"o07: o elevador (infraestrutura, state.elevators) requer só o tutorial (t8): a 1ª cabine pode ser encomendada no 2º andar e pagar 2 gemas, sem esperar o 2º pedreiro (o03, 30 gemas) nem o 5º andar"
 ],
 "refs":{
 "andar_max":40,
@@ -325,7 +325,7 @@
 ],
 "gemas":"R2",
 "requer":[
-"o03"
+"t8"
 ]
 },
 {
