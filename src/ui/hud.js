@@ -30,3 +30,14 @@ export function toast(text, ms = 4000) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
 }
+
+/** Texto que sobe e some sobre o prédio (px CSS relativos ao palco). */
+export function floatText(text, x, y) {
+  const el = document.createElement('div');
+  el.className = 'float';
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  document.getElementById('stage').append(el);
+  el.addEventListener('animationend', () => el.remove());
+}

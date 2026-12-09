@@ -2,6 +2,7 @@
 // sempre inteira (regra da direção criativa). O desenho depende só do estado e da vista.
 import { hourOf, phaseOfHour } from '../core/clock.js';
 import { C, mix } from './palette.js';
+import { stockCap } from '../core/econ.js';
 import { roomAt } from '../core/grid.js';
 import { ROOM_H, ROOM_W, roomSprite } from './sprites.js';
 
@@ -122,6 +123,17 @@ function fitSprite(ctx, img, x, y, w) {
   }
 }
 
+/** Moeda âmbar sobre a sala: há renda para coletar (toque na sala). */
+function drawCoin(ctx, x, y) {
+  ctx.fillStyle = C.tinta;
+  ctx.fillRect(x, y + 1, 7, 5);
+  ctx.fillRect(x + 1, y, 5, 7);
+  ctx.fillStyle = C.ambar;
+  ctx.fillRect(x + 1, y + 1, 5, 5);
+  ctx.fillStyle = C.tinta;
+  ctx.fillRect(x + 3, y + 2, 1, 3);
+}
+
 function drawEmptyCell(ctx, rx, y) {
   ctx.fillStyle = C.vazio;
   ctx.fillRect(rx, y, CELL, ROOM_H);
@@ -203,6 +215,10 @@ export function drawBuilding(ctx, B, state, view, t) {
       for (const r of floor.rooms) {
         const def = B.rooms[r.type];
         fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame), gx + r.x * CELL, y, def.cells * CELL);
+        if (!r.building && def.income > 0 && r.stock >= stockCap(B, r.type, n) * 0.15) {
+          const full = r.stock >= stockCap(B, r.type, n) * 0.95;
+          drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 4 - (full && frame % 2 ? 1 : 0));
+        }
       }
     }
     drawFloorFrame(ctx, L, y);

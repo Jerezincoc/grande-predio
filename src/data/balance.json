@@ -25,7 +25,8 @@
         "dia": 1,
         "entardecer": 1,
         "noite": 1
-      }
+      },
+      "people": 2
     },
     "familiar": {
       "label": "Apartamento familiar",
@@ -39,7 +40,8 @@
         "dia": 1,
         "entardecer": 1,
         "noite": 1
-      }
+      },
+      "people": 5
     },
     "loja": {
       "label": "Padaria",
@@ -53,7 +55,8 @@
         "dia": 1,
         "entardecer": 0.6,
         "noite": 0.3
-      }
+      },
+      "people": 2
     },
     "mercado": {
       "label": "Mercado (4×2)",
@@ -67,7 +70,8 @@
         "dia": 1,
         "entardecer": 0.6,
         "noite": 0.3
-      }
+      },
+      "people": 6
     },
     "lobby": {
       "label": "Lobby",
@@ -83,7 +87,8 @@
         "dia": 1,
         "entardecer": 1,
         "noite": 1
-      }
+      },
+      "people": 1
     },
     "area_verde": {
       "label": "Área verde",
@@ -93,6 +98,29 @@
       "rate": 1.15,
       "baseTime": 15,
       "income": 0.25,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 1
+    },
+    "central": {
+      "label": "Central de Cobrança",
+      "cells": 3,
+      "art": "central",
+      "baseCost": 300,
+      "rate": 1.6,
+      "baseTime": 30,
+      "income": 0,
+      "people": 0,
+      "central": {
+        "baseCapacity": 10,
+        "perLevel": 8,
+        "maxLevel": 5,
+        "upgradeCost": 250,
+        "upgradeRate": 2.0
+      },
       "mult": {
         "dia": 1,
         "entardecer": 1,
@@ -120,5 +148,9 @@
   "save": {
     "intervalSeconds": 10
   },
-  "cellsPerFloor": 12
+  "cellsPerFloor": 12,
+  "collect": {
+    "capSeconds": 300,
+    "_nota": "Sem Central de Cobrança a renda fica na sala (até capSeconds de produção) e se coleta tocando nela. Com Central, as salas atendidas (por ordem de construção, medidas em pessoas) pagam direto no caixa."
+  }
 }

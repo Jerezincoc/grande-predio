@@ -25,6 +25,9 @@ tools/sprites/      gerador de sprites (P4)
 ## O que já funciona
 Térreo com grade de 12 espaços, salas de 2 a 8 espaços (`cells` em balance.json), construir andar (esqueleto) e salas (apartamento, padaria), fila de obras com pedreiros anônimos (a vaga em obra mostra a cena de obra), renda com ciclo dia/noite (loja rende menos à noite), save em `localStorage`, ganho offline, ajuste de céu/luz por fase.
 
+## Coleta de renda
+Sem Central de Cobrança, cada sala guarda a renda (`room.stock`, teto de `collect.capSeconds` de produção) e o jogador coleta tocando na sala (moeda âmbar sobre ela). Cada Central pronta atende `baseCapacity + perLevel × (nível−1)` pessoas (`people` de cada sala, em balance.json); as salas atendidas, das mais antigas para as mais novas, pagam direto no caixa. Passou da capacidade: constrói outra Central ou melhora o nível (instantâneo, só dinheiro). Salvamento versão 3 (migra a versão 2).
+
 ## Lacunas conhecidas (viram PRs pequenos)
 - Só existem arte de apartamento (noite) e padaria (dia): faltam escritório, lobby/térreo e variantes por fase (hoje a fase só escurece a cena por cima). Depende da P4.
 - Sem contratar pedreiro, sem subsolo/energia, estrelas e reformas: aguardam a economia (P5).

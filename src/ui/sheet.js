@@ -1,7 +1,7 @@
 // Painel inferior: escolher o que construir num espaço livre, ou ver a sala existente.
-import { buildRoom, canBuildRoom } from '../core/actions.js';
+import { buildRoom, canBuildRoom, collectRoom, upgradeCentral } from '../core/actions.js';
 import { phaseOf } from '../core/clock.js';
-import { roomCost, roomIncome, roomTime } from '../core/econ.js';
+import { centralCapacity, collection, roomCost, roomIncome, roomTime, stockCap, upgradeCost } from '../core/econ.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
 
@@ -27,11 +27,39 @@ const kindOf = (room) => (!room ? 'vazia' : room.building ? 'obra' : 'pronta');
 function describe(B, state, floor, room) {
   const r = B.rooms[room.type];
   const job = state.jobs.find((j) => j.kind === 'room' && j.roomId === room.id);
-  const body = room.building
-    ? `Em obra: ${fmtDuration(job ? job.remaining : 0)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}.`
-    : `Renda agora: $ ${roomIncome(B, room.type, floor, phaseOf(B, state.time)).toFixed(2).replace('.', ',')}/s.`;
-  return `<strong>${r.label}</strong> · ${r.cells} espaços<br>${body}`;
+  const head = `<strong>${r.label}</strong> · ${r.cells} espaços`;
+  if (room.building) {
+    return `${head}<br>Em obra: ${fmtDuration(job ? job.remaining : 0)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}.`;
+  }
+  if (r.central) {
+    const c = collection(B, state);
+    return `${head} · nível ${room.level}/${r.central.maxLevel}<br>Atende ${centralCapacity(r, room.level)} pessoas. No prédio: ${c.used} de ${c.capacity} atendidas, ${c.total} no total (as demais coletam no toque).`;
+  }
+  if (r.income > 0) {
+    const auto = collection(B, state).auto.has(room.id);
+    const rate = roomIncome(B, room.type, floor, phaseOf(B, state.time)).toFixed(2).replace('.', ',');
+    return `${head}<br>Renda: $ ${rate}/s · cobrança ${auto ? 'automática' : 'manual'}.` +
+      (auto ? '' : `<br>Guardado: $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor))}.`);
+  }
+  return head;
 }
+
+/** Botões de ação da sala pronta: coletar e, na Central, melhorar. */
+function actionButtons(B, state, floor, room) {
+  const r = B.rooms[room.type];
+  const out = [];
+  if (r.central) {
+    out.push({ act: 'upgrade', run: () => upgradeCentral(B, state, floor, room.id).ok,
+      label: () => { const c = upgradeCost(r, room.level); return c === null ? 'Nível máximo' : `Melhorar para o nível ${room.level + 1} · $ ${fmtMoney(c)}`; },
+      enabled: () => { const c = upgradeCost(r, room.level); return c !== null && state.money >= c; } });
+  } else if (r.income > 0) {
+    out.push({ act: 'collect', run: () => collectRoom(state, floor, room.id).ok,
+      label: () => `Coletar $ ${fmtMoney(room.stock)}`, enabled: () => room.stock >= 1 });
+  }
+  return out;
+}
+
+let actions = [];
 
 function render() {
   const { B, state } = ctx;
@@ -62,6 +90,16 @@ function render() {
     refreshOptions();
   } else {
     root.innerHTML = `${head}<p>${describe(B, state, floor, room)}</p>`;
+    actions = room.building ? [] : actionButtons(B, state, floor, room);
+    for (const a of actions) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.addEventListener('click', () => a.run());
+      a.el = b;
+      root.append(b);
+    }
+    refreshActions();
   }
   const close = document.createElement('button');
   close.type = 'button';
@@ -69,6 +107,13 @@ function render() {
   close.textContent = 'Fechar';
   close.addEventListener('click', closeSheet);
   root.append(close);
+}
+
+function refreshActions() {
+  for (const a of actions) {
+    a.el.textContent = a.label();
+    a.el.disabled = !a.enabled();
+  }
 }
 
 function refreshOptions() {
@@ -90,4 +135,5 @@ export function refreshSheet() {
   const p = el().querySelector('p');
   const text = describe(B, state, current.floor, room);
   if (p.innerHTML !== text) p.innerHTML = text;
+  refreshActions();
 }

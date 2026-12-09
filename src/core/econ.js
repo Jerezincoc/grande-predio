@@ -32,7 +32,47 @@ export function roomIncome(B, type, floorNumber, phase) {
   return r.income * (1 + B.floorIncomeMult * (floorNumber - 1)) * r.mult[phase];
 }
 
-/** Renda total por segundo no tempo de jogo atual. */
+/** Quantas pessoas uma Central de Cobrança no nível `level` atende. */
+export const centralCapacity = (def, level) => def.central.baseCapacity + def.central.perLevel * (level - 1);
+
+/** Custo de subir a Central do nível `level` para o seguinte (null no nível máximo). */
+export function upgradeCost(def, level) {
+  const c = def.central;
+  return level >= c.maxLevel ? null : Math.round(c.upgradeCost * c.upgradeRate ** (level - 1));
+}
+
+/** Capacidade total de atendimento (pessoas), somando as centrais prontas. */
+export function totalCapacity(B, state) {
+  let cap = 0;
+  for (const f of state.floors) for (const r of f.rooms) if (!r.building && B.rooms[r.type].central) cap += centralCapacity(B.rooms[r.type], r.level);
+  return cap;
+}
+
+/** Pessoas que precisam de atendimento numa sala de renda. */
+export const peopleOf = (B, type) => (B.rooms[type].income > 0 ? Math.max(1, B.rooms[type].people ?? 0) : 0);
+
+/**
+ * Salas com cobrança automática: as mais antigas primeiro, até esgotar a capacidade das centrais.
+ * Devolve { auto: Set de ids, used, capacity }.
+ */
+export function collection(B, state) {
+  const capacity = totalCapacity(B, state);
+  const rooms = state.floors.flatMap((f) => f.rooms).filter((r) => !r.building && peopleOf(B, r.type) > 0);
+  rooms.sort((a, b) => a.id - b.id);
+  const auto = new Set();
+  let used = 0;
+  for (const r of rooms) {
+    const need = peopleOf(B, r.type);
+    if (used + need <= capacity) { auto.add(r.id); used += need; }
+  }
+  return { auto, used, capacity, total: rooms.reduce((n, r) => n + peopleOf(B, r.type), 0) };
+}
+
+/** Quanto uma sala guarda no máximo antes de parar de render (renda de `capSeconds`). */
+export const stockCap = (B, type, floorNumber) =>
+  B.rooms[type].income * (1 + B.floorIncomeMult * (floorNumber - 1)) * B.collect.capSeconds;
+
+/** Produção total por segundo no tempo de jogo atual (vá para o caixa ou fique nas salas). */
 export function incomePerSecond(B, state, phase = phaseOf(B, state.time)) {
   let total = 0;
   state.floors.forEach((f, i) => {
