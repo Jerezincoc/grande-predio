@@ -452,7 +452,7 @@
     "intervalSeconds": 10
   },
   "cellsPerFloor": 12,
-  "elevator": { "_nota": "v0.5 (HERDADO da v0.3): infraestrutura sem espaço. Capacidade 14 + 12 por cabine pronta, preço 267 x 1,30^prontas, obra de 27 s. Demanda: cada sala gera cells*altura/3 pessoas, +6% por andar acima do térreo; comércio e escritório à noite x0,3. O elevador só pesa na satisfação (estrelas, ainda sem código); aqui ele aparece como gargalo.", "baseCapacity": 14, "perCabin": 12, "baseCost": 267, "rate": 1.3, "baseTime": 27, "timeRate": 1.03, "minFloors": 2, "maxCabins": 8, "demand": { "cellRef": 3, "perRoom": 1, "perFloor": 0.06, "nightCommerce": 0.3 } },
+  "elevator": { "_nota": "v0.5 (HERDADO da v0.3): infraestrutura sem espaço. Capacidade 14 + 12 por cabine pronta, preço 267 x 1,30^prontas, obra de 27 s. Demanda: cada sala gera cells*altura/3 pessoas, +6% por andar acima do térreo; comércio e escritório à noite x0,3. As missões pedem até 20 cabines (maxCabins). O elevador só pesa na satisfação (estrelas, ainda sem código); aqui ele aparece como gargalo.", "baseCapacity": 14, "perCabin": 12, "baseCost": 267, "rate": 1.3, "baseTime": 27, "timeRate": 1.03, "minFloors": 2, "maxCabins": 20, "demand": { "cellRef": 3, "perRoom": 1, "perFloor": 0.06, "nightCommerce": 0.3 } },
   "levels": { "_nota": "Nível de sala (v0.3/v0.5, HERDADO): renda +8% por nível, x1,4 nos níveis 5 e 10; custo = custo-base da sala x 4 x 1,6^(n-1) x taxa de andar. A cada 'reformaEvery' níveis a sala ganha acabamento novo (arte). Estrelas dependem de variedade e satisfação e ainda não existem no código.", "max": 10, "bonus": 0.08, "marcos": [[5, 1.4], [10, 1.4]], "costMult": 4, "rate": 1.6, "reformaAt": [4, 8], "timeMult": 1 },
   "collect": {
     "capSeconds": 300,

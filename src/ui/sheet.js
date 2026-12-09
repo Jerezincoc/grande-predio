@@ -24,9 +24,11 @@ let ctx = null; // { B, state }
 let shownKind = null;
 
 export function closeSheet() {
+  const hadFocus = el().contains(document.activeElement); // Fechar, compra concluída ou Esc: o foco volta à vaga
   current = null;
   clearSelection();
   el().hidden = true;
+  if (hadFocus) document.getElementById('view')?.focus();
 }
 
 /** Ficha do elevador (núcleo do prédio): vazio, em obra ou pronto, com capacidade e demanda. */

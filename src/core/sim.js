@@ -11,11 +11,12 @@ import { gainResidentXp, residentBonus } from './residents.js';
  * para o jogador coletar tocando. Devolve o dinheiro que entrou no caixa.
  */
 export function tick(B, state, dt, opts = {}) {
-  // uma reforma que termina no meio do passo divide o passo: antes rende na taxa antiga, depois na nova
+  // toda obra que termina no meio do passo divide o passo: reforma (taxa antiga e nova), sala nova e gerador
+  // (oferta de energia) só valem depois da entrega, e o resultado não depende do tamanho do passo
   const jm = opts.jobsMult ?? 1;
   let left = dt, earned = 0;
   while (left > 1e-9) {
-    const cut = jm > 0 ? Math.min(Infinity, ...state.jobs.slice(0, state.builders).filter((j) => j.kind === 'upgrade').map((j) => j.remaining / jm)) : Infinity;
+    const cut = jm > 0 ? Math.min(Infinity, ...state.jobs.slice(0, state.builders).map((j) => j.remaining / jm)) : Infinity;
     const step = cut > 1e-9 && cut < left ? cut : left;
     earned += tickStep(B, state, step, opts);
     left -= step;
@@ -29,11 +30,12 @@ function tickStep(B, state, dt, opts = {}) {
   const toChange = secondsToPhaseChange(B, state.time);
   if (toChange > 1e-6 && dt > toChange) return tickStep(B, state, toChange, opts) + tickStep(B, state, dt - toChange, opts);
   const levels = new Map(state.floors.flatMap((f) => f.rooms.map((r) => [r.id, r.level]))); // nível antes de a obra entregar
-  const finished = advanceJobs(B, state, dt * jobsMult);
   const phase = phaseOf(B, state.time + 1e-6); // logo após a borda, se o passo começa nela
   const { auto } = collection(B, state);
   const bonus = residentBonus(B, state);
   const res = resourceState(B, state, phase, hourOf(B, state.time + 1e-6)); // energia, comida, serviços: cobertura muda a produção
+  // a cobertura (energia, Central) e a taxa valem para o passo inteiro com o estado de ANTES: o que a obra entrega só conta no passo seguinte
+  const finished = advanceJobs(B, state, dt * jobsMult);
   let earned = 0;
   state.floors.forEach((f, i) => {
     for (const r of f.rooms) {
