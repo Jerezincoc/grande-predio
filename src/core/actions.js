@@ -1,11 +1,13 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
 import { floorCost, floorTime, roomCost, roomCount, roomTime, upgradeCost } from './econ.js';
+import { pendingFloorJob } from './builders.js';
 import { placeX } from './grid.js';
+import { tutorialReserve } from './tutorial.js';
 import { lockReason } from './residents.js';
 
 const no = (reason) => ({ ok: false, reason });
 
-export const pendingFloorJob = (state) => state.jobs.find((j) => j.kind === 'floor');
+export { pendingFloorJob };
 
 export function canBuildFloor(B, state) {
   if (pendingFloorJob(state)) return no('Já há um andar em obra.');
@@ -25,6 +27,12 @@ export function buildFloor(B, state) {
   return { ok: true };
 }
 
+/** Há onde pôr a sala `def` em algum espaço do andar em que ela deveria ficar? */
+function fitsOnFloor(B, state, def) {
+  for (let c = 0; c < B.cellsPerFloor; c++) if (placeX(B, state, def.onlyFloor, c, def.cells, def.height ?? 1) >= 0) return true;
+  return false;
+}
+
 /** `cell` é o espaço tocado; a sala é encaixada a partir dele (ver grid.placeX). */
 export function canBuildRoom(B, state, floor, cell, type) {
   const f = state.floors[floor - 1];
@@ -33,11 +41,17 @@ export function canBuildRoom(B, state, floor, cell, type) {
   if (!def) return no('Tipo de sala desconhecido.');
   const locked = lockReason(B, state, type);
   if (locked) return no(`${def.label} bloqueado: ${locked.toLowerCase()}.`);
-  if (def.onlyFloor && def.onlyFloor !== floor) return no(`${def.label} só pode ficar no andar ${def.onlyFloor}.`);
+  if (def.onlyFloor && def.onlyFloor !== floor && !(floor === def.fallbackFloor && !fitsOnFloor(B, state, def))) {
+    return no(`${def.label} só pode ficar no andar ${def.onlyFloor}.`);
+  }
   if (def.max && roomCount(state, type) >= def.max) return no(`Só pode haver ${def.max} ${def.label.toLowerCase()}.`);
+  const cap = floor > 25 && def.maxPerFloorAbove25 ? def.maxPerFloorAbove25 : def.maxPerFloor;
+  if (cap && f.rooms.filter((r) => r.type === type).length >= cap) return no(`Só cabem ${cap} ${def.label.toLowerCase()} por andar${floor > 25 ? ' acima do 25º' : ''}.`);
   const h = def.height ?? 1;
   if (floor + h - 1 > state.floors.length) return no('Precisa de um andar acima para essa sala.');
   if (placeX(B, state, floor, cell, def.cells, h) < 0) return no('Não cabe nesse espaço.');
+  const reserve = tutorialReserve(B, state, floor, placeX(B, state, floor, cell, def.cells, h), type);
+  if (reserve) return no(reserve);
   if (state.money < roomCost(B, state, floor, type)) return no('Dinheiro insuficiente.');
   return { ok: true };
 }

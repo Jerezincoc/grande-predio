@@ -4,7 +4,7 @@ import { phaseOf } from '../core/clock.js';
 import { centralCapacity, collection, roomCost, roomIncome, roomTime, stockCap, upgradeCost } from '../core/econ.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
-import { lockReason } from '../core/residents.js';
+import { lockReason, residentBonus } from '../core/residents.js';
 import { toast } from './hud.js';
 import { allowedTypes } from '../core/tutorial.js';
 
@@ -46,7 +46,7 @@ function describe(B, state, floor, room) {
   }
   if (r.income > 0) {
     const auto = collection(B, state).auto.has(room.id);
-    const rate = roomIncome(B, room.type, floor, phaseOf(B, state.time)).toFixed(2).replace('.', ',');
+    const rate = roomIncome(B, room.type, floor, phaseOf(B, state.time), residentBonus(B, state)).toFixed(2).replace('.', ',');
     return `${head}<br>Renda: $ ${rate}/s · cobrança ${auto ? 'automática' : 'manual'}.` +
       (auto ? '' : `<br>Guardado: $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor))}.`);
   }

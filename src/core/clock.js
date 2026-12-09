@@ -29,3 +29,15 @@ export function formatClock(hour) {
   const m = Math.floor((hour - h) * 60);
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
+
+/** Segundos de jogo até a próxima virada de fase (dia, entardecer, noite) a partir de `t`. */
+export function secondsToPhaseChange(B, t) {
+  const { cycleSeconds, dayFrom, duskFrom, nightFrom } = B.clock;
+  const h = hourOf(B, t);
+  let best = Infinity;
+  for (const edge of [dayFrom, duskFrom, nightFrom]) {
+    const dh = (edge - h + 24) % 24 || 24;
+    best = Math.min(best, dh);
+  }
+  return (best / 24) * cycleSeconds;
+}

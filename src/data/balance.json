@@ -222,6 +222,7 @@
       "baseTime": 40,
       "income": 0,
       "onlyFloor": 1,
+      "fallbackFloor": 2,
       "max": 1,
       "mult": {
         "dia": 1,
