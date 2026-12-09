@@ -273,7 +273,6 @@
       "group": "servico",
       "serves": 20,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 12,
         "residentLevel": 2
@@ -296,7 +295,6 @@
       "group": "servico",
       "serves": 25,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 18,
         "residentLevel": 3
@@ -319,7 +317,6 @@
       "group": "servico",
       "serves": 40,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 30,
         "residentLevel": 4
@@ -342,7 +339,6 @@
       "group": "servico",
       "serves": 30,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 40,
         "residentLevel": 5
@@ -364,8 +360,7 @@
       "people": 0,
       "group": "subsolo",
       "basement": true,
-      "energy": 5,
-      "wip": true
+      "energy": 5
     },
     "baterias": {
       "label": "Baterias",
@@ -384,11 +379,54 @@
       "group": "subsolo",
       "basement": true,
       "nightEnergy": 10,
-      "wip": true,
       "unlock": {
         "residents": 25,
         "residentLevel": 3
       }
+    },
+    "cisterna": {
+      "label": "Cisterna",
+      "cells": 2,
+      "art": "faztudo",
+      "baseCost": 160,
+      "rate": 1.3,
+      "baseTime": 16,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "subsolo",
+      "basement": true,
+      "unlock": {
+        "residents": 8
+      },
+      "water": 12,
+      "artPendente": true
+    },
+    "lixo": {
+      "label": "Coleta de lixo",
+      "cells": 2,
+      "art": "lavanderia",
+      "baseCost": 140,
+      "rate": 1.3,
+      "baseTime": 16,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "subsolo",
+      "basement": true,
+      "unlock": {
+        "residents": 10
+      },
+      "trash": 12,
+      "artPendente": true
     }
   },
   "builders": {
@@ -400,7 +438,9 @@
     "startHour": 8,
     "dayFrom": 6,
     "duskFrom": 17,
-    "nightFrom": 19
+    "nightFrom": 19,
+    "lunchFrom": 11,
+    "lunchTo": 14
   },
   "offline": {
     "incomeRate": 0.5,
@@ -542,5 +582,15 @@
       "rushSeconds": 600
     },
     "queueBase": 1
+  },
+  "basement": {
+    "_nota": "Subsolos B1..B3 (economia v0.5: 3 subsolos). Escavar custa caixa e entra na fila de obras; só salas com basement:true ficam nos subsolos, e elas não ficam acima do solo. Custos e tempos são parâmetros iniciais (INVENTADO).",
+    "max": 3,
+    "unlockFloors": 2,
+    "digBase": 600,
+    "digRate": 2.4,
+    "digTime": 40,
+    "digTimeRate": 1.4,
+    "serviceMult": 1.5
   }
 }

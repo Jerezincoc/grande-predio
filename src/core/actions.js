@@ -1,7 +1,7 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
 import { floorCost, floorTime, roomCost, roomCount, roomTime, upgradeCost } from './econ.js';
-import { pendingFloorJob } from './builders.js';
-import { placeX } from './grid.js';
+import { pendingDigJob, pendingFloorJob } from './builders.js';
+import { levelOf, placeX } from './grid.js';
 import { tutorialReserve } from './tutorial.js';
 import { lockReason } from './residents.js';
 import { canQueue } from './gems.js';
@@ -37,11 +37,13 @@ function fitsOnFloor(B, state, def) {
 
 /** `cell` é o espaço tocado; a sala é encaixada a partir dele (ver grid.placeX). */
 export function canBuildRoom(B, state, floor, cell, type) {
-  const f = state.floors[floor - 1];
+  const f = levelOf(state, floor);
   const def = B.rooms[type];
-  if (!f) return no('Esse andar ainda não existe.');
+  if (!f) return no(floor < 0 ? 'Esse subsolo ainda não foi escavado.' : 'Esse andar ainda não existe.');
   if (!canQueue(B, state).ok) return no(canQueue(B, state).reason);
   if (!def) return no('Tipo de sala desconhecido.');
+  if (def.basement && floor > 0) return no(`${def.label} só funciona no subsolo.`);
+  if (!def.basement && floor < 0) return no(`${def.label} não vai no subsolo: lá ficam energia, água e lixo.`);
   const locked = lockReason(B, state, type);
   if (locked) return no(`${def.label} bloqueado: ${locked.toLowerCase()}.`);
   if (def.onlyFloor && def.onlyFloor !== floor && !(floor === def.fallbackFloor && !fitsOnFloor(B, state, def))) {
@@ -51,22 +53,22 @@ export function canBuildRoom(B, state, floor, cell, type) {
   const cap = floor > 25 && def.maxPerFloorAbove25 ? def.maxPerFloorAbove25 : def.maxPerFloor;
   if (cap && f.rooms.filter((r) => r.type === type).length >= cap) return no(`Só cabem ${cap} ${def.label.toLowerCase()} por andar${floor > 25 ? ' acima do 25º' : ''}.`);
   const h = def.height ?? 1;
-  if (floor + h - 1 > state.floors.length) return no('Precisa de um andar acima para essa sala.');
+  if (floor > 0 && floor + h - 1 > state.floors.length) return no('Precisa de um andar acima para essa sala.');
   if (placeX(B, state, floor, cell, def.cells, h) < 0) return no('Não cabe nesse espaço.');
   const reserve = tutorialReserve(B, state, floor, placeX(B, state, floor, cell, def.cells, h), type);
   if (reserve) return no(reserve);
-  if (state.money < roomCost(B, state, floor, type)) return no('Dinheiro insuficiente.');
+  if (state.money < roomCost(B, state, Math.abs(floor), type)) return no('Dinheiro insuficiente.');
   return { ok: true };
 }
 
 export function buildRoom(B, state, floor, cell, type) {
   const check = canBuildRoom(B, state, floor, cell, type);
   if (!check.ok) return check;
-  const total = roomTime(B, state, floor, type);
-  state.money -= roomCost(B, state, floor, type);
+  const total = roomTime(B, state, Math.abs(floor), type);
+  state.money -= roomCost(B, state, Math.abs(floor), type);
   const id = state.nextRoomId++;
   const x = placeX(B, state, floor, cell, B.rooms[type].cells, B.rooms[type].height ?? 1);
-  state.floors[floor - 1].rooms.push({ id, type, x, building: true, stock: 0, level: 1 });
+  levelOf(state, floor).rooms.push({ id, type, x, building: true, stock: 0, level: 1 });
   state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, roomId: id, remaining: total, total });
   return { ok: true };
 }
@@ -81,7 +83,7 @@ export function hireBuilder(B, state, cost) {
 
 /** Coleta a renda guardada numa sala (toque). Devolve { ok, amount }. */
 export function collectRoom(state, floor, roomId) {
-  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  const room = levelOf(state, floor)?.rooms.find((r) => r.id === roomId);
   if (!room || room.building) return { ok: false, amount: 0 };
   const amount = Math.floor(room.stock);
   if (amount < 1) return { ok: false, amount: 0 };
@@ -98,7 +100,7 @@ export function collectRoom(state, floor, roomId) {
 
 /** Sobe o nível da Central de Cobrança (instantâneo, só dinheiro). */
 export function upgradeCentral(B, state, floor, roomId) {
-  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  const room = levelOf(state, floor)?.rooms.find((r) => r.id === roomId);
   const def = room && B.rooms[room.type];
   if (!def?.central || room.building) return no('Só a Central de Cobrança pronta pode melhorar.');
   const cost = upgradeCost(def, room.level);
@@ -108,3 +110,32 @@ export function upgradeCentral(B, state, floor, roomId) {
   room.level += 1;
   return { ok: true };
 }
+
+// ----- subsolo
+
+/** Custo e tempo da próxima escavação (B1, B2, B3). */
+export const digCost = (B, state) => Math.round(B.basement.digBase * B.basement.digRate ** state.basements.length);
+export const digTime = (B, state) => B.basement.digTime * B.basement.digTimeRate ** state.basements.length;
+
+export function canDigBasement(B, state) {
+  const b = B.basement;
+  if (state.floors.length < b.unlockFloors) return no(`O subsolo libera com ${b.unlockFloors} andares.`);
+  if (pendingDigJob(state)) return no('Já há uma escavação em andamento.');
+  if (state.basements.length >= b.max) return no(`O prédio só aguenta ${b.max} subsolos.`);
+  if (!canQueue(B, state).ok) return no(canQueue(B, state).reason);
+  if (state.money < digCost(B, state)) return no('Dinheiro insuficiente.');
+  return { ok: true };
+}
+
+/** Escava o próximo subsolo: cobra, entra na fila de obras (job kind 'dig', floor = -(n+1)). */
+export function digBasement(B, state) {
+  const check = canDigBasement(B, state);
+  if (!check.ok) return check;
+  const total = digTime(B, state);
+  state.money -= digCost(B, state);
+  state.jobs.push({ id: state.nextJobId++, kind: 'dig', floor: -(state.basements.length + 1), remaining: total, total });
+  return { ok: true };
+}
+
+/** Tipos de sala que fazem sentido no piso `floor` (subsolo: só as de subsolo; andares: as outras). */
+export const typesForLevel = (B, floor) => Object.keys(B.rooms).filter((t) => !B.rooms[t].wip && !!B.rooms[t].basement === floor < 0);

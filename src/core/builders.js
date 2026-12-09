@@ -1,15 +1,20 @@
+import { levelOf } from './grid.js';
+
 // Pedreiros: os primeiros `state.builders` jobs da fila trabalham ao mesmo tempo.
 
 function complete(B, state, job) {
   if (job.kind === 'floor') {
     state.floors.push({ rooms: [] });
+  } else if (job.kind === 'dig') {
+    state.basements.push({ rooms: [] });
   } else {
-    const room = state.floors[job.floor - 1].rooms.find((r) => r.id === job.roomId);
+    const room = levelOf(state, job.floor)?.rooms.find((r) => r.id === job.roomId);
     if (room) room.building = false;
   }
 }
 
 export const pendingFloorJob = (state) => state.jobs.find((j) => j.kind === 'floor');
+export const pendingDigJob = (state) => state.jobs.find((j) => j.kind === 'dig');
 
 /**
  * Avança as obras em `dt` segundos, tratando cada conclusão no instante certo.

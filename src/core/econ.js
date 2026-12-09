@@ -1,11 +1,13 @@
 // Fórmulas de custo, tempo e renda. Funções puras: recebem os parâmetros (B) e o estado.
 import { phaseOf } from './clock.js';
+import { allRooms } from './grid.js';
+import { productionMult, resourceState } from './resources.js';
 import { residentBonus } from './residents.js';
 
 /** Quantas salas do tipo já existem (prontas ou em obra). Sobe o custo das próximas. */
 export function roomCount(state, type) {
   let n = 0;
-  for (const f of state.floors) for (const r of f.rooms) if (r.type === type) n++;
+  for (const r of allRooms(state)) if (r.type === type) n++;
   return n;
 }
 
@@ -77,8 +79,9 @@ export const stockCap = (B, type, floorNumber) =>
 export function incomePerSecond(B, state, phase = phaseOf(B, state.time)) {
   let total = 0;
   const bonus = residentBonus(B, state);
+  const res = resourceState(B, state, phase);
   state.floors.forEach((f, i) => {
-    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase, bonus);
+    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase, bonus) * productionMult(B, res, r.type);
   });
   return total;
 }

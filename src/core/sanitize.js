@@ -13,14 +13,16 @@ export function sanitize(B, s) {
   s.shop.deposit = Math.min(B.gems.shop.deposit.length, Math.floor(num(s.shop.deposit, 0, 0)));
   s.missions.done = [...new Set((Array.isArray(s.missions.done) ? s.missions.done : []).filter((id) => typeof id === 'string'))];
   s.missions.recent = [];
-  s.floors = s.floors.slice(0, B.maxFloors).map((f) => {
+  const fixLevel = (f) => {
     const rooms = (Array.isArray(f?.rooms) ? f.rooms : []).filter((r) => {
       const def = r && B.rooms[r.type];
       return def && Number.isInteger(r.x) && r.x >= 0 && r.x + def.cells <= B.cellsPerFloor;
     });
     for (const r of rooms) { r.stock = num(r.stock, 0, 0); r.level = Math.floor(num(r.level, 1, 1)); }
     return { ...f, rooms };
-  });
-  s.jobs = s.jobs.filter((j) => j && (j.kind === 'floor' || j.kind === 'room') && Number.isFinite(j.remaining) && Number.isFinite(j.total) && Number.isInteger(j.floor));
+  };
+  s.floors = s.floors.slice(0, B.maxFloors).map(fixLevel);
+  s.basements = (Array.isArray(s.basements) ? s.basements : []).slice(0, B.basement.max).map(fixLevel);
+  s.jobs = s.jobs.filter((j) => j && (j.kind === 'floor' || j.kind === 'room' || j.kind === 'dig') && Number.isFinite(j.remaining) && Number.isFinite(j.total) && Number.isInteger(j.floor));
   return s;
 }
