@@ -3,6 +3,7 @@ import { incomePerSecond, floorCost } from '../core/econ.js';
 import { canBuildFloor } from '../core/actions.js';
 import { fmtMoney } from '../core/format.js';
 import { residentCount, xpNeeded } from '../core/residents.js';
+import { floorButtonVisible } from '../core/tutorial.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,6 +20,7 @@ export function updateHud(B, state) {
 
   const n = state.floors.length + 1;
   const btn = $('btn-floor');
+  btn.hidden = !floorButtonVisible(state);
   const pending = state.jobs.some((j) => j.kind === 'floor');
   if (n > B.maxFloors) btn.innerHTML = 'Prédio completo';
   else if (pending) btn.innerHTML = `Andar ${n - 0} em obra…`;

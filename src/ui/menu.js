@@ -1,6 +1,7 @@
 // Menu (salvar, acessibilidade, apagar progresso) e tela "Bem-vindo de volta".
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { motionReduced, savePrefs } from '../core/prefs.js';
+import { skipTutorial, tutorialActive } from '../core/tutorial.js';
 
 const $ = (id) => document.getElementById(id);
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -23,7 +24,7 @@ function openDialog(dlg) {
 /**
  * hooks: { prefs, storage, saveNow(): boolean, wipe(): void, lastSavedAt(): number }
  */
-export function bindMenu({ prefs, storage, saveNow, wipe, lastSavedAt, toast }) {
+export function bindMenu({ prefs, storage, saveNow, wipe, lastSavedAt, toast, getState }) {
   const dlg = $('dlg-config');
   const wipeAsk = $('cfg-wipe-ask');
   const stamp = () => {
@@ -35,9 +36,11 @@ export function bindMenu({ prefs, storage, saveNow, wipe, lastSavedAt, toast }) 
     $('cfg-big').checked = prefs.bigText;
     wipeAsk.hidden = true;
     $('cfg-wipe').hidden = false;
+    $('cfg-skip').hidden = !tutorialActive(getState());
     stamp();
     openDialog(dlg);
   });
+  $('cfg-skip').addEventListener('click', () => { skipTutorial(getState()); $('cfg-skip').hidden = true; toast('Tutorial pulado. As missões seguem normais.'); });
   $('cfg-close').addEventListener('click', () => dlg.close());
   $('cfg-save').addEventListener('click', () => {
     if (saveNow()) toast('Progresso salvo.');

@@ -71,6 +71,7 @@ export function collectRoom(state, floor, roomId) {
   room.stock -= amount;
   state.money += amount;
   state.stats.earned += amount;
+  state.stats.collects = (state.stats.collects ?? 0) + 1;
   return { ok: true, amount };
 }
 

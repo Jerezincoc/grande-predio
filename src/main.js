@@ -8,6 +8,8 @@ import { unlockedTypes } from './core/residents.js';
 import { floorCost } from './core/econ.js';
 import { fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
+import { advanceTutorial } from './core/tutorial.js';
+import { drawHint, updateMural } from './ui/mural.js';
 import { loadPrefs } from './core/prefs.js';
 import { diffAway, snapshot } from './core/away.js';
 import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
@@ -82,7 +84,7 @@ const persist = () => {
   return ok;
 };
 bindMenu({
-  prefs, storage: localStorage, toast, saveNow: persist, lastSavedAt: () => state.savedAt,
+  prefs, storage: localStorage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
   wipe() {
     wipe(localStorage);
     state = createState(B);
@@ -116,12 +118,17 @@ function frame(now) {
   lastWall = Date.now();
   acc += dt * SPEED;
   for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
+  const tut = advanceTutorial(B, state, dt * SPEED);
+  if (tut?.done) { closeSheet(); toast(tut.last ? 'Prédio de pé. A obra agora é sua, no seu ritmo.' : 'Feito. Próxima do mural.', 2500); }
+  if (tut?.grant) toast(`A administração completou $ ${fmtMoney(Math.ceil(tut.grant))} para você seguir.`, 3500);
   clampCam();
   checkUnlocks();
 
   ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
   ctx.imageSmoothingEnabled = false;
   drawBuilding(ctx, B, state, view, isMotionReduced() ? 0 : now / 1000);
+  drawHint(ctx, B, state, view, isMotionReduced() ? 0 : now / 1000);
+  updateMural(B, state);
   updateHud(B, state);
   refreshSheet();
   requestAnimationFrame(frame);
@@ -129,4 +136,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // gancho de depuração: window.__jogo no console
-window.__jogo = { get state() { return state; }, B };
+window.__jogo = { get state() { return state; }, B, view, canvas };

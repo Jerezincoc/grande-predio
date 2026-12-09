@@ -1,4 +1,5 @@
 import { SAVE_VERSION, createState } from './state.js';
+import { finishedTutorial } from './tutorial.js';
 
 export const SAVE_KEY = 'grande-predio:save';
 
@@ -13,6 +14,7 @@ export function migrate(B, raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (raw.version === 2) raw = migrateV2(raw); // v3 acrescentou stock e level às salas
   if (raw.version === 3) raw = { ...raw, resident: { xp: 0, level: 1 }, version: 4 }; // v4: moradores
+  if (raw.version === 4) raw = { ...raw, tutorial: finishedTutorial(), version: 5 }; // v5: tutorial (quem já jogava não passa por ele)
   if (raw.version !== SAVE_VERSION) return null; // versão futura ou desconhecida: recomeça
   // Quando o jogo estabilizar, migrações de versão para versão entram aqui.
   const base = createState(B);
@@ -20,7 +22,7 @@ export function migrate(B, raw) {
     Array.isArray(raw.floors) && raw.floors.length > 0 && Array.isArray(raw.jobs) &&
     Number.isFinite(raw.money) && Number.isFinite(raw.time);
   if (!ok) return null;
-  return { ...base, ...raw, stats: { ...base.stats, ...raw.stats }, resident: { ...base.resident, ...raw.resident }, version: SAVE_VERSION };
+  return { ...base, ...raw, stats: { ...base.stats, ...raw.stats }, resident: { ...base.resident, ...raw.resident }, tutorial: { ...base.tutorial, ...raw.tutorial }, version: SAVE_VERSION };
 }
 
 /** `storage` é qualquer objeto com getItem/setItem/removeItem (localStorage no navegador). */

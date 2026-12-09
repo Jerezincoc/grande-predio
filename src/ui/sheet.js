@@ -6,6 +6,7 @@ import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
 import { lockReason } from '../core/residents.js';
 import { toast } from './hud.js';
+import { allowedTypes } from '../core/tutorial.js';
 
 /** Texto de recusa para o jogador; falta de dinheiro diz quanto falta. */
 export function refusal(check, cost, money) {
@@ -84,6 +85,7 @@ function render() {
     root.innerHTML = head + `<p>${run.end - run.start} espaços livres aqui. O que vai funcionar?</p><div class="opts"></div>`;
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
+      if (allowedTypes(state) && !allowedTypes(state).includes(type)) continue; // menu que cresce com o tutorial
       if (r.wip) continue; // dados prontos, mecânica ainda não existe (serviços, subsolo)
       if (r.cells > run.end - run.start) continue; // não cabe
       if (r.onlyFloor && r.onlyFloor !== floor) continue;

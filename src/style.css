@@ -27,7 +27,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ambar); out
 #sheet .opt { text-align: left; display: flex; justify-content: space-between; gap: 10px; }
 #sheet .opt b { color: var(--ambar); font-weight: normal; }
 #sheet .close { margin-top: 10px; width: 100%; }
-#toast { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); background: var(--creme); color: var(--tinta); padding: 8px 14px; border: 2px solid var(--tinta); max-width: 90%; text-align: center; z-index: 6; }
+#toast { position: absolute; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--creme); color: var(--tinta); padding: 8px 14px; border: 2px solid var(--tinta); max-width: 90%; text-align: center; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .float { position: absolute; transform: translate(-50%, -100%); color: var(--ambar); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 var(--tinta); pointer-events: none; animation: sobe 900ms ease-out forwards; z-index: 4; }
 @keyframes sobe { to { transform: translate(-50%, calc(-100% - 36px)); opacity: 0; } }
@@ -53,3 +53,11 @@ button.danger { border-color: var(--terracota); }
 html[data-texto=grande] #sheet, html[data-texto=grande] #dock, html[data-texto=grande] dialog { font-size: 1.25em; }
 html[data-movimento=reduzido] .float { animation-duration: 1ms; }
 html[data-movimento=reduzido] * { scroll-behavior: auto !important; }
+
+#mural { position: absolute; top: 10px; left: 10px; z-index: 5; max-width: min(300px, 62%); background: var(--creme); color: var(--tinta); border: 2px solid var(--tinta); padding: 8px 12px 10px; box-shadow: 3px 3px 0 rgba(0,0,0,.35); pointer-events: none; line-height: 1.3; }
+#mural small { display: block; color: #6b5a52; font-size: 12px; letter-spacing: .02em; }
+#mural b { display: block; font-size: 17px; font-weight: bold; margin: 2px 0 3px; }
+#btn-floor.pulse { border-color: var(--ambar); animation: pulsa 1.1s ease-in-out infinite; }
+@keyframes pulsa { 50% { box-shadow: 0 0 0 4px rgba(255, 211, 107, .55); } }
+html[data-movimento=reduzido] #btn-floor.pulse { animation: none; box-shadow: 0 0 0 4px rgba(255, 211, 107, .55); }
+#btn-floor[hidden] { display: none; }

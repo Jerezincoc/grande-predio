@@ -13,6 +13,7 @@ export const CELL = 16; // um espaço da grade
 const ROOF_H = 72; // caixa d'água, antena e céu acima do último andar
 const GROUND_H = 24; // calçada e rua
 const COBOGO_H = 8;
+const COIN_MIN = 8; // a moeda aparece com $ 8 guardados, sem esperar 15% do teto
 
 /** Geometria do prédio para o estado atual. */
 export function layout(B, state, viewW) {
@@ -39,6 +40,13 @@ export function hitTest(B, state, view, lx, ly) {
   if (!inRoom) return null;
   const room = roomAt(B, state, fromBottom, cell) ?? null;
   return { floor: room ? baseFloorOf(state, room) : fromBottom, cell, room }; // sala alta: sempre o andar de baixo
+}
+
+/** Retângulo (px lógicos da tela) de `cells` espaços a partir de `cell` no andar `floor`, ou null. */
+export function spaceRect(B, state, view, floor, cell, cells = 1) {
+  const L = layout(B, state, view.w);
+  const top = view.h - L.contentH + view.cam;
+  return { x: L.x0 + SIDE + CORE_W + cell * CELL, y: top + L.contentH - GROUND_H - floor * FLOOR_H, w: cells * CELL, h: ROOM_H };
 }
 
 function sky(ctx, view, phase, hour, t) {
@@ -233,7 +241,7 @@ export function drawBuilding(ctx, B, state, view, t) {
         const def = B.rooms[r.type];
         if (def.art === 'verde') { ctx.fillStyle = C.ceu[phase]; ctx.fillRect(gx + r.x * CELL, y, def.cells * CELL, ROOM_H); } // sem parede de fundo: o céu aparece
         fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0, def.height ?? 1), gx + r.x * CELL, y, def.cells * CELL);
-        if (!r.building && def.income > 0 && r.stock >= stockCap(B, r.type, n) * 0.15) {
+        if (!r.building && def.income > 0 && r.stock >= Math.min(stockCap(B, r.type, n) * 0.15, COIN_MIN)) {
           const full = r.stock >= stockCap(B, r.type, n) * 0.95;
           drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 4 - (full && frame % 2 ? 1 : 0));
         }
