@@ -148,3 +148,35 @@ describe('gemas: estado e save', () => {
     expect(c.missions.done).toEqual(['a']);
   });
 });
+
+describe('gemas: correções da revisão', () => {
+  it('o 1º elevador paga 2 gemas uma única vez, inclusive offline e após recarregar', () => {
+    const st = memStorage();
+    const s = fresh();
+    s.missions.done = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 'o01', 'o02', 'o03'].filter((id) => MISSIONS.some((m) => m.id === id));
+    const before = s.gems;
+    s.elevators = 1; // cabine entregue enquanto o jogador estava fora (state.elevators = cabines prontas)
+    const r = applyOffline(B, s, 120);
+    expect(r.missions.find((m) => m.id === 'o07')?.gems).toBe(2);
+    expect(s.gems).toBeGreaterThanOrEqual(before + 2);
+    const g = s.gems;
+    updateMissions(B, s); expect(s.gems).toBe(g);
+    save(st, s, 1);
+    const back = load(B, st);
+    updateMissions(B, back); expect(back.gems).toBe(g);
+  });
+  it('estoque juntado na ausência, sem Central, não vira ganho de sessão ao coletar', () => {
+    const s = fresh();
+    const room = addRoom(s, 1, 'apto', 0);
+    applyOffline(B, s, 600);
+    const off = Math.floor(room.stock);
+    expect(off).toBeGreaterThan(0);
+    collectRoom(s, 1, room.id);
+    expect(s.stats.earnedActive).toBe(0);
+    advance(B, s, 100); // agora com o jogo aberto
+    const online = Math.floor(room.stock);
+    collectRoom(s, 1, room.id);
+    expect(s.stats.earnedActive).toBeLessThanOrEqual(online); // a sobra fracionária da ausência fica de fora
+    expect(s.stats.earnedActive).toBeGreaterThan(online - 1);
+  });
+});

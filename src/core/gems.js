@@ -8,6 +8,11 @@ export const gemsOf = (state) => state.gems ?? 0;
 /** Quantas obras cabem ao mesmo tempo na fila (as em andamento contam). */
 export const queueCapacity = (B, state) => state.builders + B.gems.queueBase + (state.shop?.queue ?? 0);
 
+/** Cabe mais uma obra na fila? Use esta checagem em toda ação que enfileira (sala, andar, escavação, reforma, elevador). */
+export function canQueue(B, state) {
+  return state.jobs.length < queueCapacity(B, state) ? { ok: true } : { ok: false, reason: 'A fila de obras está cheia.' };
+}
+
 /** Teto de horas de ausência com os depósitos comprados. */
 export const offlineCapHours = (B, state) => B.offline.capHours + B.gems.shop.depositHours * (state.shop?.deposit ?? 0);
 

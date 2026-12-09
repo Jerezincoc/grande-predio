@@ -4,7 +4,7 @@ import { pendingFloorJob } from './builders.js';
 import { placeX } from './grid.js';
 import { tutorialReserve } from './tutorial.js';
 import { lockReason } from './residents.js';
-import { queueCapacity } from './gems.js';
+import { canQueue } from './gems.js';
 
 const no = (reason) => ({ ok: false, reason });
 
@@ -12,7 +12,7 @@ export { pendingFloorJob };
 
 export function canBuildFloor(B, state) {
   if (pendingFloorJob(state)) return no('Já há um andar em obra.');
-  if (state.jobs.length >= queueCapacity(B, state)) return no('A fila de obras está cheia.');
+  if (!canQueue(B, state).ok) return no(canQueue(B, state).reason);
   const n = state.floors.length + 1;
   if (n > B.maxFloors) return no('O prédio chegou ao limite de andares.');
   if (state.money < floorCost(B, n)) return no('Dinheiro insuficiente.');
@@ -40,7 +40,7 @@ export function canBuildRoom(B, state, floor, cell, type) {
   const f = state.floors[floor - 1];
   const def = B.rooms[type];
   if (!f) return no('Esse andar ainda não existe.');
-  if (state.jobs.length >= queueCapacity(B, state)) return no('A fila de obras está cheia.');
+  if (!canQueue(B, state).ok) return no(canQueue(B, state).reason);
   if (!def) return no('Tipo de sala desconhecido.');
   const locked = lockReason(B, state, type);
   if (locked) return no(`${def.label} bloqueado: ${locked.toLowerCase()}.`);
@@ -88,7 +88,10 @@ export function collectRoom(state, floor, roomId) {
   room.stock -= amount;
   state.money += amount;
   state.stats.earned += amount;
-  state.stats.earnedActive = (state.stats.earnedActive ?? 0) + amount; // toque só acontece com o jogo aberto
+  // só a parte gerada com o jogo aberto conta como ganho de sessão; o que juntou na ausência fica de fora
+  const fromAbsence = Math.min(room.stockOff ?? 0, amount);
+  room.stockOff = Math.max(0, (room.stockOff ?? 0) - amount);
+  state.stats.earnedActive = (state.stats.earnedActive ?? 0) + amount - fromAbsence;
   state.stats.collects = (state.stats.collects ?? 0) + 1;
   return { ok: true, amount };
 }
