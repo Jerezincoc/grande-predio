@@ -29,7 +29,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ambar); out
 #sheet .opt { text-align: left; display: flex; justify-content: space-between; gap: 10px; }
 #sheet .opt b { color: var(--ambar); font-weight: normal; }
 #sheet .close { margin-top: 10px; width: 100%; }
-#toast { position: absolute; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--creme); color: var(--tinta); padding: 8px 14px; border: 2px solid var(--tinta); max-width: 90%; text-align: center; z-index: 6; }
+#toast { pointer-events: none; position: absolute; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--creme); color: var(--tinta); padding: 8px 14px; border: 2px solid var(--tinta); max-width: 90%; text-align: center; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .float { position: absolute; transform: translate(-50%, -100%); color: var(--ambar); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 var(--tinta); pointer-events: none; animation: sobe 900ms ease-out forwards; z-index: 4; }
 @keyframes sobe { to { transform: translate(-50%, calc(-100% - 36px)); opacity: 0; } }
@@ -70,3 +70,13 @@ html[data-movimento=reduzido] * { scroll-behavior: auto !important; }
 @keyframes pulsa { 50% { box-shadow: 0 0 0 4px rgba(255, 211, 107, .55); } }
 html[data-movimento=reduzido] #btn-floor.pulse { animation: none; box-shadow: 0 0 0 4px rgba(255, 211, 107, .55); }
 #btn-floor[hidden] { display: none; }
+
+/* escolha da vaga: sala selecionada, mover e confirmar com custo */
+#sheet .opt[aria-pressed=true] { border-color: var(--ambar); background: #4a3a3e; box-shadow: inset 4px 0 0 var(--ambar); }
+#sheet .place { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+#sheet .place .where { flex: 1; text-align: center; color: #b9a98f; font-size: 14px; }
+#sheet .place .mv { min-width: 48px; padding: 8px 10px; }
+#sheet .confirm { width: 100%; margin-top: 8px; text-align: center; font-weight: bold; }
+#sheet .confirm.ready { background: #4f6b4a; border-color: #9be09b; color: #fff; }
+#sheet .pick { position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom)); background: var(--tinta); margin: 8px -14px 0; padding: 4px 14px 8px; border-top: 2px solid var(--linha); }
+#sheet .pick .place { margin-top: 4px; }

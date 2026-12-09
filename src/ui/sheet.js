@@ -7,6 +7,8 @@ import { freeRun, roomAt } from '../core/grid.js';
 import { lockReason, residentBonus } from '../core/residents.js';
 import { toast } from './hud.js';
 import { allowedTypes } from '../core/tutorial.js';
+import { previewBuild, shiftCell } from '../core/preview.js';
+import { clearSelection, getSelection, setSelection } from './selection.js';
 
 /** Texto de recusa para o jogador; falta de dinheiro diz quanto falta. */
 export function refusal(check, cost, money) {
@@ -21,12 +23,18 @@ let shownKind = null;
 
 export function closeSheet() {
   current = null;
+  clearSelection();
   el().hidden = true;
 }
 
 export function openSheet(B, state, floor, cell) {
   ctx = { B, state };
   current = { floor, cell };
+  const room = roomHere();
+  const prev = getSelection();
+  // espaço livre: fica selecionado; a sala já escolhida continua valendo se couber no novo vão
+  const keep = !room && prev?.type && !previewBuild(B, state, floor, cell, prev.type).reason?.startsWith('Não cabe') ? prev.type : null;
+  if (room) clearSelection(); else setSelection({ floor, cell, type: keep });
   render();
 }
 
@@ -82,7 +90,9 @@ function render() {
   const head = `<h2>Andar ${floor}</h2>`;
   if (!room) {
     const run = freeRun(B, state, floor, cell);
-    root.innerHTML = head + `<p>${run.end - run.start} espaços livres aqui. O que vai funcionar?</p><div class="opts"></div>`;
+    root.innerHTML = `<h2>Andar ${floor} · vaga ${cell + 1}</h2><p>${run.end - run.start} espaços livres neste vão. Escolha a sala; ela aparece no prédio antes de pagar.</p><div class="opts"></div>` +
+      `<div class="pick"><div class="place"><button type="button" class="mv" data-dir="-1" aria-label="Mover a sala um espaço para a esquerda">◀</button><span class="where"></span><button type="button" class="mv" data-dir="1" aria-label="Mover a sala um espaço para a direita">▶</button></div>` +
+      `<button type="button" class="confirm" aria-disabled="true"></button></div>`;
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
       if (allowedTypes(state) && !allowedTypes(state).includes(type)) continue; // menu que cresce com o tutorial
@@ -96,13 +106,34 @@ function render() {
       b.dataset.info = `· ${r.cells} esp.${r.height > 1 ? ` × ${r.height} andares` : ''} · ${fmtDuration(roomTime(B, state, floor, type))}`;
       b.innerHTML = `<span>${r.label} <small></small></span><b></b>`;
       b.addEventListener('click', () => {
-        const r = buildRoom(B, state, floor, cell, type);
-        if (r.ok) closeSheet();
-        else toast(refusal(r, roomCost(B, state, floor, type), state.money));
+        setSelection({ ...getSelection(), type });
+        refreshOptions();
       });
       opts.append(b);
     }
     if (!opts.children.length) opts.innerHTML = '<p>Nada cabe nesse vão.</p>';
+    for (const mv of root.querySelectorAll('.mv')) {
+      mv.addEventListener('click', () => {
+        const s = getSelection();
+        if (!s) return;
+        const dir = Number(mv.dataset.dir);
+        const run = freeRun(B, state, s.floor, s.cell);
+        let x;
+        if (s.type) { // anda a sala inteira: o novo espaço de início é o da pré-visualização ± 1
+          const p = previewBuild(B, state, s.floor, s.cell, s.type);
+          x = Math.min(run.end - p.width, Math.max(run.start, p.x + dir));
+        } else x = shiftCell(B, state, s.floor, s.cell, dir);
+        setSelection({ ...s, cell: x });
+        current = { floor: s.floor, cell: x };
+      });
+    }
+    root.querySelector('.confirm').addEventListener('click', () => {
+      const s = getSelection();
+      if (!s?.type) return toast('Escolha primeiro a sala que vai aqui.');
+      const res = buildRoom(B, state, s.floor, s.cell, s.type);
+      if (res.ok) closeSheet();
+      else toast(refusal(res, roomCost(B, state, s.floor, s.type), state.money));
+    });
     refreshOptions();
   } else {
     root.innerHTML = `${head}<p>${describe(B, state, floor, room)}</p>`;
@@ -134,15 +165,36 @@ function refreshActions() {
 
 function refreshOptions() {
   const { B, state } = ctx;
+  const sel = getSelection();
+  if (!sel) return;
   for (const b of el().querySelectorAll('.opt')) {
-    const cost = roomCost(B, state, current.floor, b.dataset.type);
+    const cost = roomCost(B, state, sel.floor, b.dataset.type);
     b.querySelector('b').textContent = `$ ${fmtMoney(cost)}`;
-    const check = canBuildRoom(B, state, current.floor, current.cell, b.dataset.type);
+    const check = canBuildRoom(B, state, sel.floor, sel.cell, b.dataset.type);
     const why = lockReason(B, state, b.dataset.type) ?? (check.reason?.startsWith('Dinheiro') ? null : check.reason);
     b.querySelector('small').textContent = !check.ok && why ? `· ${why}` : b.dataset.info;
     // aria-disabled (e não disabled): o toque ainda explica por que não dá
     b.setAttribute('aria-disabled', String(!check.ok));
+    b.setAttribute('aria-pressed', String(sel.type === b.dataset.type));
   }
+  const confirm = el().querySelector('.confirm');
+  const where = el().querySelector('.where');
+  if (!sel.type) {
+    confirm.textContent = 'Escolha uma sala acima';
+    confirm.setAttribute('aria-disabled', 'true');
+    confirm.classList.remove('ready');
+    where.textContent = 'Toque no prédio para trocar a vaga';
+    return;
+  }
+  const p = previewBuild(B, state, sel.floor, sel.cell, sel.type);
+  const label = B.rooms[sel.type].label;
+  const lack = p.reason?.startsWith('Dinheiro');
+  confirm.textContent = p.ok || lack
+    ? `Construir ${label} · $ ${fmtMoney(p.cost)} · ${fmtDuration(p.time)}`
+    : (p.reason ?? 'Não dá para construir aqui.');
+  confirm.setAttribute('aria-disabled', String(!p.ok));
+  confirm.classList.toggle('ready', p.ok);
+  where.textContent = `Espaços ${p.x + 1} a ${p.x + p.width}${p.height > 1 ? ` · ${p.height} andares` : ''}${lack ? ` · faltam $ ${fmtMoney(Math.max(1, Math.ceil(p.cost - state.money)))}` : ''}`;
 }
 
 /** Chamado a cada quadro: atualiza só o que muda, sem recriar botões (um clique não se perde). */

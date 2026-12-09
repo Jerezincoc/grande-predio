@@ -125,7 +125,7 @@ function drawElevator(ctx, L, state, contentH, t) {
  * Encaixa o sprite 64×40 numa sala de largura `w` px. PLACEHOLDER até a P4 desenhar uma arte por
  * tamanho: mais estreita corta o centro; mais larga repete o sprite espelhado.
  */
-function fitSprite(ctx, img, x, y, w) {
+export function fitSprite(ctx, img, x, y, w) {
   if (img.width === w) { ctx.drawImage(img, x, y); return; } // arte exportada com o tamanho exato da sala
   if (w <= ROOM_W) {
     const sx = Math.floor((ROOM_W - w) / 2);
