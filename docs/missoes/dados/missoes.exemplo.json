@@ -1,0 +1,5313 @@
+{
+ "_comentario": "Exemplo de dados de missões do Grande Prédio (P3). Metas dependentes da economia ficam em 'refs' (valores da P5) e em 'cond'. Ver dados/README.md.",
+ "versao": "0.1",
+ "economia_ref": "p5 v0.3 (sim.py de 2026-12-09, 4 vagas por andar). Regras novas do usuário (12 espaços, Central de Cobrança, moradores) ainda não estão no simulador: missões com sim=false.",
+ "refs": {
+  "andar_max": 40,
+  "loja_max": 15,
+  "ped_max": 6,
+  "niv_max": 10,
+  "estr_max": 5,
+  "sub_max": 3,
+  "renda_1": 35.1,
+  "renda_2": 110,
+  "renda_3": 170,
+  "renda_4": 1100,
+  "renda_5": 3300,
+  "renda_6": 11000,
+  "renda_7": 2.0,
+  "renda_8": 630,
+  "renda_9": 2600,
+  "renda_10": 6800,
+  "renda_11": 1900,
+  "renda_12": 4000,
+  "renda_13": 13000,
+  "central_niv_max": 5
+ },
+ "etapas": [
+  {
+   "id": "E0",
+   "nome": "Primeira obra",
+   "andares": [
+    1,
+    3
+   ],
+   "apresenta": [
+    "apartamento",
+    "loja",
+    "fila de obras",
+    "andar novo"
+   ],
+   "mural": "Obra aberta. Entrada pela esquerda."
+  },
+  {
+   "id": "E1",
+   "nome": "Térreo e andares baixos",
+   "andares": [
+    3,
+    10
+   ],
+   "apresenta": [
+    "alojamento",
+    "descanso",
+    "gerador e cisterna",
+    "elevador",
+    "subsolo",
+    "reforma"
+   ],
+   "mural": "Térreo em funcionamento. Evite abrir a porta errada."
+  },
+  {
+   "id": "E2",
+   "nome": "Casa de máquinas",
+   "andares": [
+    8,
+    15
+   ],
+   "apresenta": [
+    "depósito",
+    "reciclagem",
+    "oficina",
+    "segundo subsolo"
+   ],
+   "mural": "Subsolo: capacete obrigatório, ânimo opcional."
+  },
+  {
+   "id": "E3",
+   "nome": "Andares médios",
+   "andares": [
+    10,
+    25
+   ],
+   "apresenta": [
+    "escritório",
+    "café",
+    "estrelas",
+    "equipe completa"
+   ],
+   "mural": "Escritórios no meio, comércio embaixo, sossego em cima."
+  },
+  {
+   "id": "E4",
+   "nome": "Topo",
+   "andares": [
+    26,
+    39
+   ],
+   "apresenta": [
+    "cobertura",
+    "painel solar",
+    "estrelas altas"
+   ],
+   "mural": "Aqui em cima o vento tem horário."
+  },
+  {
+   "id": "E5",
+   "nome": "Inauguração",
+   "andares": [
+    40,
+    40
+   ],
+   "apresenta": [
+    "reinauguração"
+   ],
+   "mural": "Cortar a fita. Depois, recomeçar."
+  },
+  {
+   "id": "cantos",
+   "nome": "Cantos do prédio",
+   "andares": [
+    3,
+    40
+   ],
+   "apresenta": [],
+   "mural": "Coisas que o prédio pede, sem pressa."
+  },
+  {
+   "id": "achados",
+   "nome": "Achados",
+   "andares": [
+    1,
+    40
+   ],
+   "apresenta": [],
+   "mural": "Ninguém avisou. Está lá."
+  }
+ ],
+ "trilhas": {
+  "tutorial": "Guiada, 6 passos, até o 3º andar.",
+  "obras": "Trilha principal: andares, salas, reforma e estrelas.",
+  "maquinas": "Subsolo e serviços.",
+  "gente": "Moradia e satisfação.",
+  "comercio": "Lojas e cafés.",
+  "energia": "Geradores e cisternas.",
+  "reforma": "Níveis e estrelas altos.",
+  "renda": "Patamares de renda por segundo (em refs).",
+  "ciclo": "Dia e noite (não simuladas no P5).",
+  "achados": "Ocultas, humor de ambiente."
+ },
+ "missoes": [
+  {
+   "id": "t1",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "obra",
+   "titulo": "Primeira moradia",
+   "texto": "Térreo vazio. Alguém precisa começar. Construa um apartamento.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 2
+  },
+  {
+   "id": "t2",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "coleta",
+   "titulo": "Aluguel na mão",
+   "texto": "Sem central de cobrança, quem recolhe é você. Toque nas moedas.",
+   "cond": [
+    {
+     "m": "coletas_manuais",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 2,
+   "requer": [
+    "t1"
+   ],
+   "sim": false
+  },
+  {
+   "id": "t3",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "morador",
+   "titulo": "Primeira chegada",
+   "texto": "Toda moradia traz gente. Veja o primeiro morador entrar.",
+   "cond": [
+    {
+     "m": "moradores_total",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 3,
+   "requer": [
+    "t1"
+   ],
+   "sim": false
+  },
+  {
+   "id": "t4",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "obra",
+   "titulo": "Fila de obras",
+   "texto": "Enfileire mais obras. A fila anda mesmo com você longe.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 3,
+   "requer": [
+    "t2"
+   ]
+  },
+  {
+   "id": "t5",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "central",
+   "titulo": "Central de Cobrança",
+   "texto": "Construa a central. Daqui em diante o aluguel se recolhe sozinho.",
+   "cond": [
+    {
+     "m": "central_cobranca",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 6,
+   "requer": [
+    "t4"
+   ],
+   "sim": false
+  },
+  {
+   "id": "t6",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "obra",
+   "titulo": "Primeira loja",
+   "texto": "Quem mora precisa comprar. Construa uma loja.",
+   "cond": [
+    {
+     "m": "sala:loja",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 4,
+   "requer": [
+    "t4"
+   ]
+  },
+  {
+   "id": "t7",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "marco",
+   "titulo": "Para cima",
+   "texto": "Todo prédio começa por uma laje. Construa o 2º andar.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 2
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 4,
+   "requer": [
+    "t6"
+   ]
+  },
+  {
+   "id": "t8",
+   "trilha": "tutorial",
+   "etapa": "E0",
+   "tipo": "marco",
+   "titulo": "Terceiro andar",
+   "texto": "O 3º andar. Daqui a vista já compensa.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t7"
+   ],
+   "detalhe": "placa_hall_1"
+  },
+  {
+   "id": "o01",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "obra",
+   "titulo": "Condomínio",
+   "texto": "Cinco apartamentos. O corredor já ecoa menos.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "o02",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "obra",
+   "titulo": "Comércio de bairro",
+   "texto": "Duas lojas, nenhuma fila. A padaria só tem pão de queijo às 16h.",
+   "cond": [
+    {
+     "m": "sala:loja",
+     "op": ">=",
+     "v": 2
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "o03",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "sistema",
+   "titulo": "Mais mãos",
+   "texto": "Alojamento pronto. Os capacetes são de cores diferentes, só para a silhueta.",
+   "cond": [
+    {
+     "m": "pedreiros",
+     "op": ">=",
+     "v": 2
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o01"
+   ],
+   "detalhe": "capacetes_cores"
+  },
+  {
+   "id": "o04",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "sistema",
+   "titulo": "Descanso regulamentar",
+   "texto": "Sala de descanso: capacete no rosto, pé na mesa. Dentro das normas.",
+   "cond": [
+    {
+     "m": "sala:descanso",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o03"
+   ]
+  },
+  {
+   "id": "o05",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "sistema",
+   "titulo": "Luz e água",
+   "texto": "Sem luz e sem água sobra a vista. Construa gerador e cisterna.",
+   "cond": [
+    {
+     "m": "sala:gerador",
+     "op": ">=",
+     "v": 1
+    },
+    {
+     "m": "sala:cisterna",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o03"
+   ]
+  },
+  {
+   "id": "o06",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "marco",
+   "titulo": "Cinco andares",
+   "texto": "Aviso no elevador: 'volto já'. Ainda não há elevador.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o05"
+   ],
+   "detalhe": "aviso_elevador"
+  },
+  {
+   "id": "o07",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "sistema",
+   "titulo": "Elevador",
+   "texto": "Um elevador. A porta fecha, o aviso fica.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o06"
+   ]
+  },
+  {
+   "id": "o08",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "sistema",
+   "titulo": "Casa de máquinas",
+   "texto": "Abaixo do térreo há um lugar que ninguém visita. Vá lá.",
+   "cond": [
+    {
+     "m": "subsolo_salas",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o07"
+   ],
+   "detalhe": "luz_subsolo"
+  },
+  {
+   "id": "o09",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "melhoria",
+   "titulo": "Reforma",
+   "texto": "Cinco salas reformadas. Tinta nova, móveis tortos de antes.",
+   "cond": [
+    {
+     "m": "nivel_ge:2",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o07"
+   ]
+  },
+  {
+   "id": "o10",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "sistema",
+   "titulo": "Cozinha de prédio",
+   "texto": "Cheiro de comida no 4º andar. Ninguém sabe de quem é a panela.",
+   "cond": [
+    {
+     "m": "sala:cozinha",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o08"
+   ]
+  },
+  {
+   "id": "o11",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "marco",
+   "titulo": "Oito andares",
+   "texto": "O 8º. A caixa d'água já aparece no horizonte.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o07"
+   ]
+  },
+  {
+   "id": "o12",
+   "trilha": "obras",
+   "etapa": "E1",
+   "tipo": "marco",
+   "titulo": "Primeira dezena",
+   "texto": "Dez andares. O prédio agora tem opinião própria.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o11"
+   ],
+   "detalhe": "placa_hall_2"
+  },
+  {
+   "id": "m01",
+   "trilha": "maquinas",
+   "etapa": "E2",
+   "tipo": "sistema",
+   "titulo": "Depósito",
+   "texto": "Um depósito guarda a renda de quando você sai. Construa um.",
+   "cond": [
+    {
+     "m": "sala:deposito",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o08"
+   ]
+  },
+  {
+   "id": "m02",
+   "trilha": "maquinas",
+   "etapa": "E2",
+   "tipo": "sistema",
+   "titulo": "Reciclagem",
+   "texto": "O que sobra do prédio vira renda aqui embaixo.",
+   "cond": [
+    {
+     "m": "sala:reciclagem",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o08"
+   ]
+  },
+  {
+   "id": "m03",
+   "trilha": "maquinas",
+   "etapa": "E2",
+   "tipo": "sistema",
+   "titulo": "Oficina",
+   "texto": "A oficina deixa as obras mais baratas. Reclama baixinho.",
+   "cond": [
+    {
+     "m": "sala:oficina",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o12"
+   ]
+  },
+  {
+   "id": "m04",
+   "trilha": "maquinas",
+   "etapa": "E2",
+   "tipo": "melhoria",
+   "titulo": "Subsolo cheio",
+   "texto": "Seis salas no subsolo. Cheira a óleo e a decisão correta.",
+   "cond": [
+    {
+     "m": "subsolo_salas",
+     "op": ">=",
+     "v": 6
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "m03"
+   ]
+  },
+  {
+   "id": "m05",
+   "trilha": "maquinas",
+   "etapa": "E2",
+   "tipo": "marco",
+   "titulo": "Mais fundo",
+   "texto": "Um segundo subsolo. A luz amarela ficou para trás.",
+   "cond": [
+    {
+     "m": "subsolos",
+     "op": ">=",
+     "v": 2
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "m04"
+   ],
+   "detalhe": "duto_quente"
+  },
+  {
+   "id": "o13",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "obra",
+   "titulo": "Primeiro escritório",
+   "texto": "Entra o primeiro escritório. Ar-condicionado em guerra com o ar.",
+   "cond": [
+    {
+     "m": "sala:escritorio",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o12"
+   ]
+  },
+  {
+   "id": "o14",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "sistema",
+   "titulo": "Time completo",
+   "texto": "Seis pedreiros. A obra agora faz barulho em todos os andares.",
+   "cond": [
+    {
+     "m": "pedreiros",
+     "op": ">=",
+     "v": 6
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o12"
+   ]
+  },
+  {
+   "id": "o15",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "obra",
+   "titulo": "Cafeína",
+   "texto": "Um café no meio do prédio. Todos fingem que vão só olhar.",
+   "cond": [
+    {
+     "m": "sala:cafe",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o13"
+   ]
+  },
+  {
+   "id": "o16",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Reforma séria",
+   "texto": "Vinte salas no nível 5. Os cantos das paredes voltaram a ser retos.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 20
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o12"
+   ]
+  },
+  {
+   "id": "o17",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Quinze andares",
+   "texto": "Quinze andares. A vista passou de pitoresca para útil.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 15
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o14"
+   ]
+  },
+  {
+   "id": "o18",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Primeira estrela",
+   "texto": "Primeira sala com 2 estrelas. O letreiro foi trocado por um maior.",
+   "cond": [
+    {
+     "m": "estrela_ge:2",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o16"
+   ],
+   "detalhe": "letreiro_novo"
+  },
+  {
+   "id": "o19",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Mais estrelas",
+   "texto": "Dez salas com 2 estrelas. O livro de reclamações fecha por falta de uso.",
+   "cond": [
+    {
+     "m": "estrela_ge:2",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o18"
+   ]
+  },
+  {
+   "id": "o20",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Vinte andares",
+   "texto": "Vinte andares. A antena está nervosa.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 20
+    }
+   ],
+   "gemas": "R5",
+   "requer": [
+    "o17"
+   ],
+   "detalhe": "antena_nervosa"
+  },
+  {
+   "id": "o21",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "obra",
+   "titulo": "Dez escritórios",
+   "texto": "Dez escritórios. As plantas de mesa estão em número recorde.",
+   "cond": [
+    {
+     "m": "sala:escritorio",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o20"
+   ]
+  },
+  {
+   "id": "o22",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Nível 5 em massa",
+   "texto": "Sessenta salas no nível 5. A tinta cheira a vitória.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 60
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o20"
+   ]
+  },
+  {
+   "id": "o23",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Vinte e cinco",
+   "texto": "Vinte e cinco andares. O elevador já faz hora extra.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 25
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o21"
+   ]
+  },
+  {
+   "id": "o24",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "obra",
+   "titulo": "Cobertura",
+   "texto": "A primeira cobertura. O gato dela já tinha chegado antes.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o23"
+   ],
+   "detalhe": "gato_cobertura"
+  },
+  {
+   "id": "o25",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "marco",
+   "titulo": "Trinta andares",
+   "texto": "Trinta andares. Aqui em cima o vento tem horário.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 30
+    }
+   ],
+   "gemas": "R5",
+   "requer": [
+    "o24"
+   ]
+  },
+  {
+   "id": "o26",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "sistema",
+   "titulo": "Painel solar",
+   "texto": "Painel solar no topo. De dia ele trabalha; à noite, descansa.",
+   "cond": [
+    {
+     "m": "sala:solar",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o24"
+   ]
+  },
+  {
+   "id": "o27",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "melhoria",
+   "titulo": "Três estrelas",
+   "texto": "Dez salas com 3 estrelas. Alguém colou um adesivo de estrela no elevador.",
+   "cond": [
+    {
+     "m": "estrela_ge:3",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o25"
+   ]
+  },
+  {
+   "id": "o28",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "melhoria",
+   "titulo": "Cinco estrelas",
+   "texto": "A primeira sala com 5 estrelas. Ela exige silêncio.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o27"
+   ]
+  },
+  {
+   "id": "o29",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "marco",
+   "titulo": "Trinta e cinco",
+   "texto": "Trinta e cinco andares. O pombo ganhou vista e opinião.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 35
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o26"
+   ]
+  },
+  {
+   "id": "o30",
+   "trilha": "obras",
+   "etapa": "E4",
+   "tipo": "obra",
+   "titulo": "Seis coberturas",
+   "texto": "Seis coberturas. O topo virou bairro.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 6
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o29"
+   ]
+  },
+  {
+   "id": "o31",
+   "trilha": "obras",
+   "etapa": "E5",
+   "tipo": "marco",
+   "titulo": "Inauguração",
+   "texto": "Quarenta andares. Cortar a fita, apagar a luz do canteiro, acender o prédio.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": "$andar_max"
+    }
+   ],
+   "gemas": "R6",
+   "requer": [
+    "o29"
+   ],
+   "detalhe": "fita_inauguracao"
+  },
+  {
+   "id": "o32",
+   "trilha": "obras",
+   "etapa": "E5",
+   "tipo": "melhoria",
+   "titulo": "Prédio em forma",
+   "texto": "Cem salas no nível 10. A reforma agora é um modo de vida.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 100
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o31"
+   ]
+  },
+  {
+   "id": "o33",
+   "trilha": "obras",
+   "etapa": "E5",
+   "tipo": "melhoria",
+   "titulo": "Constelação",
+   "texto": "Cinquenta salas com 5 estrelas. À noite o prédio parece céu.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 50
+    }
+   ],
+   "gemas": "R5",
+   "requer": [
+    "o31"
+   ],
+   "detalhe": "constelacao"
+  },
+  {
+   "id": "o34",
+   "trilha": "obras",
+   "etapa": "E5",
+   "tipo": "sistema",
+   "titulo": "Reinauguração",
+   "texto": "Recomeçar com a placa de patrimônio e a mesma vista. Faça quando quiser.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": "$andar_max"
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o31"
+   ],
+   "sim": false,
+   "nota": "Concluída ao reinaugurar pela 1ª vez (evento do motor)."
+  },
+  {
+   "id": "g01",
+   "trilha": "gente",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Vinte moradias",
+   "texto": "Vinte apartamentos. A fila do elevador agora tem sotaque.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 20
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o09"
+   ]
+  },
+  {
+   "id": "g02",
+   "trilha": "gente",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Quarenta moradias",
+   "texto": "Quarenta apartamentos e um mural de avisos cheio.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 40
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 18
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "g01"
+   ]
+  },
+  {
+   "id": "g03",
+   "trilha": "gente",
+   "etapa": "cantos",
+   "tipo": "cuidado",
+   "titulo": "Bem-estar",
+   "texto": "Satisfação acima de 85%. A caixa de reclamações ficou sem uso.",
+   "cond": [
+    {
+     "m": "satisfacao",
+     "op": ">=",
+     "v": 0.85
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o10"
+   ]
+  },
+  {
+   "id": "g04",
+   "trilha": "gente",
+   "etapa": "cantos",
+   "tipo": "cuidado",
+   "titulo": "Bem-estar de verdade",
+   "texto": "Satisfação acima de 95%. Ninguém reclama; todos reparam.",
+   "cond": [
+    {
+     "m": "satisfacao",
+     "op": ">=",
+     "v": 0.95
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 15
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "g03"
+   ]
+  },
+  {
+   "id": "c01",
+   "trilha": "comercio",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cinco lojas",
+   "texto": "Cinco lojas. O letreiro da primeira já desbotou de orgulho.",
+   "cond": [
+    {
+     "m": "sala:loja",
+     "op": ">=",
+     "v": 5
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 6
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o02"
+   ]
+  },
+  {
+   "id": "c02",
+   "trilha": "comercio",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Dez lojas",
+   "texto": "Dez lojas. Uma delas só vende o que a vizinha vende.",
+   "cond": [
+    {
+     "m": "sala:loja",
+     "op": ">=",
+     "v": 10
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 12
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "c01"
+   ]
+  },
+  {
+   "id": "c03",
+   "trilha": "comercio",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Quinze lojas",
+   "texto": "Quinze lojas: o máximo que o prédio aguenta de vitrine.",
+   "cond": [
+    {
+     "m": "sala:loja",
+     "op": ">=",
+     "v": "$loja_max"
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 20
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "c02"
+   ]
+  },
+  {
+   "id": "c04",
+   "trilha": "comercio",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Três cafés",
+   "texto": "Três cafés. Cada um jura que o seu é o único.",
+   "cond": [
+    {
+     "m": "sala:cafe",
+     "op": ">=",
+     "v": 3
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 15
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o15"
+   ]
+  },
+  {
+   "id": "c05",
+   "trilha": "comercio",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Dez cafés",
+   "texto": "Dez cafés. O cheiro já faz parte da planta do prédio.",
+   "cond": [
+    {
+     "m": "sala:cafe",
+     "op": ">=",
+     "v": 10
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 25
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "c04"
+   ]
+  },
+  {
+   "id": "e01",
+   "trilha": "energia",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Três geradores",
+   "texto": "Três geradores. O ronco do subsolo vira trilha sonora.",
+   "cond": [
+    {
+     "m": "sala:gerador",
+     "op": ">=",
+     "v": 3
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o05"
+   ]
+  },
+  {
+   "id": "e02",
+   "trilha": "energia",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Dez geradores",
+   "texto": "Dez geradores. O subsolo agora tem clima próprio.",
+   "cond": [
+    {
+     "m": "sala:gerador",
+     "op": ">=",
+     "v": 10
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 22
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "e01"
+   ]
+  },
+  {
+   "id": "e03",
+   "trilha": "energia",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Três cisternas",
+   "texto": "Três cisternas. A caixa d'água do topo finalmente descansa.",
+   "cond": [
+    {
+     "m": "sala:cisterna",
+     "op": ">=",
+     "v": 3
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 12
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o05"
+   ]
+  },
+  {
+   "id": "r01",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "Nível máximo",
+   "texto": "Uma sala no nível máximo. A pintura é de museu.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 1
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o16"
+   ]
+  },
+  {
+   "id": "r02",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "Dez no máximo",
+   "texto": "Dez salas no nível máximo. O pintor pediu aumento (a placa diz).",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 10
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 20
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "r01"
+   ]
+  },
+  {
+   "id": "r03",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "Cinco estrelas em dez",
+   "texto": "Dez salas com 5 estrelas. O prédio pede silêncio ao sair.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 10
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 30
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "o28"
+   ]
+  },
+  {
+   "id": "rd1",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 1",
+   "texto": "Renda de cinco moedas por segundo. Parece pouco; é o começo.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_7"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 1
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd2",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 2",
+   "texto": "Moedas por segundo no primeiro patamar. O cofrinho estufou.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_1"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 19
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd3",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 3",
+   "texto": "Segundo patamar de renda. O cofrinho foi promovido a cofre.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_2"
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 26
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd4",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 4",
+   "texto": "Terceiro patamar. O cofre pediu uma sala só para ele.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_3"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 48
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd5",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 5",
+   "texto": "Quarto patamar. Contar moedas virou esporte de elevador.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_4"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 88
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd6",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 6",
+   "texto": "Quinto patamar. O cofre já tem endereço próprio.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_5"
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 196
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd7",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 7",
+   "texto": "Sexto patamar. O prédio rende mais do que cabe no mural.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_6"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 622
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd8",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 8",
+   "texto": "Patamar intermediário. O cofre pediu um segundo cadeado.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_8"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 61
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd9",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 9",
+   "texto": "Patamar intermediário. Contar já exige calculadora.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_9"
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 132
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rd10",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda, patamar 10",
+   "texto": "Patamar intermediário. O elevador carrega mais dinheiro que gente.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_10"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 395
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "s50",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cinquenta salas",
+   "texto": "Cinquenta salas. O mapa do prédio já precisa de legenda.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 48
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 36
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "s100",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cem salas",
+   "texto": "Cem salas. Alguém perdeu a chave de uma delas.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 100
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 96
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "s150",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cento e cinquenta",
+   "texto": "Cento e cinquenta salas. O mural ganhou uma segunda coluna.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 150
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 485
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "a12",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Doze andares",
+   "texto": "Doze andares. A escada de emergência virou academia sem querer.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 12
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a18",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Dezoito andares",
+   "texto": "Dezoito andares. O vento chega antes do elevador.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 18
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a22",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Vinte e dois",
+   "texto": "Vinte e dois. Pela janela, a rua parece maquete.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 22
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a28",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Vinte e oito",
+   "texto": "Vinte e oito. As nuvens passam na altura da cobertura.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 28
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a32",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Trinta e dois",
+   "texto": "Trinta e dois. A antena e a caixa d'água combinaram de não se olhar.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 32
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a34",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Trinta e quatro",
+   "texto": "Trinta e quatro. Um vaso no parapeito. Sem bilhete.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 34
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a36",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Trinta e seis",
+   "texto": "Trinta e seis. A cobertura tem eco e cobertor.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 36
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "a38",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "marco",
+   "titulo": "Trinta e oito",
+   "texto": "Trinta e oito. Falta pouco e todos fingem calma.",
+   "cond": [
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 38
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "el5",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cinco elevadores",
+   "texto": "Cinco elevadores e nenhum chega junto.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 48
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "el10",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Dez elevadores",
+   "texto": "Dez elevadores. O poço do núcleo agora tem trânsito.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 102
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "el15",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Quinze elevadores",
+   "texto": "Quinze elevadores. O aviso 'volto já' foi aposentado.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 15
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 164
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "cb3",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Três coberturas",
+   "texto": "Três coberturas. O topo ganhou sotaque.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 143
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "cb10",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Dez coberturas",
+   "texto": "Dez coberturas. Nenhuma tem o mesmo móvel torto.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 598
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "n3a",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Nível 3",
+   "texto": "Dez salas no nível 3. Reforma é hábito.",
+   "cond": [
+    {
+     "m": "nivel_ge:3",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 24
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "n5b",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cem no nível 5",
+   "texto": "Cem salas no nível 5. A tinta nova virou a tinta velha.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 99
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 490
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "n10a",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cem no máximo",
+   "texto": "Cinquenta salas no nível máximo. O pincel pediu aposentadoria.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 44
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 239
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "es5",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Cinco estrelas de 2",
+   "texto": "Cinco salas com 2 estrelas. Já dá para ver a diferença.",
+   "cond": [
+    {
+     "m": "estrela_ge:2",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 73
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "es3b",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Trinta com 3",
+   "texto": "Trinta salas com 3 estrelas. Um pano de prato foi promovido a toalha.",
+   "cond": [
+    {
+     "m": "estrela_ge:3",
+     "op": ">=",
+     "v": 30
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 162
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "es4",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Vinte com 4",
+   "texto": "Vinte salas com 4 estrelas. Quase ninguém sabe o que mudou, todos sentem.",
+   "cond": [
+    {
+     "m": "estrela_ge:4",
+     "op": ">=",
+     "v": 20
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 122
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "es5b",
+   "trilha": "obras",
+   "etapa": "E3",
+   "tipo": "melhoria",
+   "titulo": "Dez com 5",
+   "texto": "Dez salas com 5 estrelas. A placa 'não tocar' tem um adesivo de aprovação.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 11
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 160
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv5_50",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "50 salas com nível 5",
+   "texto": "50 salas com nível 5. A tinta nova ainda cheira a promessa.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 51
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 72
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv5_80",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "80 salas com nível 5",
+   "texto": "80 salas com nível 5. Um azulejo foi trocado e ninguém notou, menos o rejunte.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 80
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 132
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_20",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "20 salas com nível 10",
+   "texto": "20 salas com nível 10. O pincel pediu férias; a lata, não.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 20
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 108
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_30",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "30 salas com nível 10",
+   "texto": "30 salas com nível 10. A placa 'recém-reformado' já tem uma marca de dedo.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 30
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 156
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_40",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "40 salas com nível 10",
+   "texto": "40 salas com nível 10. Um vaso mudou de lugar e a sala mudou de humor.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 40
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 216
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_60",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "60 salas com nível 10",
+   "texto": "60 salas com nível 10. A luz do corredor agora é a mesma em todos os andares. Quase.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 66
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 359
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_70",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "70 salas com nível 10",
+   "texto": "70 salas com nível 10. O capacho ganhou uma frase. Ninguém lê.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 71
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 419
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_80",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "80 salas com nível 10",
+   "texto": "80 salas com nível 10. Uma cortina nova, um gato velho: as duas coisas combinam.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 80
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 485
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_niv10_90",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "90 salas com nível 10",
+   "texto": "90 salas com nível 10. O papel de parede foi escolhido por votação de uma pessoa.",
+   "cond": [
+    {
+     "m": "nivel_ge:10",
+     "op": ">=",
+     "v": 89
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 717
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e3_20",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "20 salas com 3 estrelas",
+   "texto": "20 salas com 3 estrelas. A maçaneta nova gira para o lado certo. Ainda estranham.",
+   "cond": [
+    {
+     "m": "estrela_ge:3",
+     "op": ">=",
+     "v": 21
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 121
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e3_40",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "40 salas com 3 estrelas",
+   "texto": "40 salas com 3 estrelas. Um quadro torto foi endireitado e voltou a entortar.",
+   "cond": [
+    {
+     "m": "estrela_ge:3",
+     "op": ">=",
+     "v": 41
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 232
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e3_60",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "60 salas com 3 estrelas",
+   "texto": "60 salas com 3 estrelas. A campainha agora toca duas notas. Ninguém sabe qual a certa.",
+   "cond": [
+    {
+     "m": "estrela_ge:3",
+     "op": ">=",
+     "v": 57
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 370
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e3_80",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "80 salas com 3 estrelas",
+   "texto": "80 salas com 3 estrelas. A tinta nova ainda cheira a promessa.",
+   "cond": [
+    {
+     "m": "estrela_ge:3",
+     "op": ">=",
+     "v": 80
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 590
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e4_10",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "10 salas com 4 estrelas",
+   "texto": "10 salas com 4 estrelas. Um azulejo foi trocado e ninguém notou, menos o rejunte.",
+   "cond": [
+    {
+     "m": "estrela_ge:4",
+     "op": ">=",
+     "v": 11
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 98
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e4_40",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "40 salas com 4 estrelas",
+   "texto": "40 salas com 4 estrelas. O pincel pediu férias; a lata, não.",
+   "cond": [
+    {
+     "m": "estrela_ge:4",
+     "op": ">=",
+     "v": 40
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 234
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e4_60",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "60 salas com 4 estrelas",
+   "texto": "60 salas com 4 estrelas. A placa 'recém-reformado' já tem uma marca de dedo.",
+   "cond": [
+    {
+     "m": "estrela_ge:4",
+     "op": ">=",
+     "v": 60
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 380
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e4_80",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "80 salas com 4 estrelas",
+   "texto": "80 salas com 4 estrelas. Um vaso mudou de lugar e a sala mudou de humor.",
+   "cond": [
+    {
+     "m": "estrela_ge:4",
+     "op": ">=",
+     "v": 83
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 610
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e5_20",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "20 salas com 5 estrelas",
+   "texto": "20 salas com 5 estrelas. A luz do corredor agora é a mesma em todos os andares. Quase.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 20
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 217
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e5_30",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "30 salas com 5 estrelas",
+   "texto": "30 salas com 5 estrelas. O capacho ganhou uma frase. Ninguém lê.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 30
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 231
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e5_40",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "40 salas com 5 estrelas",
+   "texto": "40 salas com 5 estrelas. Uma cortina nova, um gato velho: as duas coisas combinam.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 41
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 304
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e5_70",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "70 salas com 5 estrelas",
+   "texto": "70 salas com 5 estrelas. O papel de parede foi escolhido por votação de uma pessoa.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 67
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 490
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "rf_e5_90",
+   "trilha": "reforma",
+   "etapa": "cantos",
+   "tipo": "melhoria",
+   "titulo": "90 salas com 5 estrelas",
+   "texto": "90 salas com 5 estrelas. A maçaneta nova gira para o lado certo. Ainda estranham.",
+   "cond": [
+    {
+     "m": "estrela_ge:5",
+     "op": ">=",
+     "v": 89
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 8
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "o09"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 980
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x01",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Dez apartamentos",
+   "texto": "Dez apartamentos. Alguém deixou uma planta aqui. Ela está indo bem.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 13
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 19
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x02",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Trinta apartamentos",
+   "texto": "Trinta apartamentos. O mural ganhou uma folha nova e uma tachinha a menos.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 30
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 74
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x03",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cinquenta apartamentos",
+   "texto": "Cinquenta apartamentos. O capacho do corredor agora diz 'volte sempre'. Ninguém foi embora.",
+   "cond": [
+    {
+     "m": "sala:apto",
+     "op": ">=",
+     "v": 50
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 621
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x04",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Seis escritórios",
+   "texto": "Seis escritórios. Mais uma sala acesa. O porteiro de plantão é o relógio de ponto.",
+   "cond": [
+    {
+     "m": "sala:escritorio",
+     "op": ">=",
+     "v": 4
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 48
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x05",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Quinze escritórios",
+   "texto": "Quinze escritórios. O elevador parou aqui por engano, e gostou.",
+   "cond": [
+    {
+     "m": "sala:escritorio",
+     "op": ">=",
+     "v": 15
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 132
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x06",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Vinte escritórios",
+   "texto": "Vinte escritórios. Uma lâmpada queimada no corredor virou ponto de referência.",
+   "cond": [
+    {
+     "m": "sala:escritorio",
+     "op": ">=",
+     "v": 20
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "x07",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cinco geradores",
+   "texto": "Cinco geradores. A caixa de correio agora tem aviso de que não tem carta.",
+   "cond": [
+    {
+     "m": "sala:gerador",
+     "op": ">=",
+     "v": 5
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 41
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x08",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Quatro oficinas",
+   "texto": "Quatro oficinas. Alguém colou 'cuidado com o degrau'. Não há degrau.",
+   "cond": [
+    {
+     "m": "sala:oficina",
+     "op": ">=",
+     "v": 5
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 45
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x09",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cinco cafés",
+   "texto": "Cinco cafés. O corredor cheira a café frio e boas decisões.",
+   "cond": [
+    {
+     "m": "sala:cafe",
+     "op": ">=",
+     "v": 6
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 100
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x10",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Quinze salas com 2 estrelas",
+   "texto": "Quinze salas com 2 estrelas. A porta emperra só quando alguém tem pressa.",
+   "cond": [
+    {
+     "m": "estrela_ge:2",
+     "op": ">=",
+     "v": 15
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 98
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x11",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Vinte e cinco com 2 estrelas",
+   "texto": "Vinte e cinco com 2 estrelas. Alguém deixou uma planta aqui. Ela está indo bem.",
+   "cond": [
+    {
+     "m": "estrela_ge:2",
+     "op": ">=",
+     "v": 25
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 123
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x12",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Trinta salas no nível 5",
+   "texto": "Trinta salas no nível 5. O mural ganhou uma folha nova e uma tachinha a menos.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 29
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 48
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x13",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Setenta salas no nível 5",
+   "texto": "Setenta salas no nível 5. O capacho do corredor agora diz 'volte sempre'. Ninguém foi embora.",
+   "cond": [
+    {
+     "m": "nivel_ge:5",
+     "op": ">=",
+     "v": 72
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 120
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x14",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e vinte e cinco salas",
+   "texto": "Cento e vinte e cinco salas. Mais uma sala acesa. O porteiro de plantão é o relógio de ponto.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 126
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 137
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x15",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e trinta e cinco salas",
+   "texto": "Cento e trinta e cinco salas. O elevador parou aqui por engano, e gostou.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 136
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 197
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x16",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e quarenta e cinco salas",
+   "texto": "Cento e quarenta e cinco salas. Uma lâmpada queimada no corredor virou ponto de referência.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 144
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 287
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x17",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e cinquenta e cinco salas",
+   "texto": "Cento e cinquenta e cinco salas. A caixa de correio agora tem aviso de que não tem carta.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 155
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 521
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x18",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e sessenta salas",
+   "texto": "Cento e sessenta salas. Alguém colou 'cuidado com o degrau'. Não há degrau.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 160
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 621
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x19",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e sessenta e cinco salas",
+   "texto": "Cento e sessenta e cinco salas. O corredor cheira a café frio e boas decisões.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 166
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 831
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x20",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cento e setenta salas",
+   "texto": "Cento e setenta salas. A porta emperra só quando alguém tem pressa.",
+   "cond": [
+    {
+     "m": "salas_total",
+     "op": ">=",
+     "v": 171
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 968
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x21",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Cinco coberturas",
+   "texto": "Cinco coberturas. Alguém deixou uma planta aqui. Ela está indo bem.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 5
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 192
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x22",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Oito coberturas",
+   "texto": "Oito coberturas. O mural ganhou uma folha nova e uma tachinha a menos.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 7
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 287
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x23",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Nove coberturas",
+   "texto": "Nove coberturas. O capacho do corredor agora diz 'volte sempre'. Ninguém foi embora.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 8
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 370
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x24",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Onze coberturas",
+   "texto": "Onze coberturas. Mais uma sala acesa. O porteiro de plantão é o relógio de ponto.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 11
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 682
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x25",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Doze coberturas",
+   "texto": "Doze coberturas. O elevador parou aqui por engano, e gostou.",
+   "cond": [
+    {
+     "m": "sala:cobertura",
+     "op": ">=",
+     "v": 11
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 956
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x26",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Doze elevadores",
+   "texto": "Doze elevadores. Uma lâmpada queimada no corredor virou ponto de referência.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 13
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 127
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x27",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Dezoito elevadores",
+   "texto": "Dezoito elevadores. A caixa de correio agora tem aviso de que não tem carta.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 17
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 323
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x28",
+   "trilha": "obras",
+   "etapa": "cantos",
+   "tipo": "coleção",
+   "titulo": "Vinte elevadores",
+   "texto": "Vinte elevadores. Alguém colou 'cuidado com o degrau'. Não há degrau.",
+   "cond": [
+    {
+     "m": "sala:elevador",
+     "op": ">=",
+     "v": 20
+    },
+    {
+     "m": "andar_max",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 617
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x29",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda no patamar extra A",
+   "texto": "Mais moedas por segundo. O cofre aguenta.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_11"
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 287
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x30",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda no patamar extra B",
+   "texto": "Mais moedas por segundo. O cofre aguenta.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_12"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 490
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "x31",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "renda",
+   "titulo": "Renda no patamar extra C",
+   "texto": "Mais moedas por segundo. O cofre aguenta.",
+   "cond": [
+    {
+     "m": "renda_s",
+     "op": ">=",
+     "v": "$renda_13"
+    }
+   ],
+   "gemas": 0,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 779
+   },
+   "caixa_min": 4
+  },
+  {
+   "id": "gl01",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 1",
+   "texto": "Lucro acumulado passou do patamar. O cofre ganhou uma gaveta.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 2400
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 8
+   }
+  },
+  {
+   "id": "gl02",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 2",
+   "texto": "Lucro acumulado passou do patamar. A calculadora pediu um segundo ponto de apoio.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 8600
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 16
+   }
+  },
+  {
+   "id": "gl03",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 3",
+   "texto": "Lucro acumulado passou do patamar. O recibo agora tem verso.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 25000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 24
+   }
+  },
+  {
+   "id": "gl04",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 4",
+   "texto": "Lucro acumulado passou do patamar. O cofrinho foi promovido a cofre, e o cofre a sala.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 58000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 32
+   }
+  },
+  {
+   "id": "gl05",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 5",
+   "texto": "Lucro acumulado passou do patamar. Uma moeda caiu atrás do elevador e foi incorporada.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 120000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 40
+   }
+  },
+  {
+   "id": "gl06",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 6",
+   "texto": "Lucro acumulado passou do patamar. O caixa fez uma pausa para respirar números.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 200000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 48
+   }
+  },
+  {
+   "id": "gl07",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 7",
+   "texto": "Lucro acumulado passou do patamar. A fita da máquina de somar deu uma volta no corredor.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 290000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 56
+   }
+  },
+  {
+   "id": "gl08",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 8",
+   "texto": "Lucro acumulado passou do patamar. Uma gaveta nova e o mesmo barulho antigo.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 440000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 64
+   }
+  },
+  {
+   "id": "gl09",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 9",
+   "texto": "Lucro acumulado passou do patamar. O lucro cabe em menos andares do que se pensava.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 610000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 72
+   }
+  },
+  {
+   "id": "gl10",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 10",
+   "texto": "Lucro acumulado passou do patamar. O extrato agora precisa de duas folhas.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 820000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 80
+   }
+  },
+  {
+   "id": "gl11",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 11",
+   "texto": "Lucro acumulado passou do patamar. A moeda mais antiga do cofre pediu aposentadoria.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 1100000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 88
+   }
+  },
+  {
+   "id": "gl12",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 12",
+   "texto": "Lucro acumulado passou do patamar. Alguém contou de novo. Deu o mesmo, só maior.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 1400000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 96
+   }
+  },
+  {
+   "id": "gl13",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 13",
+   "texto": "Lucro acumulado passou do patamar. O cofre ganhou uma gaveta.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 1700000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 104
+   }
+  },
+  {
+   "id": "gl14",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 14",
+   "texto": "Lucro acumulado passou do patamar. A calculadora pediu um segundo ponto de apoio.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 2100000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 112
+   }
+  },
+  {
+   "id": "gl15",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 15",
+   "texto": "Lucro acumulado passou do patamar. O recibo agora tem verso.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 2600000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 120
+   }
+  },
+  {
+   "id": "gl16",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 16",
+   "texto": "Lucro acumulado passou do patamar. O cofrinho foi promovido a cofre, e o cofre a sala.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 3800000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 140
+   }
+  },
+  {
+   "id": "gl17",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 17",
+   "texto": "Lucro acumulado passou do patamar. Uma moeda caiu atrás do elevador e foi incorporada.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 6000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 160
+   }
+  },
+  {
+   "id": "gl18",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 18",
+   "texto": "Lucro acumulado passou do patamar. O caixa fez uma pausa para respirar números.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 8500000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 180
+   }
+  },
+  {
+   "id": "gl19",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 19",
+   "texto": "Lucro acumulado passou do patamar. A fita da máquina de somar deu uma volta no corredor.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 11000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 200
+   }
+  },
+  {
+   "id": "gl20",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 20",
+   "texto": "Lucro acumulado passou do patamar. Uma gaveta nova e o mesmo barulho antigo.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 13000000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 220
+   }
+  },
+  {
+   "id": "gl21",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 21",
+   "texto": "Lucro acumulado passou do patamar. O lucro cabe em menos andares do que se pensava.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 16000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 240
+   }
+  },
+  {
+   "id": "gl22",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 22",
+   "texto": "Lucro acumulado passou do patamar. O extrato agora precisa de duas folhas.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 19000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 260
+   }
+  },
+  {
+   "id": "gl23",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 23",
+   "texto": "Lucro acumulado passou do patamar. A moeda mais antiga do cofre pediu aposentadoria.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 23000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 280
+   }
+  },
+  {
+   "id": "gl24",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 24",
+   "texto": "Lucro acumulado passou do patamar. Alguém contou de novo. Deu o mesmo, só maior.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 26000000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 300
+   }
+  },
+  {
+   "id": "gl25",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 25",
+   "texto": "Lucro acumulado passou do patamar. O cofre ganhou uma gaveta.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 30000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 320
+   }
+  },
+  {
+   "id": "gl26",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 26",
+   "texto": "Lucro acumulado passou do patamar. A calculadora pediu um segundo ponto de apoio.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 34000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 340
+   }
+  },
+  {
+   "id": "gl27",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 27",
+   "texto": "Lucro acumulado passou do patamar. O recibo agora tem verso.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 38000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 360
+   }
+  },
+  {
+   "id": "gl28",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 28",
+   "texto": "Lucro acumulado passou do patamar. O cofrinho foi promovido a cofre, e o cofre a sala.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 41000000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 380
+   }
+  },
+  {
+   "id": "gl29",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 29",
+   "texto": "Lucro acumulado passou do patamar. Uma moeda caiu atrás do elevador e foi incorporada.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 46000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 400
+   }
+  },
+  {
+   "id": "gl30",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 30",
+   "texto": "Lucro acumulado passou do patamar. O caixa fez uma pausa para respirar números.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 51000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 420
+   }
+  },
+  {
+   "id": "gl31",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 31",
+   "texto": "Lucro acumulado passou do patamar. A fita da máquina de somar deu uma volta no corredor.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 55000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 440
+   }
+  },
+  {
+   "id": "gl32",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 32",
+   "texto": "Lucro acumulado passou do patamar. Uma gaveta nova e o mesmo barulho antigo.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 60000000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 460
+   }
+  },
+  {
+   "id": "gl33",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 33",
+   "texto": "Lucro acumulado passou do patamar. O lucro cabe em menos andares do que se pensava.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 65000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 480
+   }
+  },
+  {
+   "id": "gl34",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 34",
+   "texto": "Lucro acumulado passou do patamar. O extrato agora precisa de duas folhas.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 72000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 500
+   }
+  },
+  {
+   "id": "gl35",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 35",
+   "texto": "Lucro acumulado passou do patamar. A moeda mais antiga do cofre pediu aposentadoria.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 81000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 520
+   }
+  },
+  {
+   "id": "gl36",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 36",
+   "texto": "Lucro acumulado passou do patamar. Alguém contou de novo. Deu o mesmo, só maior.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 89000000
+    }
+   ],
+   "gemas": "R1",
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 540
+   }
+  },
+  {
+   "id": "gl37",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 37",
+   "texto": "Lucro acumulado passou do patamar. O cofre ganhou uma gaveta.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 96000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 560
+   }
+  },
+  {
+   "id": "gl38",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 38",
+   "texto": "Lucro acumulado passou do patamar. A calculadora pediu um segundo ponto de apoio.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 100000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 580
+   }
+  },
+  {
+   "id": "gl39",
+   "trilha": "renda",
+   "etapa": "cantos",
+   "tipo": "lucro",
+   "titulo": "Lucro total, marco 39",
+   "texto": "Lucro acumulado passou do patamar. O recibo agora tem verso.",
+   "cond": [
+    {
+     "m": "ganho_sessoes",
+     "op": ">=",
+     "v": 110000000
+    }
+   ],
+   "gemas": 0,
+   "caixa_min": 5,
+   "requer": [
+    "t8"
+   ],
+   "ritmo": {
+    "perfil": "ativo",
+    "jogado_min": 600
+   }
+  },
+  {
+   "id": "cn1",
+   "trilha": "central",
+   "etapa": "E1",
+   "tipo": "central",
+   "titulo": "Central em dia",
+   "texto": "Todas as moradias atendidas pela central. Nenhuma moeda esquecida no corredor.",
+   "cond": [
+    {
+     "m": "central_cobertura_pct",
+     "op": ">=",
+     "v": 1.0
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t5"
+   ],
+   "sim": false
+  },
+  {
+   "id": "cn2",
+   "trilha": "central",
+   "etapa": "E1",
+   "tipo": "central",
+   "titulo": "Central, nível 2",
+   "texto": "A central ganhou balcão novo e uma fila organizada de ninguém.",
+   "cond": [
+    {
+     "m": "central_nivel_max",
+     "op": ">=",
+     "v": 2
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t5"
+   ],
+   "sim": false
+  },
+  {
+   "id": "cn3",
+   "trilha": "central",
+   "etapa": "E1",
+   "tipo": "central",
+   "titulo": "Lotou",
+   "texto": "A central atende o máximo de moradias. A senha nunca passa do número 12.",
+   "cond": [
+    {
+     "m": "central_lotada",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "cn1"
+   ],
+   "sim": false,
+   "nota": "Concluída ao atingir a capacidade; ensina a construir a 2ª."
+  },
+  {
+   "id": "cn4",
+   "trilha": "central",
+   "etapa": "E1",
+   "tipo": "central",
+   "titulo": "Segunda central",
+   "texto": "Uma segunda central divide o balcão. O ventilador agora é um para cada.",
+   "cond": [
+    {
+     "m": "central_cobranca",
+     "op": ">=",
+     "v": 2
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "cn3"
+   ],
+   "sim": false
+  },
+  {
+   "id": "cn5",
+   "trilha": "central",
+   "etapa": "E3",
+   "tipo": "central",
+   "titulo": "Central, nível 4",
+   "texto": "O balcão da central tem moldura. Ninguém sabe onde guardaram o carimbo.",
+   "cond": [
+    {
+     "m": "central_nivel_max",
+     "op": ">=",
+     "v": 4
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "cn2"
+   ],
+   "sim": false
+  },
+  {
+   "id": "cn6",
+   "trilha": "central",
+   "etapa": "E3",
+   "tipo": "central",
+   "titulo": "Cobrança sem pressa",
+   "texto": "Quatro centrais, todas com folga. O prédio recolhe o aluguel de olhos fechados.",
+   "cond": [
+    {
+     "m": "central_cobranca",
+     "op": ">=",
+     "v": 4
+    },
+    {
+     "m": "central_folga_pct",
+     "op": ">=",
+     "v": 0.2
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "cn4"
+   ],
+   "sim": false
+  },
+  {
+   "id": "cn7",
+   "trilha": "central",
+   "etapa": "E4",
+   "tipo": "central",
+   "titulo": "Central, nível máximo",
+   "texto": "Central no nível máximo. O carimbo foi achado e agora tem dono.",
+   "cond": [
+    {
+     "m": "central_nivel_max",
+     "op": ">=",
+     "v": "$central_niv_max"
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "cn5"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md1",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Dez moradores",
+   "texto": "Dez moradores. O corredor passou a ter horário de pico.",
+   "cond": [
+    {
+     "m": "moradores_total",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R1",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md2",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Cinquenta moradores",
+   "texto": "Cinquenta moradores. A caixa de correio ficou pequena.",
+   "cond": [
+    {
+     "m": "moradores_total",
+     "op": ">=",
+     "v": 50
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md3",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Cem moradores",
+   "texto": "Cem moradores e um único vaso de planta no hall. Ele aguenta.",
+   "cond": [
+    {
+     "m": "moradores_total",
+     "op": ">=",
+     "v": 100
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md4",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Duzentos moradores",
+   "texto": "Duzentos moradores. O elevador já decorou todos os cheiros.",
+   "cond": [
+    {
+     "m": "moradores_total",
+     "op": ">=",
+     "v": 200
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md5",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Primeiro morador de nível 2",
+   "texto": "Um morador subiu de nível. O capacho dele agora tem frase.",
+   "cond": [
+    {
+     "m": "moradores_nivel_ge:2",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md6",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Dez de nível 3",
+   "texto": "Dez moradores no nível 3. O prédio desbloqueou novidades e ninguém avisou.",
+   "cond": [
+    {
+     "m": "moradores_nivel_ge:3",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md7",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Primeiro de nível 5",
+   "texto": "Um morador de nível 5. O vizinho ao lado jura que ouviu tapete novo.",
+   "cond": [
+    {
+     "m": "moradores_nivel_ge:5",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "md8",
+   "trilha": "moradores",
+   "etapa": "cantos",
+   "tipo": "morador",
+   "titulo": "Cinquenta de nível 5",
+   "texto": "Cinquenta moradores no nível 5. O prédio virou endereço de cartão postal.",
+   "cond": [
+    {
+     "m": "moradores_nivel_ge:5",
+     "op": ">=",
+     "v": 50
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp1",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Andar completo",
+   "texto": "Um andar com os 12 espaços ocupados. Nem um canto vazio, nem um canto sobrando.",
+   "cond": [
+    {
+     "m": "andares_completos",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp2",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Cinco andares completos",
+   "texto": "Cinco andares sem espaço vago. O mapa do prédio parece tabuleiro.",
+   "cond": [
+    {
+     "m": "andares_completos",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "sp1"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp3",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Dez andares completos",
+   "texto": "Dez andares completos. Quem procura vaga acha só a vista.",
+   "cond": [
+    {
+     "m": "andares_completos",
+     "op": ">=",
+     "v": 10
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "sp2"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp4",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Vinte andares completos",
+   "texto": "Vinte andares completos. O prédio cabe inteiro na planta.",
+   "cond": [
+    {
+     "m": "andares_completos",
+     "op": ">=",
+     "v": 20
+    }
+   ],
+   "gemas": "R4",
+   "requer": [
+    "sp3"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp5",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Moradia duplex",
+   "texto": "A primeira moradia duplex. A escada interna é do tamanho de um elogio.",
+   "cond": [
+    {
+     "m": "sala:apto_duplex",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "o07"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp6",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Moradia familiar",
+   "texto": "A primeira moradia familiar. Há um desenho de giz no chão.",
+   "cond": [
+    {
+     "m": "sala:apto_familiar",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "sp5"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp7",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Primeira área verde",
+   "texto": "Uma área verde entre dois andares. A planta mais velha tem opinião.",
+   "cond": [
+    {
+     "m": "sala:area_verde",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o07"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp8",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Lobby novo",
+   "texto": "Um lobby de verdade. O tapete de entrada ainda não aprendeu o nome do chão.",
+   "cond": [
+    {
+     "m": "sala:lobby",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o11"
+   ],
+   "sim": false
+  },
+  {
+   "id": "sp9",
+   "trilha": "espacos",
+   "etapa": "cantos",
+   "tipo": "espaco",
+   "titulo": "Cinco áreas verdes",
+   "texto": "Cinco áreas verdes. O jardineiro de silhueta virou lenda sem rosto.",
+   "cond": [
+    {
+     "m": "sala:area_verde",
+     "op": ">=",
+     "v": 5
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "sp7"
+   ],
+   "sim": false
+  },
+  {
+   "id": "n01",
+   "trilha": "ciclo",
+   "etapa": "cantos",
+   "tipo": "ciclo",
+   "titulo": "Primeira noite",
+   "texto": "Esperar o entardecer. As janelas acendem uma por uma.",
+   "cond": [
+    {
+     "m": "noites_vistas",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "t8"
+   ],
+   "sim": false
+  },
+  {
+   "id": "n02",
+   "trilha": "ciclo",
+   "etapa": "cantos",
+   "tipo": "ciclo",
+   "titulo": "Casa cheia",
+   "texto": "Metade das janelas acesas à noite. A outra metade está de olho.",
+   "cond": [
+    {
+     "m": "janelas_acesas_noite_pct",
+     "op": ">=",
+     "v": 0.5
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "n01"
+   ],
+   "sim": false
+  },
+  {
+   "id": "n03",
+   "trilha": "ciclo",
+   "etapa": "cantos",
+   "tipo": "ciclo",
+   "titulo": "Rush sem fila",
+   "texto": "Atravessar o horário de pico sem o elevador parar o prédio.",
+   "cond": [
+    {
+     "m": "rush_sem_gargalo",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o07"
+   ],
+   "sim": false
+  },
+  {
+   "id": "n04",
+   "trilha": "ciclo",
+   "etapa": "cantos",
+   "tipo": "ciclo",
+   "titulo": "Quem trabalha, mora",
+   "texto": "Mais de 80% da equipe mora no prédio. O trajeto é de elevador.",
+   "cond": [
+    {
+     "m": "equipe_mora_pct",
+     "op": ">=",
+     "v": 0.8
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "o20"
+   ],
+   "sim": false
+  },
+  {
+   "id": "n05",
+   "trilha": "ciclo",
+   "etapa": "cantos",
+   "tipo": "ciclo",
+   "titulo": "Dia, entardecer, noite",
+   "texto": "Coletar renda nas três fases de um mesmo dia do prédio.",
+   "cond": [
+    {
+     "m": "fases_coletadas_no_dia",
+     "op": ">=",
+     "v": 3
+    }
+   ],
+   "gemas": "R2",
+   "requer": [
+    "n01"
+   ],
+   "sim": false
+  },
+  {
+   "id": "n06",
+   "trilha": "ciclo",
+   "etapa": "cantos",
+   "tipo": "ciclo",
+   "titulo": "Noite longa",
+   "texto": "Ficar com o jogo aberto uma noite inteira, só olhando.",
+   "cond": [
+    {
+     "m": "noite_inteira_assistida",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R3",
+   "requer": [
+    "n05"
+   ],
+   "sim": false
+  },
+  {
+   "id": "a01",
+   "trilha": "achados",
+   "etapa": "achados",
+   "tipo": "achado",
+   "titulo": "Pão de queijo às 16h",
+   "texto": "Tocar a padaria às 16h em ponto.",
+   "cond": [
+    {
+     "m": "achado_visto",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "sim": false,
+   "oculta": true
+  },
+  {
+   "id": "a02",
+   "trilha": "achados",
+   "etapa": "achados",
+   "tipo": "achado",
+   "titulo": "Porta no prumo",
+   "texto": "Achar a porta instalada no prumo a um metro do chão.",
+   "cond": [
+    {
+     "m": "achado_visto",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "sim": false,
+   "oculta": true
+  },
+  {
+   "id": "a03",
+   "trilha": "achados",
+   "etapa": "achados",
+   "tipo": "achado",
+   "titulo": "Bilhete no vaso",
+   "texto": "Ler o bilhete do vaso morto.",
+   "cond": [
+    {
+     "m": "achado_visto",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "sim": false,
+   "oculta": true
+  },
+  {
+   "id": "a04",
+   "trilha": "achados",
+   "etapa": "achados",
+   "tipo": "achado",
+   "titulo": "Gato da pizza",
+   "texto": "Ver o gato comer a ponta da pizza do morador que dorme.",
+   "cond": [
+    {
+     "m": "achado_visto",
+     "op": ">=",
+     "v": 1
+    }
+   ],
+   "gemas": "R1",
+   "sim": false,
+   "oculta": true
+  }
+ ]
+}

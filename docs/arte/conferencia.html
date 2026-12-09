@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grande Prédio — conferência das salas</title>
+<style>
+:root{--c:#cdbfa8;--t:#2b2024;--am:#ffd36b;--cr:#f3e2c4}
+*{box-sizing:border-box}body{margin:0;background:#1d1719;color:var(--cr);font:15px/1.45 Georgia,serif}
+header{position:sticky;top:0;z-index:5;background:#241a1d;border-bottom:2px solid #4a383c;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+h1{font-size:18px;font-weight:normal;margin:0 10px 0 0}h2{font-weight:normal;font-size:17px;margin:34px 0 4px;color:var(--am)}
+.g{display:flex;gap:4px;align-items:center}.g span{color:#b9a98f;font-size:12px;margin-right:4px}
+button{font:inherit;font-size:13px;background:#33262a;color:var(--cr);border:1px solid #5a4448;padding:3px 10px;cursor:pointer}button.on{background:var(--am);color:var(--t);border-color:var(--am)}
+main{padding:0 20px 60px;max-width:1500px}p.s{color:#b9a98f;max-width:760px;margin:0 0 12px}
+.grid{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start}
+.card{background:#241a1d;border:1px solid #3a2c30;padding:10px}.card h3{font-weight:normal;font-size:14px;margin:0 0 2px}
+.card .m{font-size:11px;color:#b9a98f}.card p{font-size:12px;color:#d8c7a8;margin:6px 0 0;max-width:var(--w)}
+canvas{image-rendering:pixelated;display:block;background:repeating-conic-gradient(#2e2226 0 25%,#281d21 0 50%) 0 0/16px 16px}
+.row{display:flex;gap:6px;align-items:flex-end}.lbl{font-size:11px;color:#b9a98f;text-align:center}
+</style></head><body>
+<header><h1>Grande Prédio · conferência das salas</h1>
+<div class="g"><span>fase</span><span id="fase"></span></div>
+<div class="g"><span>nível (reforma)</span><span id="niv"></span></div>
+<div class="g"><span>zoom</span><span id="zoom"></span></div>
+<div class="g"><button id="pl">pausar</button></div></header>
+<main>
+<h2>Andares montados (12 espaços cada)</h2><p class="s">Somando as larguras de cada sala dá sempre 192 px (12 espaços de 16 px). É assim que o jogo encaixa as salas lado a lado.</p>
+<div id="andares" class="grid"></div>
+<div id="grupos"></div>
+<h2>Pedreiros anônimos</h2><p class="s">Capacete, colete e ofício: andar, rebocar, medir, carregar, erguer e ao celular. Sem nome, fala ou mania; o humor mora nos ambientes.</p>
+<div id="ped" class="grid"></div>
+<h2>Os 9 estados de uma sala</h2><p class="s">Linhas: dia, entardecer, noite. Colunas: nível 0, 1, 2 (reforma). Escolha a sala:</p>
+<div class="g" id="pick" style="flex-wrap:wrap;margin-bottom:10px"></div><div id="nove"></div>
+</main>
+<script src="../../public/sprites/atlas.js"></script>
+<script>
+const A=window.ATLAS,FR=A.frames,PHN=["dia","entardecer","noite"],NIV=A.niveis;
+let fase=0,niv=0,zoom=3,playing=true,tick=0,pick="padaria";
+const imgs={};
+const load=id=>imgs[id]||(imgs[id]=Object.assign(new Image(),{src:`../../public/sprites/${id}.png`}));
+const GRUPOS=[["moradia","Moradia"],["comércio","Comércio"],["térreo","Térreo: lobby e área verde"],["serviço","Serviços"],["subsolo","Subsolo (energia)"],["obra","Obras (3 níveis: estrutura, pintura, acabamento)"]];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+function btns(host,labels,get,set){host.innerHTML="";labels.forEach((l,i)=>{const b=el("button",get()===i?"on":"",l);b.onclick=()=>{set(i);build()};host.appendChild(b)})}
+const regs=[]; // {cv, id, h, w, row}
+function reg(parent,id,w,h,f){const cv=el("canvas");cv.width=w;cv.height=h;cv.style.width=w*zoom+"px";cv.style.height=h*zoom+"px";parent.appendChild(cv);regs.push({cv,id,w,h,f})}
+function build(){
+ btns(document.getElementById("fase"),["dia","entardecer","noite"],()=>fase,v=>fase=v);
+ btns(document.getElementById("niv"),["0","1","2"],()=>niv,v=>niv=v);
+ btns(document.getElementById("zoom"),["2x","3x","4x","5x"],()=>zoom-2,v=>zoom=v+2);
+ regs.length=0;
+ const ands=document.getElementById("andares");ands.innerHTML="";
+ const FL=[["Térreo",["lobby","central","verde"]],["Andar de comércio",["padaria","loja","escritorio","kitinete","apto"]],["Andar de moradia",["familia","apto","apto","kitinete","kitinete","kitinete"]],["Subsolo e serviços",["gerador","baterias","seguranca","lavanderia"]]];
+ FL.forEach(([nome,ids])=>{const c=el("div","card","<h3>"+nome+"</h3>");const r=el("div","row");r.style.gap="0";let tot=0;ids.forEach(id=>{tot+=A.salas[id].espacos;reg(r,id,A.salas[id].w,40)});c.appendChild(r);c.appendChild(el("div","m",tot+" de 12 espaços"));ands.appendChild(c)});
+ const gs=document.getElementById("grupos");gs.innerHTML="";
+ GRUPOS.forEach(([g,tit])=>{const ids=Object.keys(A.salas).filter(i=>A.salas[i].grupo===g);if(!ids.length)return;gs.appendChild(el("h2",null,tit));const gr=el("div","grid");
+  ids.forEach(id=>{const s=A.salas[id],c=el("div","card");c.style.setProperty("--w",Math.max(s.w*zoom,240)+"px");c.appendChild(el("h3",null,s.rotulo));c.appendChild(el("div","m",`${s.espacos} esp.${s.andares>1?" × 2 andares":""} · ${s.w}×${s.h} px · ${PHN[fase]} · nível ${niv}`));reg(c,id,s.w,s.h);c.appendChild(el("p",null,s.nota));gr.appendChild(c)});gs.appendChild(gr)});
+ const pd=document.getElementById("ped");pd.innerHTML="";const F=A.folhas.pedreiros;
+ ["andar","rebocar","medir","carregar","erguer","celular"].forEach((o,i)=>{const c=el("div","card","<h3>"+o+"</h3>");const r=el("div","row");[0,1,2].forEach(k=>reg(r,"pedreiros",26,32,{row:i*3+k,cols:4}));c.appendChild(r);pd.appendChild(c)});
+ const pk=document.getElementById("pick");pk.innerHTML="";Object.keys(A.salas).forEach(id=>{const b=el("button",id===pick?"on":"",A.salas[id].rotulo);b.onclick=()=>{pick=id;build()};pk.appendChild(b)});
+ const nv=document.getElementById("nove");nv.innerHTML="";const s=A.salas[pick];const gr=el("div","grid");gr.style.flexDirection="column";
+ for(let p=0;p<3;p++){const r=el("div","row");for(let l=0;l<3;l++){const w=el("div");w.appendChild(el("div","lbl",PHN[p]+" · nível "+l));reg(w,pick,s.w,s.h,{p,l});r.appendChild(w)}gr.appendChild(r)}nv.appendChild(gr);
+ draw();
+}
+function draw(){const f=tick%FR;regs.forEach(r=>{const im=load(r.id);if(!im.complete||!im.naturalWidth)return;const cx=r.cv.getContext("2d");cx.clearRect(0,0,r.w,r.h);
+ if(r.id==="pedreiros"){cx.drawImage(im,(f%4)*26,r.f.row*32,26,32,0,0,26,32);return}
+ const p=r.f&&r.f.p!=null?r.f.p:fase,l=r.f&&r.f.l!=null?r.f.l:niv,row=p*NIV+l;cx.drawImage(im,f*r.w,row*r.h,r.w,r.h,0,0,r.w,r.h)})}
+Object.keys(A.salas).concat(["pedreiros"]).forEach(load);
+build();setInterval(()=>{if(playing){tick++;draw()}},250);
+document.getElementById("pl").onclick=e=>{playing=!playing;e.target.textContent=playing?"pausar":"tocar"};
+Object.values(imgs).forEach(i=>i.onload=draw);
+</script></body></html>

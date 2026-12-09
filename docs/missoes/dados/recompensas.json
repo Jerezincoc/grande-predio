@@ -1,0 +1,68 @@
+{
+ "_comentario": "Curva de recompensas e orçamento de gemas (P3). Missões citam o tier ('R2'); mudar o valor aqui reajusta tudo.",
+ "versao": "0.1",
+ "tiers_gemas": {
+  "R1": 1,
+  "R2": 2,
+  "R3": 3,
+  "R4": 5,
+  "R5": 8,
+  "R6": 12
+ },
+ "caixa_min_regra": "caixa_min = minutos de renda média (renda_s*60*caixa_min), no mínimo 1 obra barata; só tutorial e marcos",
+ "criterios": {
+  "primeira_missao_s": 30,
+  "janelas": [
+   [
+    0,
+    120,
+    10
+   ],
+   [
+    120,
+    600,
+    30
+   ]
+  ]
+ },
+ "orcamento": {
+  "unicas_alvo": 340,
+  "tolerancia": 40,
+  "nota": "Gemas de missões únicas até a 1ª inauguração, sem diárias."
+ },
+ "renovaveis": {
+  "diarias_por_dia": 3,
+  "gemas_por_diaria": 1,
+  "semanal_gemas": 4,
+  "semanal_regra": "3 diárias concluídas em 5 de 7 dias (não precisam ser seguidos)",
+  "vistoria_semana_max": 6,
+  "vistoria_nota": "Substitui as 3 gemas do evento fiscal: no máximo 2 vistorias pagas por semana",
+  "reinauguracao": [
+   20,
+   12,
+   8,
+   5
+  ],
+  "reinauguracao_depois": 5
+ },
+ "ralos_sugeridos_para_p5": {
+  "aceleracao": "1 gema por 10 min restantes (como na P5)",
+  "vaga_de_fila": {
+   "preco": 25,
+   "efeito": "+1 obra na fila (máx. 2)"
+  },
+  "deposito_offline": {
+   "preco": 30,
+   "efeito": "+2 h no teto offline (máx. 2 vezes)"
+  },
+  "detalhes_de_ambiente": {
+   "faixa_preco": [
+    5,
+    30
+   ],
+   "quantidade_alvo": 30,
+   "efeito": "só visual (placa, planta, gato, azulejo)"
+  },
+  "pedreiro_por_gema": "manter 40/90/180, mas ver nota no doc: com 6 pedreiros por alojamento em ~36 min de jogo, o ralo some"
+ }
+}

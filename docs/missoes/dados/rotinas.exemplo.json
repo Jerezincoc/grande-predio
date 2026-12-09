@@ -1,0 +1,271 @@
+{
+ "_comentario": "Missões de rotina (diárias e semanal). Metas relativas à zona do prédio, não a números fixos da economia. Ver rotinas.md.",
+ "versao": "0.1",
+ "regras": {
+  "virada_do_dia": "04:00, horário local do aparelho",
+  "diarias_por_dia": 3,
+  "slots": [
+   "obra",
+   "cuidado",
+   "ciclo"
+  ],
+  "sorteio": "semente = data AAAAMMDD + slot; não repete o mesmo modelo nos últimos 3 dias; só entram modelos cujo 'requer' o prédio já cumpre",
+  "troca": "1 troca grátis por dia (substitui uma diária ainda não concluída)",
+  "gema_por_diaria": 1,
+  "baú_semanal": {
+   "gemas": 4,
+   "exige": "ao menos 1 diária concluída em 5 de 7 dias, não precisam ser seguidos"
+  },
+  "sem_punicao": "diária não concluída some à virada; não há sequência que quebra, nem contagem regressiva em vermelho",
+  "offline": "progresso de diárias conta ao voltar: obras terminadas e coleta da central entram no dia em que o jogador abre o jogo",
+  "tempo_alvo_min": 4
+ },
+ "zonas": {
+  "baixo": [
+   1,
+   10
+  ],
+  "meio": [
+   11,
+   25
+  ],
+  "topo": [
+   26,
+   40
+  ]
+ },
+ "modelos": [
+  {
+   "id": "d_obra_1",
+   "slot": "obra",
+   "titulo": "Obras do dia",
+   "texto": "Conclua {n} obras hoje. O capacete nem tira da cabeça.",
+   "metrica": "obras_concluidas_hoje",
+   "n": {
+    "baixo": 2,
+    "meio": 3,
+    "topo": 3
+   },
+   "requer": []
+  },
+  {
+   "id": "d_obra_2",
+   "slot": "obra",
+   "titulo": "Fila cheia",
+   "texto": "Saia com a fila de obras cheia. Ao voltar, tudo estará pronto.",
+   "metrica": "fila_cheia_ao_sair",
+   "n": {
+    "baixo": 1,
+    "meio": 1,
+    "topo": 1
+   },
+   "requer": [
+    "t4"
+   ]
+  },
+  {
+   "id": "d_obra_3",
+   "slot": "obra",
+   "titulo": "Reforma do dia",
+   "texto": "Suba o nível de {n} salas. A tinta seca no meio do dia.",
+   "metrica": "niveis_subidos_hoje",
+   "n": {
+    "baixo": 3,
+    "meio": 6,
+    "topo": 10
+   },
+   "requer": [
+    "o09"
+   ]
+  },
+  {
+   "id": "d_obra_4",
+   "slot": "obra",
+   "titulo": "Mais uma estrela",
+   "texto": "Suba uma estrela de uma sala. O letreiro agradece.",
+   "metrica": "estrelas_subidas_hoje",
+   "n": {
+    "baixo": 1,
+    "meio": 1,
+    "topo": 2
+   },
+   "requer": [
+    "o18"
+   ]
+  },
+  {
+   "id": "d_obra_5",
+   "slot": "obra",
+   "titulo": "Espaço bem usado",
+   "texto": "Preencha {n} espaços vagos de andares já construídos.",
+   "metrica": "espacos_preenchidos_hoje",
+   "n": {
+    "baixo": 2,
+    "meio": 3,
+    "topo": 4
+   },
+   "requer": [
+    "t8"
+   ]
+  },
+  {
+   "id": "d_cuid_1",
+   "slot": "cuidado",
+   "titulo": "Central sem fila",
+   "texto": "Termine o dia com todas as moradias atendidas pela central.",
+   "metrica": "central_cobertura_no_fim_do_dia_pct",
+   "n": {
+    "baixo": 1.0,
+    "meio": 1.0,
+    "topo": 1.0
+   },
+   "requer": [
+    "t5"
+   ]
+  },
+  {
+   "id": "d_cuid_2",
+   "slot": "cuidado",
+   "titulo": "Aluguel na mão",
+   "texto": "Enquanto não há central, recolha o aluguel {n} vezes.",
+   "metrica": "coletas_manuais_hoje",
+   "n": {
+    "baixo": 3,
+    "meio": 3,
+    "topo": 3
+   },
+   "requer": [
+    "t2"
+   ],
+   "some_quando": "central_cobranca>=1"
+  },
+  {
+   "id": "d_cuid_3",
+   "slot": "cuidado",
+   "titulo": "Gente satisfeita",
+   "texto": "Termine o dia com a satisfação acima de 85%.",
+   "metrica": "satisfacao_no_fim_do_dia",
+   "n": {
+    "baixo": 0.85,
+    "meio": 0.88,
+    "topo": 0.9
+   },
+   "requer": [
+    "g03"
+   ]
+  },
+  {
+   "id": "d_cuid_4",
+   "slot": "cuidado",
+   "titulo": "Aviso resolvido",
+   "texto": "Resolva um aviso do prédio: elevador cheio, falta de luz ou de água.",
+   "metrica": "alertas_resolvidos_hoje",
+   "n": {
+    "baixo": 1,
+    "meio": 1,
+    "topo": 2
+   },
+   "requer": [
+    "o05"
+   ]
+  },
+  {
+   "id": "d_cuid_5",
+   "slot": "cuidado",
+   "titulo": "Novos moradores",
+   "texto": "Receba {n} moradores novos no prédio.",
+   "metrica": "moradores_novos_hoje",
+   "n": {
+    "baixo": 2,
+    "meio": 4,
+    "topo": 6
+   },
+   "requer": [
+    "t3"
+   ]
+  },
+  {
+   "id": "d_ciclo_1",
+   "slot": "ciclo",
+   "titulo": "Três turnos",
+   "texto": "Recolha renda de dia, ao entardecer e à noite no mesmo dia.",
+   "metrica": "fases_coletadas_hoje",
+   "n": {
+    "baixo": 3,
+    "meio": 3,
+    "topo": 3
+   },
+   "requer": [
+    "n01"
+   ]
+  },
+  {
+   "id": "d_ciclo_2",
+   "slot": "ciclo",
+   "titulo": "Janelas acesas",
+   "texto": "Veja {n} janelas acesas ao mesmo tempo, à noite.",
+   "metrica": "janelas_acesas_pico_hoje",
+   "n": {
+    "baixo": 6,
+    "meio": 14,
+    "topo": 24
+   },
+   "requer": [
+    "n01"
+   ]
+  },
+  {
+   "id": "d_ciclo_3",
+   "slot": "ciclo",
+   "titulo": "Rush tranquilo",
+   "texto": "Passe pelo horário de pico sem o elevador segurar a renda.",
+   "metrica": "rush_sem_gargalo_hoje",
+   "n": {
+    "baixo": 1,
+    "meio": 1,
+    "topo": 1
+   },
+   "requer": [
+    "o07"
+   ]
+  },
+  {
+   "id": "d_ciclo_4",
+   "slot": "ciclo",
+   "titulo": "Entardecer ao vivo",
+   "texto": "Esteja com o jogo aberto quando o prédio entardecer.",
+   "metrica": "entardecer_assistido_hoje",
+   "n": {
+    "baixo": 1,
+    "meio": 1,
+    "topo": 1
+   },
+   "requer": [
+    "n01"
+   ]
+  },
+  {
+   "id": "d_ciclo_5",
+   "slot": "ciclo",
+   "titulo": "Equipe em casa",
+   "texto": "Deixe a equipe de pelo menos {n} andares dormir no próprio prédio.",
+   "metrica": "andares_com_equipe_residente",
+   "n": {
+    "baixo": 2,
+    "meio": 6,
+    "topo": 10
+   },
+   "requer": [
+    "n04"
+   ]
+  }
+ ],
+ "vistoria": {
+  "titulo": "Vistoria aprovada",
+  "texto": "A fiscalização passou, olhou tudo e não achou nada. Anotou mesmo assim.",
+  "gemas_por_vistoria": 3,
+  "max_pagas_por_semana": 2,
+  "condicao": "satisfacao >= 0.70 no evento fiscal (regra da P5)",
+  "nota": "Substitui a gema direta do evento fiscal do simulador."
+ }
+}
