@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grande Prédio — moodboard v4 (salas)</title>
+<style>
+body{margin:0;background:#1d1719;color:#f3e7d3;font:16px/1.5 Georgia,serif;padding:24px}
+h1,h2{font-weight:normal;margin:0 0 4px}p.s{color:#b9a98f;margin:0 0 20px;max-width:680px}
+.row{display:flex;flex-wrap:wrap;gap:20px}.card{width:384px;max-width:100%}
+canvas{image-rendering:pixelated;display:block;border:2px solid #4a383c;width:100%;height:auto}
+.t{color:#d8c7a8;font-size:13px;margin-top:6px}h3{font-weight:normal;margin:8px 0 0}
+</style></head><body>
+<h1>Grande Prédio — salas em detalhe</h1>
+<p class="s">Três salas do corte, ampliadas, com pixel art desenhada por código (esqueleto de personagem com sombreamento, contorno colorido, animação de 4 quadros e luz com dithering). Os operários são anônimos: capacete, colete e trabalho. O humor mora nos ambientes.</p>
+<div class="row" id="r"></div>
+<h2 style="margin-top:24px">Operários: folha de animação</h2><p class="s" style="margin-bottom:8px">Caminhar (4 quadros) e rebocar (4 quadros). Sem nome, sem fala, sem mania.</p>
+<canvas id="sh" width="120" height="34" style="width:720px;max-width:100%"></canvas>
+<script src="../../../tools/sprites/engine.js"></script><script src="../../../tools/sprites/scenes.js"></script>
+<script>
+const scenes=[["Padaria · dia","O padeiro amassa devagar, o cliente conta moedas, o gato dorme na vitrine e a bandeja queimada fumaça no forno sem que ninguém olhe.",padaria],["Apartamento · noite","A TV (fora do quadro) pisca em cores no morador dormindo com a pizza no peito, enquanto o gato come a ponta da fatia. O vaso morreu há tempos.",apto],["Obra · dia","A porta foi instalada perfeitamente no prumo, só que a um metro do chão. Os operários seguem o trabalho como se estivesse tudo certo.",obra]];
+const r=document.getElementById('r'),cs=[];
+scenes.forEach(s=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<canvas width="64" height="40"></canvas><h3>${s[0]}</h3><div class="t">${s[1]}</div>`;r.appendChild(d);cs.push([d.querySelector('canvas').getContext('2d'),s[2]])});
+const shc=document.getElementById('sh').getContext('2d');
+let last=-1;function loop(ts){const f=Math.floor(ts/260);if(f!=last){last=f;cs.forEach(c=>c[1](f).draw(c[0]));sheet(f).draw(shc)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
