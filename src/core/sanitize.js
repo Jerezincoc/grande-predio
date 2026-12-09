@@ -16,6 +16,7 @@ export function sanitize(B, s) {
     for (const r of rooms) { r.stock = num(r.stock, 0, 0); r.level = Math.floor(num(r.level, 1, 1)); }
     return { ...f, rooms };
   });
-  s.jobs = s.jobs.filter((j) => j && (j.kind === 'floor' || j.kind === 'room' || (j.kind === 'upgrade' && Number.isInteger(j.toLevel))) && Number.isFinite(j.remaining) && Number.isFinite(j.total) && Number.isInteger(j.floor));
+  s.elevators = Math.floor(num(s.elevators, 0, 0));
+  s.jobs = s.jobs.filter((j) => j && (j.kind === 'floor' || j.kind === 'room' || j.kind === 'elevator' || (j.kind === 'upgrade' && Number.isInteger(j.toLevel))) && Number.isFinite(j.remaining) && Number.isFinite(j.total) && Number.isInteger(j.floor));
   return s;
 }

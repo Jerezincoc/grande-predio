@@ -4,6 +4,7 @@ import { phaseOf } from '../core/clock.js';
 import { centralCapacity, collection, levelMult, roomCost, roomIncome, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
 import { residentBonus } from '../core/residents.js';
 import { emit } from '../events.js';
+import { buildElevator, canBuildElevator, cabins, elevatorCapacity, elevatorCost, elevatorJob, elevatorLoad } from '../core/elevator.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
 import { lockReason } from '../core/residents.js';
@@ -29,9 +30,52 @@ export function closeSheet() {
   el().hidden = true;
 }
 
+/** Ficha do elevador (núcleo do prédio): vazio, em obra ou pronto, com capacidade e demanda. */
+function describeCore(B, state) {
+  const phase = phaseOf(B, state.time);
+  const l = elevatorLoad(B, state, phase);
+  const job = elevatorJob(state);
+  const n = cabins(state);
+  const estado = job ? `em obra: ${fmtDuration(job.remaining)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}` : n ? `${n} ${n === 1 ? 'cabine pronta' : 'cabines prontas'}` : 'poço vazio, sem cabine';
+  const fila = l.load > 1 ? `<b class="ruim">Gargalo:</b> falta lugar para ${Math.ceil(l.demand - l.capacity)} pessoas; formam fila nos andares.`
+    : l.load > 0.75 ? 'Apertado: perto do limite.' : 'Folgado.';
+  return `<div class="nivel"><b>Elevador</b> · ${estado}</div>` +
+    `<dl><dt>Capacidade</dt><dd>${elevatorCapacity(B, state)} pessoas${job ? ` <small>sobe para ${elevatorCapacity(B, state) + B.elevator.perCabin} ao concluir</small>` : ''}</dd>` +
+    `<dt>Demanda agora</dt><dd>${l.demand.toFixed(1).replace('.', ',')} pessoas</dd><dt>Situação</dt><dd>${fila}</dd></dl>` +
+    `<p class="dim star">O elevador não gasta espaço das 12 vagas. A satisfação de moradores e as estrelas vão ler este número.</p>`;
+}
+
+function renderCore() {
+  const { B, state } = ctx;
+  const root = el();
+  root.hidden = false;
+  root.innerHTML = `<h2>Elevador</h2><div class="ficha">${describeCore(B, state)}</div><div class="pick"><button type="button" class="opt build-elev"></button></div>`;
+  root.querySelector('.build-elev').addEventListener('click', () => {
+    const r = buildElevator(B, state);
+    if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(elevatorCost(B, state) - state.money)))} para o elevador.` : r.reason);
+  });
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'close'; close.textContent = 'Fechar';
+  close.addEventListener('click', closeSheet);
+  root.append(close);
+  refreshCore();
+}
+
+function refreshCore() {
+  const { B, state } = ctx;
+  const b = el().querySelector('.build-elev');
+  const check = canBuildElevator(B, state);
+  b.textContent = elevatorJob(state) ? 'Elevador em obra' : `Construir elevador · $ ${fmtMoney(elevatorCost(B, state))} · ${fmtDuration(B.elevator.baseTime * B.elevator.timeRate ** cabins(state))}`;
+  b.setAttribute('aria-disabled', String(!check.ok));
+  const f = el().querySelector('.ficha');
+  const html = describeCore(B, state);
+  if (f.innerHTML !== html) f.innerHTML = html;
+}
+
 export function openSheet(B, state, floor, cell) {
   ctx = { B, state };
   current = { floor, cell };
+  if (cell < 0) { clearSelection(); shownKind = 'nucleo'; return renderCore(); }
   const room = roomHere();
   const prev = getSelection();
   // espaço livre: fica selecionado; a sala já escolhida continua valendo se couber no novo vão
@@ -41,7 +85,7 @@ export function openSheet(B, state, floor, cell) {
 }
 
 const roomHere = () => roomAt(ctx.B, ctx.state, current.floor, current.cell);
-const kindOf = (room) => (!room ? 'vazia' : room.building ? 'obra' : 'pronta');
+const kindOf = (room) => (current?.cell < 0 ? 'nucleo' : !room ? 'vazia' : room.building ? 'obra' : 'pronta');
 
 function describe(B, state, floor, room) {
   const r = B.rooms[room.type];
@@ -105,6 +149,7 @@ function actionButtons(B, state, floor, room) {
 let actions = [];
 
 function render() {
+  if (current.cell < 0) return renderCore();
   const { B, state } = ctx;
   const { floor, cell } = current;
   const room = roomHere();
@@ -230,6 +275,7 @@ export function refreshSheet() {
   const { B, state } = ctx;
   const room = roomHere();
   if (kindOf(room) !== shownKind) return render();
+  if (shownKind === 'nucleo') return refreshCore();
   if (shownKind === 'vazia') return refreshOptions();
   const p = el().querySelector('.ficha');
   const text = describe(B, state, current.floor, room);

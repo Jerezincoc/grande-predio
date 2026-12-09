@@ -20,6 +20,7 @@ export function createState(B) {
     resident: { xp: 0, level: 1 },
     floors: [{ rooms: [] }],
     jobs: [],
+    elevators: 0, // cabines de elevador prontas (ver elevator.js)
     stats: { earned: 0, collects: 0 },
     tutorial: newTutorial(),
     savedAt: 0,
