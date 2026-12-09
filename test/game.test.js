@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildFloor, buildRoom, canBuildFloor, hireBuilder } from '../src/core/actions.js';
-import { floorCost, roomCost } from '../src/core/econ.js';
+import { buildFloor, buildRoom, canBuildFloor, collectRoom, hireBuilder, upgradeCentral } from '../src/core/actions.js';
+import { collection, floorCost, incomePerSecond, roomCost, stockCap, totalCapacity } from '../src/core/econ.js';
+import { lockReason, residentCount, unlockedTypes, xpNeeded } from '../src/core/residents.js';
 import { applyOffline } from '../src/core/offline.js';
 import { load, migrate, save } from '../src/core/save.js';
 import { advance } from '../src/core/sim.js';
-import { B, memStorage, newState } from './helpers.js';
+import { roomAt } from '../src/core/grid.js';
+import { B, BFree, addRoom, memStorage, newState } from './helpers.js';
 
 describe('construção', () => {
   it('constrói sala: cobra, ocupa a vaga e só rende depois da obra', () => {
@@ -16,9 +18,9 @@ describe('construção', () => {
     advance(B, s, B.rooms.apto.baseTime + 1);
     expect(s.floors[0].rooms[0].building).toBe(false);
     expect(s.jobs).toHaveLength(0);
-    const before = s.money;
     advance(B, s, 10);
-    expect(s.money).toBeGreaterThan(before);
+    expect(s.floors[0].rooms[0].stock).toBeGreaterThan(0); // sem Central: renda fica na sala
+
   });
   it('recusa vaga ocupada, sala inexistente e falta de dinheiro', () => {
     const s = newState();
@@ -56,6 +58,7 @@ describe('construção', () => {
     advance(B, big, 100, undefined, 100);
     expect(big.jobs).toHaveLength(0);
     const fine = newState();
+    addRoom(fine, 1, 'central', 6); // Central: a renda cai direto no caixa
     buildRoom(B, fine, 1, 0, 'apto');
     advance(B, fine, 100, undefined, 1);
     // tolerância de um passo (1 s): a obra termina no meio do passo
@@ -67,34 +70,159 @@ describe('grade de 12 espaços', () => {
   const rooms = (s) => s.floors[0].rooms.map((r) => [r.type, r.x]);
   it('salas ocupam vários espaços e não se sobrepõem', () => {
     const s = newState({ money: 1e6 });
-    expect(buildRoom(B, s, 1, 0, 'familiar').ok).toBe(true); // 5 espaços: 0..4
-    expect(buildRoom(B, s, 1, 3, 'apto').ok).toBe(false); // espaço 3 ocupado
-    expect(buildRoom(B, s, 1, 5, 'loja').ok).toBe(true);
+    expect(buildRoom(BFree, s, 1, 0, 'familiar').ok).toBe(true); // 5 espaços: 0..4
+    expect(buildRoom(BFree, s, 1, 3, 'apto').ok).toBe(false); // espaço 3 ocupado
+    expect(buildRoom(BFree, s, 1, 5, 'loja').ok).toBe(true);
   });
   it('desliza para a esquerda para caber no vão', () => {
     const s = newState({ money: 1e6 });
-    buildRoom(B, s, 1, 0, 'familiar'); // 0..4, vão 5..11 = 7 espaços
-    buildRoom(B, s, 1, 10, 'loja'); // 4 espaços tocando o espaço 10: desliza para x=8
+    buildRoom(BFree, s, 1, 0, 'familiar'); // 0..4, vão 5..11 = 7 espaços
+    buildRoom(BFree, s, 1, 10, 'loja'); // 4 espaços tocando o espaço 10: desliza para x=8
     expect(rooms(s)).toContainEqual(['loja', 8]);
   });
   it('recusa o que não cabe no vão', () => {
     const s = newState({ money: 1e6 });
-    buildRoom(B, s, 1, 0, 'familiar');
-    expect(buildRoom(B, s, 1, 5, 'mercado').ok).toBe(false); // vão de 7, mercado pede 8
+    buildRoom(BFree, s, 1, 0, 'familiar'); // 0..4
+    buildRoom(BFree, s, 1, 5, 'familiar'); // 5..9
+    expect(buildRoom(BFree, s, 1, 10, 'loja').ok).toBe(false); // vão de 2, padaria pede 4
+  });
+  it('mercado ocupa 4 espaços em 2 andares: precisa do andar de cima e o bloqueia', () => {
+    const s = newState({ money: 1e6 });
+    expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(false); // ainda não há andar 2
+    s.floors.push({ rooms: [] });
+    expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(true);
+    expect(roomAt(BFree, s, 2, 3)?.type).toBe('mercado'); // o andar de cima também é do mercado
+    expect(buildRoom(BFree, s, 2, 1, 'apto').ok).toBe(false);
+    expect(buildRoom(BFree, s, 2, 4, 'apto').ok).toBe(true);
+  });
+  it('não constrói a sala alta se o andar de cima já tem algo no caminho', () => {
+    const s = newState({ money: 1e6 });
+    s.floors.push({ rooms: [] });
+    buildRoom(BFree, s, 2, 0, 'apto'); // ocupa 0..1 no andar 2
+    expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(false);
+    expect(buildRoom(BFree, s, 1, 3, 'mercado').ok).toBe(true); // tocando no 3: x=3, 3..6 está livre no andar 2
   });
   it('lobby só no térreo e só um', () => {
     const s = newState({ money: 1e6 });
     s.floors.push({ rooms: [] });
-    expect(buildRoom(B, s, 2, 0, 'lobby').ok).toBe(false);
-    expect(buildRoom(B, s, 1, 0, 'lobby').ok).toBe(true);
-    expect(buildRoom(B, s, 1, 6, 'lobby').ok).toBe(false);
+    expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(false);
+    expect(buildRoom(BFree, s, 1, 0, 'lobby').ok).toBe(true);
+    expect(buildRoom(BFree, s, 1, 6, 'lobby').ok).toBe(false);
   });
   it('as salas somam no máximo 12 espaços por andar', () => {
     const s = newState({ money: 1e9 });
-    for (let c = 0; c < 12; c++) buildRoom(B, s, 1, c, 'apto');
+    for (let c = 0; c < 12; c++) buildRoom(BFree, s, 1, c, 'apto');
     const used = s.floors[0].rooms.reduce((n, r) => n + B.rooms[r.type].cells, 0);
     expect(used).toBeLessThanOrEqual(B.cellsPerFloor);
     expect(used).toBe(12);
+  });
+});
+
+describe('coleta e Central de Cobrança', () => {
+  it('sem Central a renda fica na sala até o teto, e tocar coleta', () => {
+    const s = newState();
+    const r = addRoom(s, 1, 'apto', 0);
+    advance(B, s, 10);
+    expect(s.money).toBe(B.startMoney);
+    expect(r.stock).toBeCloseTo(B.rooms.apto.income * 10);
+    advance(B, s, 100000, undefined, 100);
+    expect(r.stock).toBeCloseTo(stockCap(B, 'apto', 1)); // não passa do teto
+    const before = s.money;
+    const got = collectRoom(s, 1, r.id);
+    expect(got.ok).toBe(true);
+    expect(s.money).toBe(before + got.amount);
+    expect(collectRoom(s, 1, r.id).ok).toBe(false); // já coletada
+  });
+  it('com Central, a sala atendida paga direto no caixa', () => {
+    const s = newState();
+    addRoom(s, 1, 'central', 6);
+    const r = addRoom(s, 1, 'apto', 0);
+    advance(B, s, 10);
+    expect(r.stock).toBe(0);
+    expect(s.money).toBeCloseTo(B.startMoney + B.rooms.apto.income * 10);
+  });
+  it('a capacidade acaba: as salas mais novas ficam manuais até haver outra central', () => {
+    const s = newState();
+    for (let i = 0; i < 3; i++) s.floors.push({ rooms: [] });
+    addRoom(s, 1, 'central', 9);
+    const cap = B.rooms.central.central.baseCapacity;
+    const each = B.rooms.apto.people;
+    const n = Math.floor(cap / each); // cabem n apartamentos; o seguinte fica manual
+    const rooms = Array.from({ length: n + 1 }, (_, i) => addRoom(s, 1 + Math.floor(i / 4), 'apto', (i % 4) * 2));
+    let c = collection(B, s);
+    expect(c.capacity).toBe(cap);
+    expect(c.used).toBe(n * each);
+    expect(c.auto.has(rooms[0].id)).toBe(true);
+    expect(c.auto.has(rooms[n].id)).toBe(false);
+    addRoom(s, 4, 'central', 9); // outra central
+    c = collection(B, s);
+    expect(c.capacity).toBe(2 * cap);
+    expect(c.auto.has(rooms[n].id)).toBe(true);
+  });
+  it('melhorar a Central aumenta a capacidade e respeita o nível máximo', () => {
+    const s = newState({ money: 1e9 });
+    const c = addRoom(s, 1, 'central', 0);
+    const base = totalCapacity(B, s);
+    expect(upgradeCentral(B, s, 1, c.id).ok).toBe(true);
+    expect(totalCapacity(B, s)).toBe(base + B.rooms.central.central.perLevel);
+    for (let i = 0; i < 10; i++) upgradeCentral(B, s, 1, c.id);
+    expect(c.level).toBe(B.rooms.central.central.maxLevel);
+    expect(upgradeCentral(B, s, 1, c.id).ok).toBe(false);
+  });
+  it('save da versão 2 migra sem perder as salas', () => {
+    const s = newState();
+    addRoom(s, 1, 'apto', 0);
+    const old = JSON.parse(JSON.stringify(s));
+    old.version = 2;
+    delete old.floors[0].rooms[0].stock;
+    delete old.floors[0].rooms[0].level;
+    const back = migrate(B, old);
+    expect(back.version).toBe(4);
+    expect(back.resident).toEqual({ xp: 0, level: 1 });
+    expect(back.floors[0].rooms[0]).toMatchObject({ type: 'apto', stock: 0, level: 1 });
+  });
+});
+
+describe('moradores', () => {
+  it('só moradias prontas contam como moradores', () => {
+    const s = newState();
+    addRoom(s, 1, 'apto', 0);
+    addRoom(s, 1, 'familiar', 2, { building: true });
+    expect(residentCount(B, s)).toBe(B.rooms.apto.people);
+  });
+  it('salas ficam bloqueadas até haver moradores suficientes', () => {
+    const s = newState({ money: 1e6 });
+    expect(lockReason(B, s, 'banca')).toMatch(/moradores/);
+    expect(buildRoom(B, s, 1, 4, 'banca').ok).toBe(false);
+    addRoom(s, 1, 'apto', 0);
+    addRoom(s, 1, 'apto', 2); // 4 moradores
+    expect(lockReason(B, s, 'banca')).toBeNull();
+    expect(buildRoom(B, s, 1, 4, 'banca').ok).toBe(true);
+    expect(unlockedTypes(B, s)).toContain('banca');
+    expect(unlockedTypes(B, s)).not.toContain('gerador'); // wip: sem mecânica ainda
+  });
+  it('convivência dá experiência, sobe de nível e aumenta a renda', () => {
+    const s = newState();
+    addRoom(s, 1, 'apto', 0);
+    const base = incomePerSecond(B, s, 'dia');
+    advance(B, s, xpNeeded(B, 1) / B.rooms.apto.people + 1, undefined, 1);
+    expect(s.resident.level).toBe(2);
+    expect(incomePerSecond(B, s, 'dia')).toBeGreaterThan(base);
+  });
+  it('sala que exige nível de moradores só abre no nível', () => {
+    const s = newState({ money: 1e6 });
+    for (let i = 0; i < 6; i++) addRoom(s, 1, 'familiar', 0); // moradores de sobra (só estado)
+    const need = B.rooms.mercado.unlock.residentLevel;
+    expect(lockReason(B, s, 'mercado')).toMatch(new RegExp(`nível ${need}`));
+    s.resident.level = need;
+    expect(lockReason(B, s, 'mercado')).toBeNull();
+  });
+  it('o nível para no máximo', () => {
+    const s = newState();
+    addRoom(s, 1, 'familiar', 0);
+    s.resident.level = B.residents.maxLevel;
+    advance(B, s, 1000, undefined, 100);
+    expect(s.resident.level).toBe(B.residents.maxLevel);
   });
 });
 
@@ -102,13 +230,15 @@ describe('offline e save', () => {
   it('offline rende pela taxa reduzida e respeita o teto', () => {
     const mk = () => {
       const s = newState();
-      s.floors[0].rooms.push({ id: 1, type: 'apto', x: 0, building: false });
+      addRoom(s, 1, 'central', 6);
+      addRoom(s, 1, 'apto', 0);
       return s;
     };
     const on = mk();
-    advance(B, on, 3600, undefined, 10);
+    advance(B, on, 100, undefined, 10);
     const off = mk();
-    const r = applyOffline(B, off, 3600);
+    const r = applyOffline(B, off, 100);
+    expect(on.stats.earned).toBeGreaterThan(0);
     expect(r.earned).toBeCloseTo(on.stats.earned * B.offline.incomeRate, 3);
     const long = applyOffline(B, mk(), 100 * 3600);
     expect(long.seconds).toBe(B.offline.capHours * 3600);
@@ -129,6 +259,6 @@ describe('offline e save', () => {
     expect(load(B, st)).toBeNull();
     expect(migrate(B, { version: 99, floors: [{}], jobs: [], money: 1, time: 0 })).toBeNull();
     expect(migrate(B, { version: 1, floors: [{}], jobs: [], money: 1, time: 0 })).toBeNull();
-    expect(migrate(B, { version: 2 })).toBeNull();
+    expect(migrate(B, { version: 4 })).toBeNull();
   });
 });

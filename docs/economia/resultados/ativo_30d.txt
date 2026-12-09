@@ -1,0 +1,14 @@
+
+== ativo (30 dias) ==
+rodada 1 marcos (andar: tempo): {3: '8min', 5: '100min', 10: '3.3h', 15: '6.6h', 20: '9.8h', 30: '27.2h', 40: '9.0d'}
+fim: andar 40, subsolos 3, selos 0, renda média/s=3646 (bruta 3646; dia 3727, noite 3596), satisfação 0.80, renda acumulada da rodada 1e+10, variedade 9/9: ['banca', 'central', 'creche', 'faztudo', 'lavanderia', 'mercado', 'padaria', 'seguranca', 'verde']
+moradores 177 (nível 10), equipe 208, central cobre 100% (3 centrais), demanda comércio 279 x capacidade 1103, almoço 1.00, cat_f {'banca': 0.17, 'padaria': 0.22, 'mercado': 0.49}
+primeira compra 0s, primeira Central 3min; nível dos moradores: {2: '3min', 3: '7min', 4: '20min', 5: '87min', 6: '3.4h', 7: '10.9h', 8: '29.3h', 9: '3.0d', 10: '9.8d'}
+pedreiros=5, fila extra 2, depósito 1, din=8.26e+09, gemas em mãos=7, gemas entradas missões 331 + renováveis 96, gastas {'ped': 340, 'fila': 50, 'dep': 30}, ped 5
+salas: {'apto': 19, 'kitinete': 37, 'central': 3, 'banca': 24, 'faztudo': 9, 'padaria': 13, 'area_verde': 7, 'lavanderia': 10, 'escritorio': 30, 'familia': 12, 'sub:gerador': 9, 'seguranca': 5, 'creche': 8, 'mercado': 2, 'apto_grande': 3}
+níveis: {1: 48, 3: 1, 5: 2, 10: 140}
+estrelas: {1: 51, 5: 140}
+foto r1 60s: andar 1, 3 salas, renda 0.984/s, nível 1.0, ★ 1.0, S 0.66, moradores 5 (nv 1), central 0% (0), variedade 0, pedreiros 1, ações {'sala': 3, 'nivel': 0, 'estrela': 0, 'est': 0}
+foto r1 60min: andar 4, 20 salas, renda 6.77/s, nível 1.2, ★ 1.0, S 0.77, moradores 20 (nv 4), central 100% (1), variedade 6, pedreiros 1, ações {'sala': 20, 'nivel': 5, 'estrela': 0, 'est': 3}
+foto r1 24.0h: andar 26, 124 salas, renda 812/s, nível 5.6, ★ 1.5, S 0.87, moradores 90 (nv 7), central 98% (2), variedade 9, pedreiros 3, ações {'sala': 140, 'nivel': 567, 'estrela': 66, 'est': 28}
+foto r1 7.0d: andar 38, 179 salas, renda 3.48e+03/s, nível 7.1, ★ 3.1, S 0.87, moradores 160 (nv 9), central 98% (3), variedade 9, pedreiros 4, ações {'sala': 207, 'nivel': 1083, 'estrela': 382, 'est': 40}

@@ -2,8 +2,18 @@ import { BALANCE } from '../src/core/balance.js';
 import { createState } from '../src/core/state.js';
 
 export const B = BALANCE;
+/** Balanceamento sem bloqueios por moradores, para testes que não tratam disso. */
+export const BFree = structuredClone(BALANCE);
+for (const r of Object.values(BFree.rooms)) delete r.unlock;
 export const newState = (over = {}) => Object.assign(createState(B), over);
 export const memStorage = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
 };
+
+/** Coloca uma sala pronta direto no estado (sem passar pela obra). */
+export function addRoom(state, floor, type, x, extra = {}) {
+  const room = { id: state.nextRoomId++, type, x, building: false, stock: 0, level: 1, ...extra };
+  state.floors[floor - 1].rooms.push(room);
+  return room;
+}

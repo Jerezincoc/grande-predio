@@ -23,6 +23,10 @@ function placeholder(art, ctx) {
   if (art === 'lobby') {
     rect('#6d6354', 0, 0, 64, 40); rect('#cdbfa8', 0, 31, 64, 9); rect('#a8997f', 0, 31, 64, 1);
     rect('#2b2024', 24, 8, 16, 23); rect('#f3e2c4', 26, 10, 12, 21); rect('#ffd36b', 31, 3, 2, 3);
+  } else if (art === 'central') {
+    rect('#f3e2c4', 0, 0, 64, 40); rect('#cdbfa8', 0, 33, 64, 7);
+    rect('#4f7fa0', 8, 8, 24, 14); rect('#9fc9c4', 10, 10, 20, 10); rect('#2b2024', 8, 22, 24, 2);
+    rect('#8a5a3c', 4, 24, 56, 9); rect('#b07a52', 4, 24, 56, 2); rect('#ffd36b', 44, 14, 10, 8); rect('#2b2024', 46, 16, 6, 1);
   } else {
     rect('#4b6b55', 0, 0, 64, 40); rect('#8a7a60', 0, 32, 64, 8);
     for (const x of [6, 22, 40, 54]) { rect('#5f8a6a', x, 18, 8, 14); rect('#7aa882', x + 2, 14, 4, 6); rect('#c8664a', x, 32, 8, 4); }

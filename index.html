@@ -13,16 +13,17 @@
     <header id="hud">
       <div class="hud-money"><span class="lbl">Caixa</span> <strong id="money">0</strong> <small id="income"></small></div>
       <div class="hud-time"><span id="clock">08:00</span> <small id="day">Dia 1</small></div>
+      <div class="hud-res"><span class="lbl">Moradores</span> <strong id="residents">0</strong><div class="bar"><i id="res-bar"></i></div></div>
       <div class="hud-builders"><span class="lbl">Pedreiros</span> <strong id="builders">0/1</strong></div>
     </header>
     <main id="stage"><canvas id="view" aria-label="Prédio em corte"></canvas></main>
+    <section id="sheet" hidden aria-live="polite"></section>
     <footer id="dock">
       <button id="btn-floor" type="button"></button>
       <details id="menu"><summary>Menu</summary>
         <button id="btn-reset" type="button">Reiniciar jogo</button>
       </details>
     </footer>
-    <section id="sheet" hidden aria-live="polite"></section>
     <div id="toast" role="status" aria-live="polite" hidden></div>
   </div>
   <script type="module" src="/src/main.js"></script>

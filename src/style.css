@@ -22,7 +22,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--ambar); o
 #btn-floor strong { color: var(--ambar); }
 details#menu summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border: 2px solid var(--linha); cursor: pointer; list-style: none; }
 details#menu[open] { position: relative; } details#menu[open] button { position: absolute; right: 0; bottom: 52px; white-space: nowrap; }
-#sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tinta); border-top: 3px solid var(--ambar); padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 0 rgba(0,0,0,.25); z-index: 5; }
+#sheet { max-height: 45dvh; overflow-y: auto; background: var(--tinta); border-top: 3px solid var(--ambar); padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 0 rgba(0,0,0,.25); }
 #sheet h2 { margin: 0 0 8px; font-weight: normal; font-size: 18px; }
 #sheet p { margin: 4px 0 10px; color: #d8c7a8; }
 #sheet .opts { display: grid; gap: 8px; }
@@ -31,3 +31,8 @@ details#menu[open] { position: relative; } details#menu[open] button { position:
 #sheet .close { margin-top: 10px; width: 100%; }
 #toast { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); background: var(--creme); color: var(--tinta); padding: 8px 14px; border: 2px solid var(--tinta); max-width: 90%; text-align: center; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.float { position: absolute; transform: translate(-50%, -100%); color: var(--ambar); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 var(--tinta); pointer-events: none; animation: sobe 900ms ease-out forwards; z-index: 4; }
+@keyframes sobe { to { transform: translate(-50%, calc(-100% - 36px)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .float { animation-duration: 1ms; } }
+.hud-res { text-align: center; } .hud-res strong { font-weight: normal; }
+.bar { height: 4px; background: var(--linha); margin-top: 2px; } .bar i { display: block; height: 100%; background: var(--creme); }
