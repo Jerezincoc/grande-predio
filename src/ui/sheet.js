@@ -1,7 +1,9 @@
 // Painel inferior: escolher o que construir num espaço livre, ou ver a sala existente.
-import { buildRoom, canBuildRoom, collectRoom, upgradeCentral } from '../core/actions.js';
+import { buildRoom, canBuildRoom, collectRoom, upgradeCentral, upgradeJob, upgradeRoom } from '../core/actions.js';
 import { phaseOf } from '../core/clock.js';
-import { centralCapacity, collection, roomCost, roomIncome, roomTime, stockCap, upgradeCost } from '../core/econ.js';
+import { centralCapacity, collection, effectiveRoomIncome, levelMult, roomCost, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
+import { emit } from '../events.js';
+import { buildElevator, canBuildElevator, cabins, elevatorCapacity, elevatorCost, elevatorJob, elevatorLoad } from '../core/elevator.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
 import { lockReason, residentBonus } from '../core/residents.js';
@@ -22,29 +24,75 @@ let ctx = null; // { B, state }
 let shownKind = null;
 
 export function closeSheet() {
+  const hadFocus = el().contains(document.activeElement); // Fechar, compra concluída ou Esc: o foco volta à vaga
   current = null;
   clearSelection();
   el().hidden = true;
+  if (hadFocus) document.getElementById('view')?.focus();
 }
 
-export function openSheet(B, state, floor, cell) {
+/** Ficha do elevador (núcleo do prédio): vazio, em obra ou pronto, com capacidade e demanda. */
+function describeCore(B, state) {
+  const phase = phaseOf(B, state.time);
+  const l = elevatorLoad(B, state, phase);
+  const job = elevatorJob(state);
+  const n = cabins(state);
+  const estado = job ? `em obra: ${fmtDuration(job.remaining)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}` : n ? `${n} ${n === 1 ? 'cabine pronta' : 'cabines prontas'}` : 'poço vazio, sem cabine';
+  const fila = l.load > 1 ? `<b class="ruim">Gargalo:</b> falta lugar para ${Math.ceil(l.demand - l.capacity)} pessoas; formam fila nos andares.`
+    : l.load > 0.75 ? 'Apertado: perto do limite.' : 'Folgado.';
+  return `<div class="nivel"><b>Elevador</b> · ${estado}</div>` +
+    `<dl><dt>Capacidade</dt><dd>${elevatorCapacity(B, state)} pessoas${job ? ` <small>sobe para ${elevatorCapacity(B, state) + B.elevator.perCabin} ao concluir</small>` : ''}</dd>` +
+    `<dt>Demanda agora</dt><dd>${l.demand.toFixed(1).replace('.', ',')} pessoas</dd><dt>Situação</dt><dd>${fila}</dd></dl>` +
+    `<p class="dim star">O elevador não gasta espaço das 12 vagas. A satisfação de moradores e as estrelas vão ler este número.</p>`;
+}
+
+function renderCore() {
+  const { B, state } = ctx;
+  const root = el();
+  root.hidden = false;
+  root.innerHTML = `<h2>Elevador</h2><div class="ficha">${describeCore(B, state)}</div><div class="pick"><button type="button" class="opt build-elev"></button></div>`;
+  root.querySelector('.build-elev').addEventListener('click', () => {
+    const r = buildElevator(B, state);
+    if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(elevatorCost(B, state) - state.money)))} para o elevador.` : r.reason);
+  });
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'close'; close.textContent = 'Fechar';
+  close.addEventListener('click', closeSheet);
+  root.append(close);
+  refreshCore();
+}
+
+function refreshCore() {
+  const { B, state } = ctx;
+  const b = el().querySelector('.build-elev');
+  const check = canBuildElevator(B, state);
+  b.textContent = elevatorJob(state) ? 'Elevador em obra' : `Construir elevador · $ ${fmtMoney(elevatorCost(B, state))} · ${fmtDuration(B.elevator.baseTime * B.elevator.timeRate ** cabins(state))}`;
+  b.setAttribute('aria-disabled', String(!check.ok));
+  const f = el().querySelector('.ficha');
+  const html = describeCore(B, state);
+  if (f.innerHTML !== html) f.innerHTML = html;
+}
+
+export function openSheet(B, state, floor, cell, { focus = false } = {}) {
   ctx = { B, state };
   current = { floor, cell };
+  if (cell < 0) { clearSelection(); shownKind = 'nucleo'; renderCore(); if (focus) el().querySelector('.build-elev')?.focus(); return; }
   const room = roomHere();
   const prev = getSelection();
   // espaço livre: fica selecionado; a sala já escolhida continua valendo se couber no novo vão
   const keep = !room && prev?.type && !previewBuild(B, state, floor, cell, prev.type).reason?.startsWith('Não cabe') ? prev.type : null;
   if (room) clearSelection(); else setSelection({ floor, cell, type: keep });
   render();
+  if (focus) el().querySelector('.opt:not([aria-disabled=true]), .close')?.focus();
 }
 
 const roomHere = () => roomAt(ctx.B, ctx.state, current.floor, current.cell);
-const kindOf = (room) => (!room ? 'vazia' : room.building ? 'obra' : 'pronta');
+const kindOf = (room) => (current?.cell < 0 ? 'nucleo' : !room ? 'vazia' : room.building ? 'obra' : 'pronta');
 
 function describe(B, state, floor, room) {
   const r = B.rooms[room.type];
   const job = state.jobs.find((j) => j.kind === 'room' && j.roomId === room.id);
-  const head = `<strong>${r.label}</strong> · ${r.cells} espaços${r.height > 1 ? ` × ${r.height} andares` : ''}`;
+  const head = `<strong>${r.cells} ${r.cells === 1 ? 'espaço' : 'espaços'}${r.height > 1 ? ` × ${r.height} andares` : ''}</strong>`;
   if (room.building) {
     return `${head}<br>Em obra: ${fmtDuration(job ? job.remaining : 0)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}.`;
   }
@@ -54,9 +102,19 @@ function describe(B, state, floor, room) {
   }
   if (r.income > 0) {
     const auto = collection(B, state).auto.has(room.id);
-    const rate = roomIncome(B, room.type, floor, phaseOf(B, state.time), residentBonus(B, state)).toFixed(2).replace('.', ',');
-    return `${head}<br>Renda: $ ${rate}/s · cobrança ${auto ? 'automática' : 'manual'}.` +
-      (auto ? '' : `<br>Guardado: $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor))}.`);
+    const phase = phaseOf(B, state.time);
+    const bonus = residentBonus(B, state);
+    const rate = (ph, lv = room.level) => effectiveRoomIncome(B, state, floor, room, ph, lv); // com recursos, satisfação e almoço: igual ao que a simulação deposita
+    const money = (v) => v.toFixed(2).replace('.', ',');
+    const pct = (m) => `+${Math.round((m - 1) * 100)}%`;
+    const next = room.level < B.levels.max ? ` → $ ${money(rate(phase, room.level + 1))} no nível ${room.level + 1}` : '';
+    return `${head}` +
+      `<div class="nivel"><b>Nível ${room.level}</b> de ${B.levels.max} · ${r.cells} ${r.cells === 1 ? 'espaço' : 'espaços'} · acabamento ${visualTier(B, room.level) + 1} de ${B.levels.reformaAt.length + 1}${r.housing || r.group === 'trabalho' ? ' · ★ 1 de 5' : ''}</div>` +
+      `<dl><dt>Renda agora</dt><dd>$ ${money(rate(phase))}/s${next}<small>dia ${money(rate('dia'))} · tarde ${money(rate('entardecer'))} · noite ${money(rate('noite'))}</small></dd>` +
+      `<dt>O que soma</dt><dd>nível ${pct(levelMult(B, room.level))} · moradores ${pct(bonus)} · andar ${pct(1 + B.floorIncomeMult * (floor - 1))}</dd>` +
+      `<dt>Cobrança</dt><dd>${auto ? 'automática, pela Central' : `manual · guardado $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor, room.level))}`}</dd>` +
+      `<dt>Gente</dt><dd>${r.people ?? 0} ${r.people === 1 ? 'pessoa' : 'pessoas'}${r.housing ? ' moram aqui' : ' atendidas'}</dd></dl>` +
+      `<p class="dim star">★ Estrela: exige nível ${B.levels.max}, variedade de lojas e satisfação. Chega com a próxima versão da economia.</p>`;
   }
   return head;
 }
@@ -71,9 +129,21 @@ function actionButtons(B, state, floor, room) {
       enabled: () => { const c = upgradeCost(r, room.level); return c !== null && state.money >= c; },
       why: () => { const c = upgradeCost(r, room.level); return c === null ? 'A Central já está no nível máximo.' : `Faltam $ ${fmtMoney(Math.ceil(c - state.money))} para melhorar.`; } });
   } else if (r.income > 0) {
-    out.push({ act: 'collect', run: () => collectRoom(state, floor, room.id).ok,
+    out.push({ act: 'collect', run: () => { const g = collectRoom(state, floor, room.id); if (g.ok) emit('collect', { amount: g.amount, floor, id: room.id }); return g.ok; },
       label: () => `Coletar $ ${fmtMoney(room.stock)}`, enabled: () => room.stock >= 1,
       why: () => 'Ainda não juntou nada para coletar.' });
+    out.push({ act: 'level',
+      run: () => upgradeRoom(B, state, floor, room.id).ok,
+      label: () => {
+        const c = roomLevelCost(B, floor, room.type, room.level);
+        const job = upgradeJob(state, room.id);
+        if (job) return `Em reforma para o nível ${job.toLevel} · ${fmtDuration(job.remaining)}`;
+        if (c === null) return 'Nível máximo';
+        const reform = visualTier(B, room.level + 1) > visualTier(B, room.level);
+        return `${reform ? 'Reformar' : 'Melhorar'} para o nível ${room.level + 1} · $ ${fmtMoney(c)}${reform ? ' · acabamento novo' : ''}`;
+      },
+      enabled: () => { const c = roomLevelCost(B, floor, room.type, room.level); return c !== null && !upgradeJob(state, room.id) && state.money >= c; },
+      why: () => { const c = roomLevelCost(B, floor, room.type, room.level); if (upgradeJob(state, room.id)) return 'A reforma já está na fila de obras.'; return c === null ? 'A sala já está no nível máximo.' : `Faltam $ ${fmtMoney(Math.ceil(c - state.money))} para melhorar.`; } });
   }
   return out;
 }
@@ -81,6 +151,7 @@ function actionButtons(B, state, floor, room) {
 let actions = [];
 
 function render() {
+  if (current.cell < 0) return renderCore();
   const { B, state } = ctx;
   const { floor, cell } = current;
   const room = roomHere();
@@ -96,7 +167,7 @@ function render() {
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
       if (allowedTypes(state) && !allowedTypes(state).includes(type)) continue; // menu que cresce com o tutorial
-      if (r.wip) continue; // dados prontos, mecânica ainda não existe (serviços, subsolo)
+      if (r.wip || r.basement) continue; // salas de subsolo só aparecem nos subsolos
       if (r.cells > run.end - run.start) continue; // não cabe
       if (r.onlyFloor && r.onlyFloor !== floor) continue;
       const b = document.createElement('button');
@@ -136,15 +207,18 @@ function render() {
     });
     refreshOptions();
   } else {
-    root.innerHTML = `${head}<p>${describe(B, state, floor, room)}</p>`;
+    root.innerHTML = `<h2>${B.rooms[room.type].label} · andar ${floor}</h2><div class="ficha">${describe(B, state, floor, room)}</div>`;
     actions = room.building ? [] : actionButtons(B, state, floor, room);
+    const bar = document.createElement('div');
+    bar.className = 'pick';
+    if (actions.length) root.append(bar);
     for (const a of actions) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt';
       b.addEventListener('click', () => { if (!a.run()) toast(a.why()); });
       a.el = b;
-      root.append(b);
+      bar.append(b);
     }
     refreshActions();
   }
@@ -203,9 +277,12 @@ export function refreshSheet() {
   const { B, state } = ctx;
   const room = roomHere();
   if (kindOf(room) !== shownKind) return render();
+  if (shownKind === 'nucleo') return refreshCore();
   if (shownKind === 'vazia') return refreshOptions();
-  const p = el().querySelector('p');
+  const p = el().querySelector('.ficha');
   const text = describe(B, state, current.floor, room);
   if (p.innerHTML !== text) p.innerHTML = text;
   refreshActions();
 }
+
+export const isSheetOpen = () => !!current;

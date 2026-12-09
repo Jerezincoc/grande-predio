@@ -15,10 +15,10 @@ export const xpNeeded = (B, level) => Math.round(B.residents.xpBase * B.resident
 export const residentBonus = (B, state) => 1 + B.residents.incomeBonusPerLevel * (state.resident.level - 1);
 
 /** Soma `dt` segundos de convivência e sobe de nível quando der. */
-export function gainResidentXp(B, state, dt) {
+export function gainResidentXp(B, state, dt, people = residentCount(B, state)) {
   const r = state.resident;
   if (r.level >= B.residents.maxLevel) return;
-  r.xp += residentCount(B, state) * dt;
+  r.xp += people * dt; // `people`: quem já morava no começo do intervalo
   while (r.level < B.residents.maxLevel && r.xp >= xpNeeded(B, r.level)) {
     r.xp -= xpNeeded(B, r.level);
     r.level += 1;

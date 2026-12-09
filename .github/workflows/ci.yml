@@ -13,3 +13,4 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: python3 -I docs/economia/simulador/teste_curto.py # simulador + gravador de missões (1 dia, ~7 s)

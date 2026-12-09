@@ -52,3 +52,13 @@ Pedreiros: anônimos (capacete, colete, ofício). Nada de nome, fala ou mania.
 - **P2:** o jogo ainda não tem `kitinete`, `loja` (2), `escritorio`, `central`, `lobby` de 6, serviços e subsolo como tipos de sala; basta criar a entrada em `balance.json` com `art` = id da tabela. Salas de 2 andares (`mercado`, `apto_grande`) precisam ocupar dois andares na grade; o sprite já vem inteiro (88 px) e o `building.js` só precisa desenhá-lo a partir do andar de baixo. Nível de reforma: passar `r.level` (0 a 2) já troca a arte.
 - **P6:** os loops têm gatilhos claros para som (tampa da panela, guichê carimbando, elevador abrindo, impressora).
 - Escala de pessoa: uma só (corpo de ~23 px). Crianças aparecem sentadas; se a direção quiser crianças menores, é um esqueleto novo no motor.
+
+
+## Arte v2 (variações, adereços e cenário)
+
+- Cada sala é desenhada 4 vezes (variantes). Linha da folha: `((variante*3)+fase)*3+nível`. `atlas.json` traz `variantes` por sala. O jogo escolhe a variante por hash do `room.id`, sem repetir a da vizinha do mesmo tipo.
+- `tools/sprites/salas/05-variacao.js`: espelhamento, paleta de móveis e paredes, moradores diferentes, adereços só em espaço livre de todos os quadros, sombras de teto e quina. Determinístico (duas gerações dão os mesmos pixels).
+- `60-rua.js`: folhas `rua` (poste, ipê, banco, carros, lixeira, vira-lata) e `passantes`.
+- Nível visual: `visualLevel(level)` em `src/render/sprites.js` (1 = básica, 2 a 5 = arrumada, 6+ = refinada).
+- `src/render/luz.js` (fases contínuas, atraso por sala) e `src/render/cenario.js` (céu, cidade, rua, fachada, telhado).
+- Capturas: `PW_DIR=<pasta com playwright-core> node tools/captura/capturar.mjs <saída>` com `npm run dev -- --port 5199`.

@@ -64,7 +64,8 @@ export function showAway(away) {
     `<p class="dim">Você ficou fora por ${fmtDuration(away.seconds)}${away.capped ? ' (o prédio só rende por até 8 horas fora)' : ''}.</p>` +
     (away.earned >= 1 ? `<p>Entrou no caixa <span class="big">$ ${fmtMoney(away.earned)}</span> (a Central cobrou sozinha, a metade do ritmo normal).</p>` : '') +
     (away.stored >= 1 ? `<p>As salas juntaram <span class="big">$ ${fmtMoney(away.stored)}</span> para você coletar. Toque nas salas com moeda.</p>` : '') +
-    (away.earned < 1 && away.stored < 1 ? '<p>O prédio ainda não rende nada. Construa uma moradia para começar.</p>' : '') +
+    (away.stored < 1 && away.available >= 1 ? `<p>Há <span class="big">$ ${fmtMoney(away.available)}</span> esperando nas salas (o estoque já estava cheio). Toque nas salas com moeda.</p>` : '') +
+    (away.earned < 1 && away.stored < 1 && away.available < 1 ? '<p>O prédio ainda não rende nada. Construa uma moradia para começar.</p>' : '') +
     (parts.length ? `<ul>${parts.map((p) => `<li>${p}</li>`).join('')}</ul>` : '');
   const dlg = $('dlg-back');
   $('back-ok').onclick = () => dlg.close();

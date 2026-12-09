@@ -1,0 +1,45 @@
+{
+  "_nota": "Recursos (S6/S7), parâmetros da especificação: sem ligação da cidade, gerador 5, bateria 10 à noite, cada instalação atende 12. Os recursos só pesam depois de escavar o B1 (é ele que 'libera' energia, água e lixo). Valores INVENTADOS salvo onde a especificação diz.",
+  "energy": {
+    "baseSupply": 0,
+    "demandPerRoom": 1,
+    "minCoverage": 0.5
+  },
+  "water": {
+    "freeResidents": 0,
+    "perResident": 1
+  },
+  "trash": {
+    "freeResidents": 0,
+    "perResident": 1
+  },
+  "service": {
+    "freeResidents": 12,
+    "upkeepPctPerRoom": 1.2,
+    "maxUpkeepPct": 30
+  },
+  "food": {
+    "supply": {
+      "banca": 4,
+      "loja": 14,
+      "mercado": 36
+    },
+    "demandPerStaff": 1,
+    "officeBase": 0.5
+  },
+  "satisfaction": {
+    "weights": {
+      "energia": 0.25,
+      "servico": 0.25,
+      "agua": 0.2,
+      "lixo": 0.15,
+      "comida": 0.15
+    },
+    "impact": {
+      "moradia": 0.3,
+      "comercio": 0.15,
+      "trabalho": 0.15
+    },
+    "_nota": "Elevador, ruído, verde e Lobby entram na satisfação quando existirem (I4/I5)."
+  }
+}

@@ -4,7 +4,7 @@ const subs = new Map();
 export const on = (name, fn) => (subs.set(name, [...(subs.get(name) ?? []), fn]), () => subs.set(name, subs.get(name).filter((f) => f !== fn)));
 export const emit = (name, data = {}) => (subs.get(name) ?? []).forEach((f) => f(data));
 
-const roomIds = (s) => new Map(s.floors.flatMap((f, i) => f.rooms.map((r) => [r.id, { floor: i + 1, type: r.type, building: !!r.building }])));
+const roomIds = (s) => new Map(s.floors.flatMap((f, i) => f.rooms.map((r) => [r.id, { floor: i + 1, type: r.type, building: !!r.building, level: r.level ?? 1 }])));
 
 /** Foto do estado que importa para os eventos. */
 export const snapshot = (s, phase) => ({
@@ -25,6 +25,7 @@ export function diffState(prev, s, phase, bus = emit) {
   for (const [id, r] of cur.rooms) {
     const before = prev.rooms.get(id);
     if (before?.building && !r.building) bus('roomDone', { id, floor: r.floor, type: r.type });
+    else if (before && !r.building && r.level > before.level) bus('levelUp', { id, floor: r.floor, type: r.type, level: r.level });
   }
   return cur;
 }

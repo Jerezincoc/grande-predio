@@ -273,7 +273,6 @@
       "group": "servico",
       "serves": 20,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 12,
         "residentLevel": 2
@@ -296,7 +295,6 @@
       "group": "servico",
       "serves": 25,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 18,
         "residentLevel": 3
@@ -319,7 +317,6 @@
       "group": "servico",
       "serves": 40,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 30,
         "residentLevel": 4
@@ -342,7 +339,6 @@
       "group": "servico",
       "serves": 30,
       "upkeepPct": 1.2,
-      "wip": true,
       "unlock": {
         "residents": 40,
         "residentLevel": 5
@@ -364,8 +360,7 @@
       "people": 0,
       "group": "subsolo",
       "basement": true,
-      "energy": 5,
-      "wip": true
+      "energy": 5
     },
     "baterias": {
       "label": "Baterias",
@@ -384,11 +379,54 @@
       "group": "subsolo",
       "basement": true,
       "nightEnergy": 10,
-      "wip": true,
       "unlock": {
         "residents": 25,
         "residentLevel": 3
       }
+    },
+    "cisterna": {
+      "label": "Cisterna",
+      "cells": 2,
+      "art": "faztudo",
+      "baseCost": 160,
+      "rate": 1.3,
+      "baseTime": 16,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "subsolo",
+      "basement": true,
+      "unlock": {
+        "residents": 8
+      },
+      "water": 12,
+      "artPendente": true
+    },
+    "lixo": {
+      "label": "Coleta de lixo",
+      "cells": 2,
+      "art": "lavanderia",
+      "baseCost": 140,
+      "rate": 1.3,
+      "baseTime": 16,
+      "income": 0,
+      "mult": {
+        "dia": 1,
+        "entardecer": 1,
+        "noite": 1
+      },
+      "people": 0,
+      "group": "subsolo",
+      "basement": true,
+      "unlock": {
+        "residents": 10
+      },
+      "trash": 12,
+      "artPendente": true
     }
   },
   "builders": {
@@ -400,7 +438,9 @@
     "startHour": 8,
     "dayFrom": 6,
     "duskFrom": 17,
-    "nightFrom": 19
+    "nightFrom": 19,
+    "lunchFrom": 11,
+    "lunchTo": 14
   },
   "offline": {
     "incomeRate": 0.5,
@@ -412,6 +452,8 @@
     "intervalSeconds": 10
   },
   "cellsPerFloor": 12,
+  "elevator": { "_nota": "v0.5 (HERDADO da v0.3): infraestrutura sem espaço. Capacidade 14 + 12 por cabine pronta, preço 267 x 1,30^prontas, obra de 27 s. Demanda: cada sala gera cells*altura/3 pessoas, +6% por andar acima do térreo; comércio e escritório à noite x0,3. As missões pedem até 20 cabines (maxCabins). O elevador só pesa na satisfação (estrelas, ainda sem código); aqui ele aparece como gargalo.", "baseCapacity": 14, "perCabin": 12, "baseCost": 267, "rate": 1.3, "baseTime": 27, "timeRate": 1.03, "minFloors": 2, "maxCabins": 20, "demand": { "cellRef": 3, "perRoom": 1, "perFloor": 0.06, "nightCommerce": 0.3 } },
+  "levels": { "_nota": "Nível de sala (v0.3/v0.5, HERDADO): renda +8% por nível, x1,4 nos níveis 5 e 10; custo = custo-base da sala x 4 x 1,6^(n-1) x taxa de andar. A cada 'reformaEvery' níveis a sala ganha acabamento novo (arte). Estrelas dependem de variedade e satisfação e ainda não existem no código.", "max": 10, "bonus": 0.08, "marcos": [[5, 1.4], [10, 1.4]], "costMult": 4, "rate": 1.6, "reformaAt": [4, 8], "timeMult": 1 },
   "collect": {
     "capSeconds": 300,
     "_nota": "Sem Central de Cobrança a renda fica na sala (até stockSeconds de produção, ou capSeconds se a sala não tiver) e se coleta tocando nela: é o relógio do gênero (Tiny Tower). Com Central, as salas atendidas (por ordem de construção, medidas em pessoas) pagam direto no caixa."
@@ -511,5 +553,46 @@
         ]
       ]
     }
+  },
+  "gems": {
+    "_nota": "Gemas só vêm de missões (docs/missoes/gemas.md). Ralos da economia v0.5 (docs/economia/README.md seção 6): pedreiro 30/60/100/150/220, vaga de fila 25 x2, depósito de ausência 30 x2, aceleração 1 gema por 10 min restantes.",
+    "tiers": {
+      "R1": 1,
+      "R2": 2,
+      "R3": 3,
+      "R4": 5,
+      "R5": 8,
+      "R6": 12
+    },
+    "shop": {
+      "builder": [
+        30,
+        60,
+        100,
+        150,
+        220
+      ],
+      "queue": [
+        25,
+        25
+      ],
+      "deposit": [
+        30,
+        30
+      ],
+      "depositHours": 2,
+      "rushSeconds": 600
+    },
+    "queueBase": 1
+  },
+  "basement": {
+    "_nota": "Subsolos B1..B3 (economia v0.5: 3 subsolos). Escavar custa caixa e entra na fila de obras; só salas com basement:true ficam nos subsolos, e elas não ficam acima do solo. Custos e tempos são parâmetros iniciais (INVENTADO).",
+    "max": 3,
+    "unlockFloors": 2,
+    "digBase": 600,
+    "digRate": 2.4,
+    "digTime": 40,
+    "digTimeRate": 1.4,
+    "serviceMult": 1
   }
 }
