@@ -14,6 +14,7 @@ import { advanceTutorial } from './core/tutorial.js';
 import { drawHint, updateMural } from './ui/mural.js';
 import { getSelection, selectionRevision } from './ui/selection.js';
 import { drawSelection, roomRect } from './render/selection.js';
+import { drawRings } from './render/rings.js';
 import { loadPrefs } from './core/prefs.js';
 import { diffAway, snapshot } from './core/away.js';
 import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
@@ -180,6 +181,7 @@ function frame(now) {
   const calm = isMotionReduced();
   const tNow = calm ? 0 : now / 1000;
   drawBuilding(ctx, B, state, view, tNow, (kind, id) => (calm ? [0, 0] : jiggle(state, kind, id, now / 1000)));
+  drawRings(ctx, B, state, view, tNow);
   keepSelectionInView();
   if (getSelection()) drawSelection(ctx, B, state, view, getSelection(), tNow);
   else drawHint(ctx, B, state, view, tNow);
