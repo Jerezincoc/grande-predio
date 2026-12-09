@@ -2,7 +2,7 @@
 // sempre inteira (regra da direção criativa). O desenho depende só do estado e da vista.
 import { hourOf, phaseOfHour } from '../core/clock.js';
 import { C, mix } from './palette.js';
-import { stockCap } from '../core/econ.js';
+import { stockCap, visualTier } from '../core/econ.js';
 import { baseFloorOf, roomAt } from '../core/grid.js';
 import { ROOM_H, ROOM_W, roomSprite } from './sprites.js';
 
@@ -242,9 +242,9 @@ export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
         const def = B.rooms[r.type];
         if (def.art === 'verde') { ctx.fillStyle = C.ceu[phase]; ctx.fillRect(gx + r.x * CELL, y, def.cells * CELL, ROOM_H); } // sem parede de fundo: o céu aparece
         const [jx, jy] = r.building ? jiggle('room', r.id) : [0, 0];
-        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0, def.height ?? 1), gx + r.x * CELL + jx, y + jy, def.cells * CELL);
-        if (!r.building && def.income > 0 && r.stock >= Math.min(stockCap(B, r.type, n) * 0.15, COIN_MIN)) {
-          const full = r.stock >= stockCap(B, r.type, n) * 0.95;
+        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, visualTier(B, r.level), def.height ?? 1), gx + r.x * CELL + jx, y + jy, def.cells * CELL);
+        if (!r.building && def.income > 0 && r.stock >= Math.min(stockCap(B, r.type, n, r.level) * 0.15, COIN_MIN)) {
+          const full = r.stock >= stockCap(B, r.type, n, r.level) * 0.95;
           drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 5 - (full && frame % 2 ? 1 : 0));
         }
       }

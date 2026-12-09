@@ -9,7 +9,8 @@ import { collection, incomePerSecond } from './core/econ.js';
 import { unlockedTypes } from './core/residents.js';
 import { floorCost } from './core/econ.js';
 import { fmtMoney } from './core/format.js';
-import { drawBuilding, hitTest, maxCam } from './render/building.js';
+import { visualTier } from './core/econ.js';
+import { drawBuilding, hitTest, maxCam, spaceRect } from './render/building.js';
 import { advanceTutorial } from './core/tutorial.js';
 import { drawHint, updateMural } from './ui/mural.js';
 import { getSelection, selectionRevision } from './ui/selection.js';
@@ -22,7 +23,7 @@ import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
-import { diffState, emit } from './events.js';
+import { diffState, emit, on } from './events.js';
 import { camShake, fx, drawFx, jiggle, update as updateFx, wireFx } from './fx/fx.js';
 import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
 import { wireAudio } from './audio/wire.js';
@@ -72,7 +73,9 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
-    if (hit?.room && !hit.room.building) {
+    // coleta só no toque na moeda (canto da sala); no resto da sala, abre a ficha sem mexer no caixa
+    const rr = hit?.room && !hit.room.building ? spaceRect(B, state, view, hit.floor, hit.room.x, B.rooms[hit.room.type].cells) : null;
+    if (rr && lx >= rr.x + rr.w - 16 && ly <= rr.y + 16) {
       const got = collectRoom(state, hit.floor, hit.room.id);
       if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount, floor: hit.floor, id: hit.room.id }); }
     }
@@ -86,6 +89,15 @@ bindInput(canvas, {
 document.getElementById('btn-floor').addEventListener('click', () => {
   const r = buildFloor(B, state);
   if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(floorCost(B, state.floors.length + 1) - state.money)))} para o andar.` : r.reason);
+});
+
+// sala melhorada: texto sobe da própria sala
+on('levelUp', ({ floor, id, level }) => {
+  const reform = visualTier(B, level) > visualTier(B, level - 1);
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === id);
+  if (!room) return;
+  const r = spaceRect(B, state, view, floor, room.x, B.rooms[room.type].cells);
+  floatText(reform ? `REFORMA! NÍVEL ${level}` : `NÍVEL ${level}`, (r.x + r.w / 2) * view.scale, r.y * view.scale);
 });
 
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam

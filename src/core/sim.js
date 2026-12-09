@@ -18,10 +18,10 @@ export function tick(B, state, dt, { incomeMult = 1, jobsMult = 1 } = {}) {
   state.floors.forEach((f, i) => {
     for (const r of f.rooms) {
       if (r.building) continue;
-      const amount = roomIncome(B, r.type, i + 1, phase, bonus) * dt * incomeMult;
+      const amount = roomIncome(B, r.type, i + 1, phase, bonus, r.level) * dt * incomeMult;
       if (amount <= 0) continue;
       if (auto.has(r.id)) earned += amount;
-      else r.stock = Math.min(stockCap(B, r.type, i + 1), (r.stock ?? 0) + amount);
+      else r.stock = Math.min(stockCap(B, r.type, i + 1, r.level), (r.stock ?? 0) + amount);
     }
   });
   gainResidentXp(B, state, dt * incomeMult);

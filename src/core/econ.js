@@ -27,10 +27,30 @@ export function roomTime(B, state, n, type) {
   return r.baseTime * (1 + B.floorTimeMult * (n - 1)) * B.repeatTimeMult ** roomCount(state, type);
 }
 
+/** Multiplicador de renda do nível da sala (1 no nível 1). */
+export function levelMult(B, level = 1) {
+  const L = B.levels;
+  let m = 1 + L.bonus * (level - 1);
+  for (const [at, f] of L.marcos) if (level >= at) m *= f;
+  return m;
+}
+
+/** Custo de subir a sala do nível `level` para o seguinte (null no nível máximo). */
+export function roomLevelCost(B, floorNumber, type, level) {
+  if (level >= B.levels.max) return null;
+  return Math.round(B.rooms[type].baseCost * B.levels.costMult * B.levels.rate ** (level - 1) * B.floorCostMult ** (floorNumber - 1));
+}
+
+/** Duração da reforma que sobe a sala de nível: uma obra base da sala, no andar dela. */
+export const roomLevelTime = (B, floorNumber, type) => B.rooms[type].baseTime * B.levels.timeMult * (1 + B.floorTimeMult * (floorNumber - 1));
+
+/** Faixa de acabamento da arte (0 básica, 1 arrumada, 2 refinada) para o nível da sala. */
+export const visualTier = (B, level = 1) => B.levels.reformaAt.filter((n) => level >= n).length;
+
 /** Renda por segundo de uma sala pronta, na fase do dia dada. */
-export function roomIncome(B, type, floorNumber, phase, bonus = 1) {
+export function roomIncome(B, type, floorNumber, phase, bonus = 1, level = 1) {
   const r = B.rooms[type];
-  return r.income * (1 + B.floorIncomeMult * (floorNumber - 1)) * r.mult[phase] * bonus;
+  return r.income * (1 + B.floorIncomeMult * (floorNumber - 1)) * r.mult[phase] * bonus * levelMult(B, level);
 }
 
 /** Quantas pessoas uma Central de Cobrança no nível `level` atende. */
@@ -70,15 +90,15 @@ export function collection(B, state) {
 }
 
 /** Quanto uma sala guarda no máximo antes de parar de render (renda de `stockSeconds` da sala, ou `capSeconds`). */
-export const stockCap = (B, type, floorNumber) =>
-  B.rooms[type].income * (1 + B.floorIncomeMult * (floorNumber - 1)) * (B.rooms[type].stockSeconds ?? B.collect.capSeconds);
+export const stockCap = (B, type, floorNumber, level = 1) =>
+  B.rooms[type].income * (1 + B.floorIncomeMult * (floorNumber - 1)) * (B.rooms[type].stockSeconds ?? B.collect.capSeconds) * levelMult(B, level);
 
 /** Produção total por segundo no tempo de jogo atual (vá para o caixa ou fique nas salas). */
 export function incomePerSecond(B, state, phase = phaseOf(B, state.time)) {
   let total = 0;
   const bonus = residentBonus(B, state);
   state.floors.forEach((f, i) => {
-    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase, bonus);
+    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase, bonus, r.level);
   });
   return total;
 }

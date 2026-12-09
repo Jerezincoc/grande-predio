@@ -52,7 +52,7 @@ function coinPop(phase) {
       add({ kind: 'spark', x, fy, life: 0.7, col: C.ambar });
       continue;
     }
-    const amount = roomIncome(B, r.type, floor, phase) * 1.8;
+    const amount = roomIncome(B, r.type, floor, phase, 1, r.level) * 1.8;
     add({ kind: 'coin', x, fy, vy: 22, life: 1.0 });
     add({ kind: 'num', x: x + 3, fy: fy + 6, vy: 14, life: 1.3, text: '+' + (amount < 10 ? amount.toFixed(1).replace('.', ',') : fmtMoney(amount).replace(' mil', 'm').replace(' mi', 'm')) });
   }
@@ -114,6 +114,7 @@ export function wireFx(getCtx) {
     burst({ x: 0, fy: (floor - 1) * FLOOR_H, w: w.bw, h: FLOOR_H }, 28, 1.6);
   });
   on('phase', ({ phase }) => phaseChange(phase));
+  on('levelUp', ({ floor, id }) => doneRoom(floor, id)); // sala melhorada: mesmo estouro de confete da obra pronta
   on('collect', ({ floor, id }) => { // coleta manual: três moedinhas saltam da sala
     const { B, state } = fx.get();
     const room = state.floors[floor - 1]?.rooms.find((r) => r.id === id);
@@ -126,7 +127,7 @@ export function wireFx(getCtx) {
     if (fx.quality() < 2) return;
     // poeira nas salas que estão sendo construídas agora
     for (const j of state.jobs.slice(0, state.builders)) {
-      if (j.kind === 'room') {
+      if (j.kind === 'room' || j.kind === 'upgrade') {
         const room = state.floors[j.floor - 1].rooms.find((r) => r.id === j.roomId);
         if (!room) continue;
         const b = roomBox(B, j.floor, room);
