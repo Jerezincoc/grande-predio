@@ -10,5 +10,5 @@ export function applyOffline(B, state, elapsedSeconds) {
   if (!(elapsedSeconds >= o.minSeconds)) return null;
   const seconds = Math.min(elapsedSeconds, o.capHours * 3600);
   const earned = advance(B, state, seconds, { incomeMult: o.incomeRate, jobsMult: o.jobsRate }, 10);
-  return { seconds, earned };
+  return { seconds, earned, capped: elapsedSeconds > seconds };
 }

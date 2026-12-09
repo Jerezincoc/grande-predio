@@ -23,7 +23,7 @@ export function updateHud(B, state) {
   if (n > B.maxFloors) btn.innerHTML = 'Prédio completo';
   else if (pending) btn.innerHTML = `Andar ${n - 0} em obra…`;
   else btn.innerHTML = `Construir andar ${n} <strong>$ ${fmtMoney(floorCost(B, n))}</strong>`;
-  btn.disabled = !canBuildFloor(B, state).ok;
+  btn.setAttribute('aria-disabled', String(!canBuildFloor(B, state).ok));
 }
 
 let toastTimer = 0;

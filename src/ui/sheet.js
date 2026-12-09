@@ -5,6 +5,13 @@ import { centralCapacity, collection, roomCost, roomIncome, roomTime, stockCap, 
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
 import { lockReason } from '../core/residents.js';
+import { toast } from './hud.js';
+
+/** Texto de recusa para o jogador; falta de dinheiro diz quanto falta. */
+export function refusal(check, cost, money) {
+  if (check.reason?.startsWith('Dinheiro')) return `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(cost - money)))} para isso.`;
+  return check.reason ?? 'Não deu.';
+}
 
 const el = () => document.getElementById('sheet');
 let current = null; // { floor, cell }
@@ -52,10 +59,12 @@ function actionButtons(B, state, floor, room) {
   if (r.central) {
     out.push({ act: 'upgrade', run: () => upgradeCentral(B, state, floor, room.id).ok,
       label: () => { const c = upgradeCost(r, room.level); return c === null ? 'Nível máximo' : `Melhorar para o nível ${room.level + 1} · $ ${fmtMoney(c)}`; },
-      enabled: () => { const c = upgradeCost(r, room.level); return c !== null && state.money >= c; } });
+      enabled: () => { const c = upgradeCost(r, room.level); return c !== null && state.money >= c; },
+      why: () => { const c = upgradeCost(r, room.level); return c === null ? 'A Central já está no nível máximo.' : `Faltam $ ${fmtMoney(Math.ceil(c - state.money))} para melhorar.`; } });
   } else if (r.income > 0) {
     out.push({ act: 'collect', run: () => collectRoom(state, floor, room.id).ok,
-      label: () => `Coletar $ ${fmtMoney(room.stock)}`, enabled: () => room.stock >= 1 });
+      label: () => `Coletar $ ${fmtMoney(room.stock)}`, enabled: () => room.stock >= 1,
+      why: () => 'Ainda não juntou nada para coletar.' });
   }
   return out;
 }
@@ -85,7 +94,9 @@ function render() {
       b.dataset.info = `· ${r.cells} esp.${r.height > 1 ? ` × ${r.height} andares` : ''} · ${fmtDuration(roomTime(B, state, floor, type))}`;
       b.innerHTML = `<span>${r.label} <small></small></span><b></b>`;
       b.addEventListener('click', () => {
-        if (buildRoom(B, state, floor, cell, type).ok) closeSheet();
+        const r = buildRoom(B, state, floor, cell, type);
+        if (r.ok) closeSheet();
+        else toast(refusal(r, roomCost(B, state, floor, type), state.money));
       });
       opts.append(b);
     }
@@ -98,7 +109,7 @@ function render() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt';
-      b.addEventListener('click', () => a.run());
+      b.addEventListener('click', () => { if (!a.run()) toast(a.why()); });
       a.el = b;
       root.append(b);
     }
@@ -115,7 +126,7 @@ function render() {
 function refreshActions() {
   for (const a of actions) {
     a.el.textContent = a.label();
-    a.el.disabled = !a.enabled();
+    a.el.setAttribute('aria-disabled', String(!a.enabled()));
   }
 }
 
@@ -127,7 +138,8 @@ function refreshOptions() {
     const check = canBuildRoom(B, state, current.floor, current.cell, b.dataset.type);
     const why = lockReason(B, state, b.dataset.type) ?? (check.reason?.startsWith('Dinheiro') ? null : check.reason);
     b.querySelector('small').textContent = !check.ok && why ? `· ${why}` : b.dataset.info;
-    b.disabled = !check.ok;
+    // aria-disabled (e não disabled): o toque ainda explica por que não dá
+    b.setAttribute('aria-disabled', String(!check.ok));
   }
 }
 
