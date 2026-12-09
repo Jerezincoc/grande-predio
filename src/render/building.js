@@ -245,7 +245,7 @@ export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
         fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0, def.height ?? 1), gx + r.x * CELL + jx, y + jy, def.cells * CELL);
         if (!r.building && def.income > 0 && r.stock >= Math.min(stockCap(B, r.type, n) * 0.15, COIN_MIN)) {
           const full = r.stock >= stockCap(B, r.type, n) * 0.95;
-          drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 4 - (full && frame % 2 ? 1 : 0));
+          drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 5 - (full && frame % 2 ? 1 : 0));
         }
       }
     }
