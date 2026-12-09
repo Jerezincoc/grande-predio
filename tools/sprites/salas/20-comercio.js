@@ -54,6 +54,8 @@ sala({ id: "padaria", label: "Padaria", cells: 4, group: "comércio", mode: "com
     if (n >= 1) for (let x = 22; x < 62; x++) { const s = (x >> 2) % 2; b.rect(x, 0, 1, 3, s ? "#f2eee0" : (n === 2 ? "#2b2024" : "#c8664a")); b.set(x, 3, s ? "#c8bc9c" : "#8a3a2a"); }
     // pendentes
     const pen = n === 0 ? 0 : 1; if (pen) for (const x of [30, 52]) { b.rect(x, 3, 1, 5, "#2b2024"); b.rect(x - 2, 8, 5, 2, n === 2 ? "#e0b860" : "#c8664a"); b.rect(x - 1, 10, 3, 1, c.lit ? "#fff0b8" : "#8a8070"); c.lamp(x, 11, 3, 18, "#ffe0a0"); }
+    // detalhe: máquina de senha vermelha no balcão e um pão que rolou para o chão
+    b.rect(39, 22, 3, 3, "#c8402c"); b.set(40, 23, "#f2eee0"); b.rect(20, 37, 3, 2, "#d9a45c"); b.set(20, 37, "#e8c48c");
     // gato na vitrine
     cat(b, 27, 10, f, "sleep"); if (c.lit) b.set(28, 9, "#b8c8d0");
     // gente
@@ -202,6 +204,8 @@ sala({ id: "mercado", label: "Mercado (4×2)", cells: 4, floors: 2, group: "com�
       else if (c.tarde) { pessoa(kb, GENTE.caixa, P.sweep(f % 4), 40, 34); pessoa(kb, GENTE.clientB, P.stand(f % 4), 58, 33, true); }
       else grade(k, 0, 8, 64, 32, 1);
     });
+    // detalhe: carrinho abandonado torto no corredor e etiqueta de preço caída
+    b.rect(30, 78, 9, 1, "#8a8a96"); b.rect(31, 79, 1, 4, "#8a8a96"); b.rect(37, 78, 1, 5, "#8a8a96"); b.rect(31, 83, 8, 1, "#8a8a96"); b.disc(32, 85, 1, "#2b2024"); b.disc(38, 85, 1, "#2b2024"); b.rect(32, 80, 5, 2, "#e8c060"); b.rect(10, 87, 3, 1, "#f2eee0"); b.set(11, 87, "#c8402c");
     // escada interna no canto direito
     b.rect(48, 33, 15, 15, mixc("#cdbfa8", "#1c1218", .4));
     for (let s = 0; s < 6; s++) { const x = 49 + s * 2, y = 81 - s * 8; b.rect(x, y, 4, 2, "#8a8a96"); b.rect(x, y, 4, 1, "#b0b0bc"); b.rect(x, y + 2, 2, 6, "#5a5a66"); }

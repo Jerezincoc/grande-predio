@@ -14,7 +14,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const files = ['engine.js', 'scenes.js', ...fs.readdirSync(path.join(dir, 'salas')).filter((f) => f.endsWith('.js')).sort().map((f) => 'salas/' + f)];
 const src = files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n;\n');
-const G = new Function(`${src}\nreturn { ROOMS, FR, PH, NIV, SHEETS, Buf, person, P, WORKER };`)();
+const G = new Function(`${src}\nreturn { ROOMS, FR, PH, NIV, NV, SHEETS, Buf, person, P, WORKER };`)();
 const only = process.argv[2];
 
 function toRGBA(bufs, w, h, cols, rows) {
@@ -30,15 +30,16 @@ function toRGBA(bufs, w, h, cols, rows) {
   return { W, H, px };
 }
 
-const atlas = { frames: G.FR, fases: G.PH, niveis: G.NIV, salas: {}, folhas: {} };
+const atlas = { frames: G.FR, fases: G.PH, niveis: G.NIV, variantes: G.NV, salas: {}, folhas: {} };
 let total = 0;
 for (const r of G.ROOMS) {
   if (only && r.id !== only) continue;
   const bufs = [];
-  for (let p = 0; p < G.PH.length; p++) for (let l = 0; l < G.NIV; l++) for (let f = 0; f < G.FR; f++) bufs.push(r.draw(f, G.PH[p], l));
-  const { W, H, px } = toRGBA(bufs, r.w, r.h, G.FR, G.PH.length * G.NIV);
+  // linhas da folha: ((variante * fases) + fase) * níveis + nível; colunas = quadros
+  for (let v = 0; v < r.variantes; v++) for (let p = 0; p < G.PH.length; p++) for (let l = 0; l < G.NIV; l++) for (let f = 0; f < G.FR; f++) bufs.push(r.draw(f, G.PH[p], l, v));
+  const { W, H, px } = toRGBA(bufs, r.w, r.h, G.FR, r.variantes * G.PH.length * G.NIV);
   fs.writeFileSync(path.join(out, r.id + '.png'), encodePNG(W, H, px));
-  atlas.salas[r.id] = { rotulo: r.label, w: r.w, h: r.h, espacos: r.cells, andares: r.floors, grupo: r.group, nota: r.note };
+  atlas.salas[r.id] = { rotulo: r.label, w: r.w, h: r.h, espacos: r.cells, andares: r.floors, variantes: r.variantes, grupo: r.group, nota: r.note };
   total++;
 }
 for (const s of G.SHEETS) { // folhas soltas (pedreiros, etc.)

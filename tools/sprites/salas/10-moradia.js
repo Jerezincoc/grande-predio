@@ -79,6 +79,8 @@ sala({ id: "apto", label: "Apartamento", cells: 2, group: "moradia", mode: "res"
     b.rect(18, 24, 12, 10, sc[0]); b.rect(18, 24, 12, 2, sc[1]); b.rect(26, 15, 5, 19, sc[0]); b.rect(26, 15, 5, 2, sc[1]); b.rect(26, 15, 1, 19, sc[2]); b.rect(18, 31, 12, 3, sc[2]); b.rect(17, 27, 3, 7, sc[2]); b.rect(17, 27, 3, 1, sc[1]);
     b.rect(19, 34, 2, 2, "#4a2e22"); b.rect(28, 34, 2, 2, "#4a2e22");
     if (n === 0) { b.rect(21, 26, 5, 1, "#c8c4c0"); b.rect(22, 25, 3, 1, "#c8c4c0"); } // fita crepe remendando
+    // detalhe: meia listrada pendurada no braço da poltrona e o controle remoto esquecido no assento
+    b.rect(17, 28, 2, 4, "#f2eee0"); b.set(17, 29, "#c8402c"); b.set(18, 31, "#c8402c"); b.rect(17, 31, 3, 1, "#d8d0bc"); b.rect(22, 29 + 0, 3, 1, "#2b2024"); b.set(23, 29, "#c8402c");
     if (n === 2) { b.rect(7, 4, 5, 1, "#e0b860"); b.set(9, 5, "#e0b860"); b.rect(20, 5 - 0, 0, 0, "#000"); luzinhas(c, 2, 16, 3); }
     if (n >= 1) bulb(c, 5, 6, n === 1 ? 1 : 2);
     else bulb(c, 7, 6, 0);
