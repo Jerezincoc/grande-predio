@@ -13,7 +13,10 @@ export function diffAway(before, after, r) {
   return {
     seconds: r.seconds,
     earned: r.earned, // foi direto ao caixa (salas com Central)
-    stored: Math.max(0, after.stock - before.stock), // ficou guardado nas salas, falta coletar
+    stored: r.report?.stored ?? Math.max(0, after.stock - before.stock), // juntado nas salas neste período
+    produced: r.report?.produced ?? 0, // tudo o que as salas renderam no período
+    wasted: r.report?.wasted ?? 0, // perdido porque o estoque da sala já estava cheio
+    available: after.stock, // o que está nas salas agora esperando o toque (inclui o que já estava lá antes)
     capped: r.capped,
     newRooms: [...after.rooms].filter((id) => !before.rooms.has(id)).length,
     newFloors: after.floors - before.floors,

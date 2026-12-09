@@ -3,7 +3,9 @@ import { buildFloor, buildRoom, canBuildFloor, collectRoom, hireBuilder, upgrade
 import { collection, floorCost, incomePerSecond, roomCost, stockCap, totalCapacity } from '../src/core/econ.js';
 import { lockReason, residentCount, unlockedTypes, xpNeeded } from '../src/core/residents.js';
 import { applyOffline } from '../src/core/offline.js';
-import { load, migrate, save } from '../src/core/save.js';
+import { SAVE_VERSION } from '../src/core/state.js';
+import { load, migrate, save, saveGame } from '../src/core/save.js';
+import { diffAway, snapshot } from '../src/core/away.js';
 import { advance } from '../src/core/sim.js';
 import { roomAt } from '../src/core/grid.js';
 import { B, BFree, addRoom, memStorage, newState } from './helpers.js';
@@ -177,7 +179,7 @@ describe('coleta e Central de Cobrança', () => {
     delete old.floors[0].rooms[0].stock;
     delete old.floors[0].rooms[0].level;
     const back = migrate(B, old);
-    expect(back.version).toBe(5);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.tutorial.step).toBeGreaterThan(0); // save antigo não repete o tutorial
     expect(back.resident).toEqual({ xp: 0, level: 1 });
     expect(back.floors[0].rooms[0]).toMatchObject({ type: 'apto', stock: 0, level: 1 });
@@ -200,7 +202,7 @@ describe('moradores', () => {
     expect(lockReason(B, s, 'banca')).toBeNull();
     expect(buildRoom(B, s, 1, 4, 'banca').ok).toBe(true);
     expect(unlockedTypes(B, s)).toContain('banca');
-    expect(unlockedTypes(B, s)).not.toContain('gerador'); // wip: sem mecânica ainda
+    expect(unlockedTypes(B, s)).toContain('gerador'); // subsolo e serviços já são jogáveis (sem wip)
   });
   it('convivência dá experiência, sobe de nível e aumenta a renda', () => {
     const s = newState();
@@ -247,7 +249,7 @@ describe('offline e save', () => {
   });
   it('salva e carrega o mesmo estado', () => {
     const st = memStorage();
-    const s = newState();
+    const s = newState({ shop: { queue: 1, deposit: 1 } });
     buildRoom(B, s, 1, 0, 'loja');
     expect(save(st, s, 123)).toBe(true);
     const back = load(B, st);
@@ -335,5 +337,92 @@ describe('correções de progressão', () => {
     for (const x of [0, 2, 4, 6, 8]) addRoom(s, 1, 'apto', x, { building: false }); // sobra 1 espaço
     expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(true);
     expect(buildRoom(BFree, s, 3, 0, 'lobby').ok).toBe(false);
+  });
+});
+
+describe('persistência', () => {
+  const T0 = 1_700_000_000_000;
+  it('grava a data simulada, não a do relógio, e confirma lendo de volta', () => {
+    const st = memStorage(); const s = newState();
+    const r = saveGame(st, s, T0 - 5000);
+    expect(r.status).toBe('ok');
+    expect(s.savedAt).toBe(T0 - 5000);
+    expect(load(B, st).savedAt).toBe(T0 - 5000);
+  });
+  it('escrita recusada: não diz que salvou e mantém o horário do último sucesso', () => {
+    const st = memStorage(); const s = newState();
+    saveGame(st, s, 1000);
+    st.setItem = () => { throw new Error('QuotaExceededError'); };
+    const r = saveGame(st, s, 123456);
+    expect(r.status).toBe('failed');
+    expect(s.savedAt).toBe(1000);
+    expect(save(st, s, 123456)).toBe(false);
+  });
+  it('armazenamento só em memória é avisado como temporário', () => {
+    const st = { ...memStorage(), durable: false };
+    const s = newState();
+    expect(saveGame(st, s, 5).status).toBe('temporary');
+    expect(s.savedAt).toBe(0);
+  });
+  it('gravação que não persiste (lê de volta diferente) é falha', () => {
+    const st = memStorage(); st.setItem = () => {};
+    expect(saveGame(st, newState(), 5).status).toBe('failed');
+  });
+  it('aba atrasada não sobrescreve o save mais novo de outra aba', () => {
+    const st = memStorage();
+    const a = newState(); saveGame(st, a, 1000);
+    const b = load(B, st); // a segunda aba carrega a mesma partida
+    buildRoom(B, a, 1, 0, 'apto'); expect(saveGame(st, a, 2000).status).toBe('ok'); // aba A constrói e salva
+    expect(saveGame(st, b, 3000).status).toBe('conflict'); // aba B, com o estado antigo, é barrada
+    const kept = load(B, st);
+    expect(kept.floors[0].rooms).toHaveLength(1); // a construção continua lá
+    expect(kept.savedAt).toBe(2000);
+  });
+  it('ocultar → salvar → reabrir credita a ausência uma vez só', () => {
+    const st = memStorage(); const s = newState({ money: 1000 });
+    addRoom(s, 1, 'apto', 0);
+    // a aba parou de simular em T0 (escondida); o intervalo periódico gravou 10 min depois, mas com a data simulada
+    saveGame(st, s, T0);
+    const reopened = load(B, st);
+    const away = applyOffline(B, reopened, (T0 + 600_000 - reopened.savedAt) / 1000);
+    expect(away.seconds).toBe(600);
+    expect(reopened.floors[0].rooms[0].stock).toBeGreaterThan(0);
+    // gravar de novo sem simular não adianta a data: a ausência não é creditada em dobro
+    saveGame(st, reopened, T0 + 600_000);
+    expect(load(B, st).savedAt).toBe(T0 + 600_000);
+  });
+  it('save v5 antigo migra até a versão atual sem perder nada', () => {
+    const old = { ...newState(), version: 5 }; delete old.rev; delete old.gems; delete old.missions; delete old.shop;
+    const m = migrate(B, old);
+    expect(m.version).toBe(SAVE_VERSION);
+    expect(m.rev).toBe(0);
+    expect(m.gems).toBe(0);
+    expect(m.missions.done).toEqual([]);
+  });
+});
+
+describe('resumo de retorno', () => {
+  it('estoque já cheio: nada novo cabe, mas o saldo disponível aparece', () => {
+    const s = newState();
+    const room = addRoom(s, 1, 'apto', 0);
+    room.stock = stockCap(B, 'apto', 1); // cheio
+    const before = snapshot(s);
+    const r = applyOffline(B, s, 600);
+    const away = diffAway(before, snapshot(s), r);
+    expect(away.stored).toBe(0);
+    expect(away.available).toBeCloseTo(stockCap(B, 'apto', 1), 5);
+    expect(away.produced).toBeGreaterThan(0);
+    expect(away.wasted).toBeCloseTo(away.produced, 5); // tudo foi perdido no teto
+  });
+  it('separa o que a Central cobrou do que ficou nas salas', () => {
+    const s = newState();
+    addRoom(s, 1, 'central', 0, { level: 1 });
+    addRoom(s, 1, 'apto', 3);
+    const before = snapshot(s);
+    const r = applyOffline(B, s, 100);
+    const away = diffAway(before, snapshot(s), r);
+    expect(away.earned).toBeGreaterThan(0);
+    expect(away.stored).toBe(0);
+    expect(away.produced).toBeCloseTo(away.earned, 5);
   });
 });

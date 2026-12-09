@@ -96,7 +96,7 @@ function render() {
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
       if (allowedTypes(state) && !allowedTypes(state).includes(type)) continue; // menu que cresce com o tutorial
-      if (r.wip) continue; // dados prontos, mecânica ainda não existe (serviços, subsolo)
+      if (r.wip || r.basement) continue; // salas de subsolo só aparecem nos subsolos
       if (r.cells > run.end - run.start) continue; // não cabe
       if (r.onlyFloor && r.onlyFloor !== floor) continue;
       const b = document.createElement('button');

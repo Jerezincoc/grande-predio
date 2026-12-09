@@ -30,12 +30,12 @@ export function formatClock(hour) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
-/** Segundos de jogo até a próxima virada de fase (dia, entardecer, noite) a partir de `t`. */
+/** Segundos de jogo até a próxima virada de fase ou do almoço (o passo da simulação não atravessa nenhuma) a partir de `t`. */
 export function secondsToPhaseChange(B, t) {
-  const { cycleSeconds, dayFrom, duskFrom, nightFrom } = B.clock;
+  const { cycleSeconds, dayFrom, duskFrom, nightFrom, lunchFrom, lunchTo } = B.clock;
   const h = hourOf(B, t);
   let best = Infinity;
-  for (const edge of [dayFrom, duskFrom, nightFrom]) {
+  for (const edge of [dayFrom, duskFrom, nightFrom, lunchFrom, lunchTo].filter((e) => e !== undefined)) {
     const dh = (edge - h + 24) % 24 || 24;
     best = Math.min(best, dh);
   }
