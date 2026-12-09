@@ -144,3 +144,8 @@ requestAnimationFrame(frame);
 
 // gancho de depuração: window.__jogo no console
 window.__jogo = { get state() { return state; }, B, emit };
+
+// ----- PWA: cache offline (só no build; no `vite dev` o service worker atrapalharia)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); });
+}

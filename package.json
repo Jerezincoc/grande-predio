@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sprites": "node tools/sprites/build.mjs"
+    "sprites": "node tools/sprites/build.mjs",
+    "icons": "node tools/sprites/icones.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.2",
