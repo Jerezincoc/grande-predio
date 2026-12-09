@@ -92,3 +92,13 @@ html[data-movimento=reduzido] #btn-floor.pulse { animation: none; box-shadow: 0 
 #sheet .opt { margin-bottom: 8px; width: 100%; }
 #sheet .pick .opt { margin-bottom: 6px; }
 #sheet .ficha strong:first-child { display: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#view:focus-visible { outline: 3px solid var(--ambar); outline-offset: -3px; }
+/* rodapé estreito: o botão de andar ocupa a linha de cima, som e menu dividem a de baixo */
+@media (max-width: 400px) {
+  #dock { flex-wrap: wrap; gap: 8px; padding-left: 10px; padding-right: 10px; }
+  #btn-floor { flex: 1 1 100%; min-width: 0; }
+  #btn-mute, #btn-menu { flex: 1 1 0; min-width: 0; white-space: normal; padding: 8px 6px; }
+}
+#dock button { min-width: 0; }

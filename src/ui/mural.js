@@ -3,6 +3,7 @@ import { STEPS, currentStep } from '../core/tutorial.js';
 import { spaceRect } from '../render/building.js';
 import { freeRun, roomAt } from '../core/grid.js';
 
+const HINT_TYPE = { t1: 'apto', t4: 'kitinete', t5: 'central', t6: 'banca' };
 const $ = (id) => document.getElementById(id);
 let shownId = null;
 
@@ -29,9 +30,12 @@ export function drawHint(ctx, B, state, view, t) {
   if (!step || step.alvo === 'andar' || step.alvo === 'moradores') return;
   let rect = null;
   if (step.alvo === 'vazio') {
+    // a vaga destacada tem de comportar a sala do passo (a Central pede 3 espaços, não 2)
+    const w = B.rooms[HINT_TYPE[step.id] ?? 'apto'].cells;
     for (let c = 0; c < B.cellsPerFloor && !rect; c++) {
       const run = freeRun(B, state, 1, c);
-      if (run) rect = spaceRect(B, state, view, 1, c, Math.min(2, run.end - c));
+      if (run && run.end - run.start >= w) rect = spaceRect(B, state, view, 1, run.start, w);
+      if (run) c = run.end; // pula o vão que não serviu
     }
   } else if (step.alvo === 'moeda') {
     const room = state.floors[0].rooms.find((r) => !r.building && r.stock >= 1);
