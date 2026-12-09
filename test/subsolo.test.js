@@ -61,32 +61,29 @@ describe('subsolo', () => {
 
 describe('energia', () => {
   const rooms = (s, n) => { for (let i = 0; i < n; i++) addRoom(s, 1 + Math.floor(i / 6), 'kitinete', i % 6); };
-  it('sem gerador a produção cai com a cobertura (piso de 50%); a ligação da cidade cobre 6 salas', () => {
-    const s = withFloors(4); rooms(s, 6);
-    expect(resourceState(B, s).energy.coverage).toBe(1);
-    rooms(s, 6);
-    const r = resourceState(B, s).energy;
-    expect(r.coverage).toBe(0.5); expect(r.mult).toBe(0.5);
-    rooms(s, 6); // 18 salas: 6/18
-    expect(resourceState(B, s).energy).toMatchObject({ coverage: 6 / 18, mult: 0.5 });
+  it('antes de escavar o B1 não há penalidade; depois, sem gerador, a produção cai até 50%', () => {
+    const s = withFloors(4); rooms(s, 12);
+    expect(resourceState(B, s).energy.mult).toBe(1);
+    s.basements.push({ rooms: [] });
+    expect(resourceState(B, s).energy).toMatchObject({ supply: 0, demand: 12, coverage: 0, mult: 0.5 });
   });
-  it('gerador no subsolo rende x1,5; obra pendente não gera; bateria só à noite', () => {
-    const s = withFloors(4); rooms(s, 18);
+  it('seis salas e um gerador: 5/6; obra pendente não gera; bateria só à noite', () => {
+    const s = withFloors(2); rooms(s, 6);
     s.basements.push({ rooms: [] });
     addRoom(s, -1, 'gerador', 0, { building: true });
-    expect(resourceState(B, s, 'dia').energy.supply).toBe(6);
+    expect(resourceState(B, s, 'dia').energy.supply).toBe(0);
     s.basements[0].rooms[0].building = false;
-    expect(resourceState(B, s, 'dia').energy.supply).toBe(6 + 5 * 1.5);
+    expect(resourceState(B, s, 'dia').energy.coverage).toBeCloseTo(5 / 6, 9);
     addRoom(s, -1, 'baterias', 4);
-    expect(resourceState(B, s, 'dia').energy.supply).toBe(6 + 7.5);
-    expect(resourceState(B, s, 'noite').energy.supply).toBe(6 + 7.5 + 15);
+    expect(resourceState(B, s, 'dia').energy.supply).toBe(5);
+    expect(resourceState(B, s, 'noite').energy.supply).toBe(15);
     expect(resourceState(B, s, 'noite').energy.coverage).toBe(1);
   });
-  it('a cobertura entra na renda e no HUD de estado', () => {
+  it('a cobertura entra na renda e no estado da interface', () => {
     const s = withFloors(4); rooms(s, 12);
-    const low = incomePerSecond(B, s, 'dia');
     s.basements.push({ rooms: [] });
-    addRoom(s, -1, 'gerador', 0); addRoom(s, -1, 'gerador', 2);
+    const low = incomePerSecond(B, s, 'dia');
+    addRoom(s, -1, 'gerador', 0); addRoom(s, -1, 'gerador', 2); addRoom(s, -1, 'gerador', 4);
     expect(incomePerSecond(B, s, 'dia')).toBeGreaterThan(low * 1.5);
     expect(gameView(B, s).resources.energy.coverage).toBe(1);
   });
@@ -101,10 +98,10 @@ describe('energia', () => {
 
 describe('água, lixo, serviços e comida', () => {
   const housing = (s, n) => { for (let i = 0; i < n; i++) addRoom(s, 1 + Math.floor(i / 6), 'kitinete', i % 6); }; // 1 morador cada
-  it('13+ moradores: os 12 primeiros usam a cidade; cada instalação cobre 12', () => {
-    const s = withFloors(6); housing(s, 25); // 25 moradores: demanda 13
-    expect(resourceState(B, s).water).toMatchObject({ demand: 13, supply: 0, coverage: 0 });
+  it('13 moradores: cada instalação cobre 12 (12/13); duas de cada cobrem todos', () => {
+    const s = withFloors(4); housing(s, 13);
     s.basements.push({ rooms: [] });
+    expect(resourceState(B, s).water).toMatchObject({ demand: 13, supply: 0, coverage: 0 });
     addRoom(s, -1, 'cisterna', 0); addRoom(s, -1, 'lixo', 2);
     expect(resourceState(B, s).water.coverage).toBeCloseTo(12 / 13);
     expect(resourceState(B, s).trash.coverage).toBeCloseTo(12 / 13);
@@ -112,15 +109,20 @@ describe('água, lixo, serviços e comida', () => {
     expect(resourceState(B, s).water.coverage).toBe(1);
     expect(resourceState(B, s).trash.coverage).toBe(1);
   });
-  it('déficit derruba a satisfação e a renda; serviços sobem de volta', () => {
+  it('antes de escavar o B1 água e lixo não pesam', () => {
+    const s = withFloors(4); housing(s, 10); // até 12 moradores os serviços ainda não pesam
+    expect(resourceState(B, s).water.coverage).toBe(1);
+    expect(resourceState(B, s).satisfaction).toBe(1);
+  });
+  it('déficit derruba a satisfação; instalações e serviços sobem de volta', () => {
     const s = withFloors(6); housing(s, 30);
-    const bad = resourceState(B, s).satisfaction;
-    expect(bad).toBeLessThan(1);
     s.basements.push({ rooms: [] });
+    const bad = resourceState(B, s).satisfaction;
+    expect(bad).toBeLessThan(0.5);
     for (const [t, x] of [['cisterna', 0], ['cisterna', 2], ['cisterna', 4], ['lixo', 6], ['lixo', 8], ['lixo', 10]]) addRoom(s, -1, t, x);
     addRoom(s, 2, 'faztudo', 6); addRoom(s, 3, 'lavanderia', 6);
     expect(resourceState(B, s).satisfaction).toBeGreaterThan(bad);
-    expect(measure(B, s, 'satisfacao')).toBeCloseTo(0.8, 5); // só falta energia: 30 salas para 6 de oferta
+    expect(measure(B, s, 'satisfacao')).toBeCloseTo(0.75, 5); // só falta energia: 30 salas, 0 de oferta
   });
   it('escritório com 50% de comida rende 75% no almoço e normal às 14h', () => {
     const s = withFloors(3); addRoom(s, 1, 'escritorio', 0); // 5 funcionários

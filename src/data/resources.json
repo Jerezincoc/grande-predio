@@ -1,16 +1,16 @@
 {
-  "_nota": "Recursos (S6/S7). Parâmetros iniciais, todos INVENTADOS salvo onde diz v0.5. Base de energia 6 e gerador 5 vêm do simulador v0.4/v0.5 (sup_base_en, sup_gerador); o subsolo rende x1,5 (regra do usuário, balance.basement.serviceMult).",
+  "_nota": "Recursos (S6/S7), parâmetros da especificação: sem ligação da cidade, gerador 5, bateria 10 à noite, cada instalação atende 12. Os recursos só pesam depois de escavar o B1 (é ele que 'libera' energia, água e lixo). Valores INVENTADOS salvo onde a especificação diz.",
   "energy": {
-    "baseSupply": 6,
+    "baseSupply": 0,
     "demandPerRoom": 1,
     "minCoverage": 0.5
   },
   "water": {
-    "freeResidents": 12,
+    "freeResidents": 0,
     "perResident": 1
   },
   "trash": {
-    "freeResidents": 12,
+    "freeResidents": 0,
     "perResident": 1
   },
   "service": {

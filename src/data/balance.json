@@ -593,6 +593,6 @@
     "digRate": 2.4,
     "digTime": 40,
     "digTimeRate": 1.4,
-    "serviceMult": 1.5
+    "serviceMult": 1
   }
 }

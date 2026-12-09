@@ -26,6 +26,8 @@ export function resourceState(B, state, phase = phaseOf(B, state.time), hour = h
   const night = phase === 'noite';
   const sub = B.basement.serviceMult;
 
+  // energia, água e lixo só pesam depois de escavar o B1: é o subsolo que libera esses recursos
+  const active = state.basements.length > 0;
   // energia
   let supply = R.energy.baseSupply, demand = 0;
   for (const { level, def } of rs) {
@@ -34,7 +36,7 @@ export function resourceState(B, state, phase = phaseOf(B, state.time), hour = h
     if (def.nightEnergy && night) supply += def.nightEnergy * here;
     if (def.income > 0) demand += R.energy.demandPerRoom;
   }
-  const energy = { supply, demand, coverage: cov(supply, demand) };
+  const energy = { supply, demand, coverage: active ? cov(supply, demand) : 1, active };
   energy.mult = Math.max(R.energy.minCoverage, energy.coverage);
 
   // moradores e funcionários
@@ -47,6 +49,8 @@ export function resourceState(B, state, phase = phaseOf(B, state.time), hour = h
   const service = { supply: capacity('serves'), demand: demandOver(R.service.freeResidents, 1) };
   const food = { supply: rs.reduce((n, { def, room }) => n + (R.food.supply[room.type] ?? 0), 0), demand: staff * R.food.demandPerStaff };
   for (const x of [water, trash, service, food]) x.coverage = cov(x.supply, x.demand);
+  if (!active) { water.coverage = 1; trash.coverage = 1; }
+  water.active = trash.active = active;
   food.lunch = isLunch(B, hour);
 
   // satisfação e multiplicadores
