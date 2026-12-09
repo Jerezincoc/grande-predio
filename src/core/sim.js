@@ -32,6 +32,7 @@ export function tick(B, state, dt, opts = {}) {
       else {
         const before = r.stock ?? 0;
         r.stock = Math.min(stockCap(B, r.type, i + 1), before + amount);
+        if (opts.offline) r.stockOff = Math.min(r.stock, (r.stockOff ?? 0) + r.stock - before); // parte do estoque que veio da ausência
         if (rep) { rep.stored += r.stock - before; rep.wasted += before + amount - r.stock; }
       }
     }
@@ -39,6 +40,7 @@ export function tick(B, state, dt, opts = {}) {
   gainResidentXp(B, state, dt * incomeMult);
   state.money += earned;
   state.stats.earned += earned;
+  if (!opts.offline) state.stats.earnedActive += earned;
   state.time += dt;
   return earned;
 }

@@ -35,5 +35,11 @@ export function advanceJobs(B, state, dt) {
   return finished;
 }
 
+/** Conclui uma obra agora (pedreiro ou fila): usado pela aceleração com gemas. */
+export function finishJob(B, state, job) {
+  complete(B, state, job);
+  state.jobs.splice(state.jobs.indexOf(job), 1);
+}
+
 /** Obras em andamento (a ordem importa: as primeiras têm pedreiro). */
 export const activeJobs = (state) => state.jobs.slice(0, state.builders);
