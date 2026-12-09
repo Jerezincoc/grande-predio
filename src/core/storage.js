@@ -1,6 +1,6 @@
 /**
  * localStorage, ou uma cópia em memória quando o navegador o bloqueia (cookies desligados, alguns modos
- * privados, iframe): nesses casos até tocar em `window.localStorage` lança SecurityError. O jogo roda
+ * privados, iframe): a cópia traz `durable: false` (nada sobrevive ao fechar a aba); nesses casos até tocar em `window.localStorage` lança SecurityError. O jogo roda
  * normalmente, só não grava entre sessões.
  */
 export function safeStorage() {
@@ -12,6 +12,6 @@ export function safeStorage() {
     return s;
   } catch {
     const m = new Map();
-    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
+    return { durable: false, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
   }
 }
