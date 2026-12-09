@@ -19,6 +19,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ambar); out
 #view { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; cursor: grab; }
 #dock { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--tinta-2); border-top: 2px solid var(--linha); }
 #btn-floor { flex: 1; text-align: left; }
+#btn-mute { white-space: nowrap; }
+#btn-mute[aria-pressed="true"] { color: #b9a98f; border-style: dashed; }
 #btn-floor strong { color: var(--ambar); }
 #sheet { max-height: 45dvh; overflow-y: auto; background: var(--tinta); border-top: 3px solid var(--ambar); padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 0 rgba(0,0,0,.25); }
 #sheet h2 { margin: 0 0 8px; font-weight: normal; font-size: 18px; }
@@ -34,6 +36,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ambar); out
 @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1ms; } }
 .hud-res { text-align: center; } .hud-res strong { font-weight: normal; }
 .bar { height: 4px; background: var(--linha); margin-top: 2px; } .bar i { display: block; height: 100%; background: var(--creme); }
+/* feedback do dinheiro: balanço em 3 degraus (pixel, sem suavização) */
+@keyframes bump { 0% { transform: translateY(0); } 33% { transform: translateY(-3px) scale(1.12); color: #fff3c4; } 66% { transform: translateY(-1px) scale(1.06); } 100% { transform: none; } }
+@keyframes spend { 0% { transform: none; } 33% { transform: translateX(-2px); color: #e08a6e; } 66% { transform: translateX(2px); color: #e08a6e; } 100% { transform: none; } }
+#money { display: inline-block; }
+#money.bump { animation: bump .24s steps(3) 1; }
+#money.spend { animation: spend .24s steps(3) 1; }
+@media (prefers-reduced-motion: reduce) { #money.bump, #money.spend { animation: none; } }
 
 .dim { color: #b9a98f; }
 #btn-menu { align-self: stretch; }

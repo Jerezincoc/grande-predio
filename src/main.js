@@ -4,6 +4,7 @@ import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
+import { collection, incomePerSecond } from './core/econ.js';
 import { unlockedTypes } from './core/residents.js';
 import { floorCost } from './core/econ.js';
 import { fmtMoney } from './core/format.js';
@@ -16,6 +17,11 @@ import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
 import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { floatText, toast, updateHud } from './ui/hud.js';
+import { phaseOf } from './core/clock.js';
+import { diffState, emit } from './events.js';
+import { camShake, fx, drawFx, jiggle, update as updateFx, wireFx } from './fx/fx.js';
+import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
+import { wireAudio } from './audio/wire.js';
 
 const STEP = 0.25; // passo fixo da simulação, em segundos de jogo
 const params = new URLSearchParams(location.search);
@@ -63,10 +69,12 @@ bindInput(canvas, {
     const hit = hitTest(B, state, view, lx, ly);
     if (hit?.room && !hit.room.building) {
       const got = collectRoom(state, hit.floor, hit.room.id);
-      if (got.ok) floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale);
+      if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount, floor: hit.floor, id: hit.room.id }); }
     }
-    if (hit) openSheet(B, state, hit.floor, hit.cell);
-    else closeSheet();
+    if (hit) {
+      emit(hit.room ? 'tapRoom' : 'uiOpen', hit.room ? { type: hit.room.type, building: !!hit.room.building } : {});
+      openSheet(B, state, hit.floor, hit.cell);
+    } else { closeSheet(); emit('uiClose'); }
   },
 });
 
@@ -74,6 +82,23 @@ document.getElementById('btn-floor').addEventListener('click', () => {
   const r = buildFloor(B, state);
   if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(floorCost(B, state.floors.length + 1) - state.money)))} para o andar.` : r.reason);
 });
+
+// ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
+initAudio({ storage: localStorage, getPhase: () => phaseOf(B, state.time) });
+wireAudio();
+wireFx(() => ({ B, state, view }));
+fx.lite = () => engine.settings.lite;
+const muteBtn = document.getElementById('btn-mute');
+const paintMute = () => {
+  const m = engine.settings.muted;
+  muteBtn.setAttribute('aria-pressed', String(m));
+  muteBtn.textContent = m ? 'Som: mudo' : 'Som: ligado';
+};
+paintMute();
+onChange(paintMute);
+muteBtn.addEventListener('click', () => { setMuted(!engine.settings.muted); if (!engine.settings.muted) setTimeout(() => play('ui.ligar'), 80); });
+window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') muteBtn.click(); });
+document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
 
 // ----- salvar
 let warnedSave = false;
@@ -111,7 +136,7 @@ function checkUnlocks() {
 }
 
 // ----- laço: simulação em passo fixo, desenho a cada quadro
-let prev = performance.now(), acc = 0;
+let prev = performance.now(), acc = 0, snap = null, coinT = 0, workT = 0;
 function frame(now) {
   const dt = Math.min((now - prev) / 1000, 0.5);
   prev = now;
@@ -124,10 +149,21 @@ function frame(now) {
   clampCam();
   checkUnlocks();
 
-  ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
+  // eventos para som e efeitos (comparando o estado), com ritmo em tempo real
+  const phase = phaseOf(B, state.time);
+  snap = diffState(snap, state, phase);
+  if (now - coinT > 1800 && collection(B, state).auto.size > 0 && incomePerSecond(B, state, phase) > 0) { coinT = now; emit('coins', { phase }); }
+  if (now - workT > 700 && state.jobs.length) { workT = now; emit('workTick', {}); }
+
+  updateFx(dt);
+  const [sx, sy] = isMotionReduced() ? [0, 0] : camShake();
+  ctx.setTransform(view.devScale, 0, 0, view.devScale, sx * view.devScale, sy * view.devScale);
   ctx.imageSmoothingEnabled = false;
-  drawBuilding(ctx, B, state, view, isMotionReduced() ? 0 : now / 1000);
-  drawHint(ctx, B, state, view, isMotionReduced() ? 0 : now / 1000);
+  const calm = isMotionReduced();
+  const tNow = calm ? 0 : now / 1000;
+  drawBuilding(ctx, B, state, view, tNow, (kind, id) => (calm ? [0, 0] : jiggle(state, kind, id, now / 1000)));
+  drawHint(ctx, B, state, view, tNow);
+  drawFx(ctx, B, state, view);
   updateMural(B, state);
   updateHud(B, state);
   refreshSheet();
@@ -136,4 +172,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // gancho de depuração: window.__jogo no console
-window.__jogo = { get state() { return state; }, B, view, canvas };
+window.__jogo = { get state() { return state; }, B, view, canvas, emit };
