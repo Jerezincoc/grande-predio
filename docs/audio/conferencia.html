@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Conferência de áudio · Grande Prédio</title>
+<style>
+  :root { --tinta:#2b2024; --tinta2:#3a2c30; --linha:#4a383c; --creme:#f3e2c4; --ambar:#ffd36b; --terracota:#c8664a; --suave:#b9a98f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--tinta); color:var(--creme); font:16px/1.45 Georgia,serif; padding:16px; max-width:880px; margin-inline:auto; }
+  h1 { font-weight:normal; margin:0 0 4px; } h2 { font-weight:normal; color:var(--ambar); margin:28px 0 8px; border-bottom:2px solid var(--linha); padding-bottom:4px; }
+  p, small { color:var(--suave); } code { color:var(--creme); }
+  button { font:inherit; color:var(--creme); background:var(--tinta2); border:2px solid var(--linha); padding:8px 12px; min-height:44px; cursor:pointer; border-radius:2px; }
+  button:hover { border-color:var(--ambar); } button.on { border-color:var(--ambar); background:#4a3a2c; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--ambar); outline-offset:2px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  label { display:flex; gap:8px; align-items:center; }
+  #meter { height:12px; background:var(--tinta2); border:2px solid var(--linha); width:100%; } #meter i { display:block; height:100%; width:0; background:var(--ambar); }
+  #aviso { background:var(--tinta2); border-left:4px solid var(--terracota); padding:10px 12px; }
+  .phase { display:grid; gap:6px; background:var(--tinta2); border:2px solid var(--linha); padding:10px; }
+</style>
+</head>
+<body>
+<h1>Conferência de áudio</h1>
+<p>Tudo aqui é gerado por código na hora: nenhum arquivo de som. Use fone ou caixa. No celular, o som só liga depois do primeiro toque.</p>
+<p id="aviso" role="status">Toque em <strong>Ligar o som</strong> para começar.</p>
+<div class="row"><button id="ligar">Ligar o som</button><button id="mudo" aria-pressed="false">Silenciar</button>
+  <label>Música <input id="vmus" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+  <label>Efeitos <input id="vsfx" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+  <label><input id="lite" type="checkbox"> Modo econômico (celular fraco)</label></div>
+<p><small>Nível de saída</small></p><div id="meter"><i></i></div>
+
+<h2>Trilha por fase do dia</h2>
+<p>Quatro acordes em ciclo e uma melodia de 8 compassos que se repete: é o loop hipnótico. A fase troca no compasso seguinte, com o sino do prédio.</p>
+<div id="fases" class="grid"></div>
+<div class="row" style="margin-top:8px"><button id="ciclo">Passar o dia inteiro (dia, tarde, noite)</button><small id="estado"></small></div>
+
+<h2>Interface</h2><div id="ui" class="grid"></div>
+<h2>Dinheiro</h2><div class="row"><button id="combo">Sequência de moedas (combo sobe a escala)</button></div><div id="money" class="grid" style="margin-top:8px"></div>
+<h2>Obra</h2><div id="obra" class="grid"></div>
+<h2>Virada do dia</h2><div id="turno" class="grid"></div>
+<h2>Assinatura de cada sala</h2><p>Tocada ao tocar numa sala pronta (sala em obra faz serra).</p><div id="sala" class="grid"></div>
+
+<h2>Baixar para ouvir fora do jogo</h2>
+<p>Gera um WAV de 8 compassos de cada fase, renderizado na hora.</p>
+<div class="row" id="wavs"></div>
+
+<script type="module">
+import { initAudio, engine, play, changePhase, setMuted, setSetting, CATALOG, restartMusic, duck } from '/src/audio/index.js';
+import { renderBars } from '/src/audio/music.js';
+import { PHASES } from '/src/audio/score.js';
+import { unlock } from '/src/audio/engine.js';
+
+let phase = 'dia';
+initAudio({ storage: null, getPhase: () => phase });
+const $ = (id) => document.getElementById(id);
+const aviso = $('aviso');
+
+$('ligar').onclick = () => { unlock(); aviso.textContent = 'Som ligado. Se não ouvir nada: confira o volume e, no iPhone, a chave de silêncio.'; wireMeter(); };
+$('mudo').onclick = () => { setMuted(!engine.settings.muted); $('mudo').setAttribute('aria-pressed', engine.settings.muted); $('mudo').textContent = engine.settings.muted ? 'Ligar de novo' : 'Silenciar'; };
+$('vmus').oninput = (e) => setSetting('music', +e.target.value);
+$('vsfx').oninput = (e) => setSetting('sfx', +e.target.value);
+$('lite').onchange = (e) => setSetting('lite', e.target.checked);
+
+function wireMeter() {
+  if (!engine.ctx || engine.an) return;
+  const an = (engine.an = engine.ctx.createAnalyser()); an.fftSize = 512; engine.master.connect(an);
+  const buf = new Float32Array(an.fftSize);
+  (function loop() { an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v)); $('meter').firstElementChild.style.width = Math.min(100, p * 180) + '%'; requestAnimationFrame(loop); })();
+}
+
+const need = () => { if (!engine.ctx) { unlock(); wireMeter(); } };
+const btn = (parent, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { need(); fn(b); }; $(parent).append(b); return b; };
+
+for (const [p, P] of Object.entries(PHASES)) {
+  btn('fases', `${P.name} (${p}, ${P.bpm} bpm)`, (b) => { phase = p; changePhase(p, true); restartMusic(p); document.querySelectorAll('#fases button').forEach((x) => x.classList.toggle('on', x === b)); $('estado').textContent = 'Tocando: ' + P.name; });
+}
+let cicloTimer;
+$('ciclo').onclick = () => { need(); clearInterval(cicloTimer); const seq = ['dia', 'entardecer', 'noite']; let i = 0;
+  const go = () => { phase = seq[i % 3]; changePhase(phase, true); $('estado').textContent = 'Tocando: ' + PHASES[phase].name; if (++i > 3) clearInterval(cicloTimer); }; go(); cicloTimer = setInterval(go, 16000); };
+
+const groups = { ui: 'ui', money: 'money', obra: 'obra', turno: 'turno', sala: 'sala' };
+for (const name of Object.keys(CATALOG)) { const [g, k] = name.split('.'); btn(groups[g], k, () => play(name, { pitch: 0 })); }
+$('combo').onclick = () => { need(); for (let i = 0; i < 8; i++) setTimeout(() => play('money.moeda', { pitch: i }), i * 110); };
+
+// WAV: render offline com as mesmas funções do jogo
+function wav(buf) {
+  const d = buf.getChannelData(0), n = d.length, v = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * 1.4)) * 32767, true);
+  return new Blob([v], { type: 'audio/wav' });
+}
+for (const p of Object.keys(PHASES)) btn('wavs', `WAV: ${PHASES[p].name}`, async (b) => {
+  const save = { ctx: engine.ctx, bus: engine.bus }, off = new OfflineAudioContext(1, 44100 * 36, 44100), g = off.createGain(); g.gain.value = 0.5; g.connect(off.destination);
+  Object.assign(engine, { ctx: off, bus: { music: g, sfx: g, amb: g }, offline: true });
+  renderBars(p, 8); const out = await off.startRendering();
+  Object.assign(engine, save, { offline: false });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(wav(out)); a.download = `grande-predio-${p}.wav`; a.click();
+});
+</script>
+</body>
+</html>

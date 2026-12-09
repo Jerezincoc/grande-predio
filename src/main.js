@@ -4,11 +4,16 @@ import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
+import { incomePerSecond } from './core/econ.js';
 import { fmtDuration, fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
 import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
 import { toast, updateHud } from './ui/hud.js';
+import { phaseOf } from './core/clock.js';
+import { diffState, emit } from './events.js';
+import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
+import { wireAudio } from './audio/wire.js';
 
 const STEP = 0.25; // passo fixo da simulação, em segundos de jogo
 const params = new URLSearchParams(location.search);
@@ -49,8 +54,10 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
-    if (hit) openSheet(B, state, hit.floor, hit.cell);
-    else closeSheet();
+    if (hit) {
+      emit(hit.room ? 'tapRoom' : 'uiOpen', hit.room ? { type: hit.room.type, building: !!hit.room.building } : {});
+      openSheet(B, state, hit.floor, hit.cell);
+    } else { closeSheet(); emit('uiClose'); }
   },
 });
 
@@ -63,6 +70,21 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   closeSheet();
 });
 
+// ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
+initAudio({ storage: localStorage, getPhase: () => phaseOf(B, state.time) });
+wireAudio();
+const muteBtn = document.getElementById('btn-mute');
+const paintMute = () => {
+  const m = engine.settings.muted;
+  muteBtn.setAttribute('aria-pressed', String(m));
+  muteBtn.textContent = m ? 'Som: mudo' : 'Som: ligado';
+};
+paintMute();
+onChange(paintMute);
+muteBtn.addEventListener('click', () => { setMuted(!engine.settings.muted); if (!engine.settings.muted) setTimeout(() => play('ui.ligar'), 80); });
+window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') muteBtn.click(); });
+document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
+
 // ----- salvar
 const persist = () => save(localStorage, state, Date.now());
 setInterval(persist, B.save.intervalSeconds * 1000);
@@ -73,7 +95,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ----- laço: simulação em passo fixo, desenho a cada quadro
-let prev = performance.now(), acc = 0;
+let prev = performance.now(), acc = 0, snap = null, coinT = 0, workT = 0;
 function frame(now) {
   const dt = Math.min((now - prev) / 1000, 0.5);
   prev = now;
@@ -81,6 +103,12 @@ function frame(now) {
   acc += dt * SPEED;
   for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
   clampCam();
+
+  // eventos para som e efeitos (comparando o estado), com ritmo em tempo real
+  const phase = phaseOf(B, state.time);
+  snap = diffState(snap, state, phase);
+  if (now - coinT > 1800 && incomePerSecond(B, state, phase) > 0) { coinT = now; emit('coins', { phase }); }
+  if (now - workT > 700 && state.jobs.length) { workT = now; emit('workTick', {}); }
 
   ctx.setTransform(view.devScale, 0, 0, view.devScale, 0, 0);
   ctx.imageSmoothingEnabled = false;
