@@ -48,7 +48,7 @@ function sky(ctx, view, phase, hour, t) {
   const dist = (edge - hour + 24) % 24; // horas até a próxima fase
   const blend = dist < 0.5 ? 1 - dist / 0.5 : 0;
   ctx.fillStyle = mix(C.ceu[phase], C.ceu[next[phase]], blend * 0.5);
-  ctx.fillRect(0, 0, view.w, view.h);
+  ctx.fillRect(-8, -8, view.w + 16, view.h + 16); // sobra de 8 px: a tremida de tela não mostra borda
   if (phase === 'noite') {
     ctx.fillStyle = C.creme;
     for (let i = 0; i < 40; i++) {
@@ -194,7 +194,7 @@ function drawRoof(ctx, L, top) {
  * Desenha um quadro. `view` = { w, h, cam } em px lógicos; `t` = segundos de relógio real
  * (só para animação); o ciclo dia/noite vem de `state.time`.
  */
-export function drawBuilding(ctx, B, state, view, t) {
+export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
   const hour = hourOf(B, state.time);
   const phase = phaseOfHour(B, hour);
   const L = layout(B, state, view.w);
@@ -205,9 +205,9 @@ export function drawBuilding(ctx, B, state, view, t) {
   // rua e calçada
   const groundY = top + L.contentH - GROUND_H;
   ctx.fillStyle = C.rua[phase];
-  ctx.fillRect(0, groundY, view.w, view.h - groundY + GROUND_H);
+  ctx.fillRect(-8, groundY, view.w + 16, view.h - groundY + GROUND_H + 8);
   ctx.fillStyle = C.concretoSombra;
-  ctx.fillRect(0, groundY, view.w, 3);
+  ctx.fillRect(-8, groundY, view.w + 16, 3);
 
   drawRoof(ctx, L, top);
 
@@ -223,8 +223,9 @@ export function drawBuilding(ctx, B, state, view, t) {
     const gx = L.x0 + SIDE + CORE_W;
     if (!built) {
       // andar em obra: esqueleto do andar inteiro (12 espaços) se a arte existe, senão blocos de 4
+      const [jx, jy] = jiggle('floor', 0);
       const whole = roomSprite('apto', 'obra', phase, frame, L.cells);
-      if (whole.width === L.cells * CELL) ctx.drawImage(whole, gx, y);
+      if (whole.width === L.cells * CELL) ctx.drawImage(whole, gx + jx, y + jy);
       else for (let c = 0; c < L.cells; c += 4) fitSprite(ctx, roomSprite('apto', 'obra', phase, frame, 4), gx + c * CELL, y, 4 * CELL);
     } else {
       const floor = state.floors[n - 1];
@@ -232,7 +233,8 @@ export function drawBuilding(ctx, B, state, view, t) {
       for (const r of floor.rooms) {
         const def = B.rooms[r.type];
         if (def.art === 'verde') { ctx.fillStyle = C.ceu[phase]; ctx.fillRect(gx + r.x * CELL, y, def.cells * CELL, ROOM_H); } // sem parede de fundo: o céu aparece
-        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0, def.height ?? 1), gx + r.x * CELL, y, def.cells * CELL);
+        const [jx, jy] = r.building ? jiggle('room', r.id) : [0, 0];
+        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, r.level ?? 0, def.height ?? 1), gx + r.x * CELL + jx, y + jy, def.cells * CELL);
         if (!r.building && def.income > 0 && r.stock >= stockCap(B, r.type, n) * 0.15) {
           const full = r.stock >= stockCap(B, r.type, n) * 0.95;
           drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 4 - (full && frame % 2 ? 1 : 0));
