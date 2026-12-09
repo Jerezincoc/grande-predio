@@ -145,6 +145,16 @@ export function fitSprite(ctx, img, x, y, w) {
   }
 }
 
+/** A moeda de coleta só existe com renda guardada; desenho e toque usam esta mesma condição. */
+export const coinVisible = (B, room, floor) =>
+  !room.building && B.rooms[room.type].income > 0 && room.stock >= Math.min(stockCap(B, room.type, floor, room.level) * 0.15, COIN_MIN);
+
+/** Retângulo da moeda (px lógicos da tela), com 3 px de folga para o dedo. */
+export function coinRect(B, state, view, floor, room) {
+  const r = spaceRect(B, state, view, floor, room.x, B.rooms[room.type].cells);
+  return { x: r.x + r.w - 10 - 3, y: r.y + 5 - 3, w: 13, h: 13 };
+}
+
 /** Moeda âmbar sobre a sala: há renda para coletar (toque na sala). */
 function drawCoin(ctx, x, y) {
   ctx.fillStyle = C.tinta;
@@ -243,7 +253,7 @@ export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
         if (def.art === 'verde') { ctx.fillStyle = C.ceu[phase]; ctx.fillRect(gx + r.x * CELL, y, def.cells * CELL, ROOM_H); } // sem parede de fundo: o céu aparece
         const [jx, jy] = r.building ? jiggle('room', r.id) : [0, 0];
         fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame, def.cells, visualTier(B, r.level), def.height ?? 1), gx + r.x * CELL + jx, y + jy, def.cells * CELL);
-        if (!r.building && def.income > 0 && r.stock >= Math.min(stockCap(B, r.type, n, r.level) * 0.15, COIN_MIN)) {
+        if (coinVisible(B, r, n)) {
           const full = r.stock >= stockCap(B, r.type, n, r.level) * 0.95;
           drawCoin(ctx, gx + (r.x + def.cells) * CELL - 10, y + 5 - (full && frame % 2 ? 1 : 0));
         }

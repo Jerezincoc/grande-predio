@@ -63,7 +63,7 @@ function describe(B, state, floor, room) {
     const pct = (m) => `+${Math.round((m - 1) * 100)}%`;
     const next = room.level < B.levels.max ? ` → $ ${money(rate(phase, room.level + 1))} no nível ${room.level + 1}` : '';
     return `${head}` +
-      `<div class="nivel"><b>Nível ${room.level}</b> de ${B.levels.max} · ${r.cells} ${r.cells === 1 ? 'espaço' : 'espaços'} · acabamento ${visualTier(B, room.level) + 1} de ${B.levels.reformaAt.length + 1} · ★ 0 de 5</div>` +
+      `<div class="nivel"><b>Nível ${room.level}</b> de ${B.levels.max} · ${r.cells} ${r.cells === 1 ? 'espaço' : 'espaços'} · acabamento ${visualTier(B, room.level) + 1} de ${B.levels.reformaAt.length + 1}${r.housing || r.group === 'trabalho' ? ' · ★ 1 de 5' : ''}</div>` +
       `<dl><dt>Renda agora</dt><dd>$ ${money(rate(phase))}/s${next}<small>dia ${money(rate('dia'))} · tarde ${money(rate('entardecer'))} · noite ${money(rate('noite'))}</small></dd>` +
       `<dt>O que soma</dt><dd>nível ${pct(levelMult(B, room.level))} · moradores ${pct(bonus)} · andar ${pct(1 + B.floorIncomeMult * (floor - 1))}</dd>` +
       `<dt>Cobrança</dt><dd>${auto ? 'automática, pela Central' : `manual · guardado $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor, room.level))}`}</dd>` +
