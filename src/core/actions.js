@@ -35,7 +35,9 @@ export function canBuildRoom(B, state, floor, cell, type) {
   if (locked) return no(`${def.label} bloqueado: ${locked.toLowerCase()}.`);
   if (def.onlyFloor && def.onlyFloor !== floor) return no(`${def.label} só pode ficar no andar ${def.onlyFloor}.`);
   if (def.max && roomCount(state, type) >= def.max) return no(`Só pode haver ${def.max} ${def.label.toLowerCase()}.`);
-  if (placeX(B, f, cell, def.cells) < 0) return no('Não cabe nesse espaço.');
+  const h = def.height ?? 1;
+  if (floor + h - 1 > state.floors.length) return no('Precisa de um andar acima para essa sala.');
+  if (placeX(B, state, floor, cell, def.cells, h) < 0) return no('Não cabe nesse espaço.');
   if (state.money < roomCost(B, state, floor, type)) return no('Dinheiro insuficiente.');
   return { ok: true };
 }
@@ -46,7 +48,7 @@ export function buildRoom(B, state, floor, cell, type) {
   const total = roomTime(B, state, floor, type);
   state.money -= roomCost(B, state, floor, type);
   const id = state.nextRoomId++;
-  const x = placeX(B, state.floors[floor - 1], cell, B.rooms[type].cells);
+  const x = placeX(B, state, floor, cell, B.rooms[type].cells, B.rooms[type].height ?? 1);
   state.floors[floor - 1].rooms.push({ id, type, x, building: true, stock: 0, level: 1 });
   state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, roomId: id, remaining: total, total });
   return { ok: true };

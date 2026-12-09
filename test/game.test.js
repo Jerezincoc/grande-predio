@@ -5,6 +5,7 @@ import { lockReason, residentCount, unlockedTypes, xpNeeded } from '../src/core/
 import { applyOffline } from '../src/core/offline.js';
 import { load, migrate, save } from '../src/core/save.js';
 import { advance } from '../src/core/sim.js';
+import { roomAt } from '../src/core/grid.js';
 import { B, BFree, addRoom, memStorage, newState } from './helpers.js';
 
 describe('construção', () => {
@@ -81,8 +82,25 @@ describe('grade de 12 espaços', () => {
   });
   it('recusa o que não cabe no vão', () => {
     const s = newState({ money: 1e6 });
-    buildRoom(BFree, s, 1, 0, 'familiar');
-    expect(buildRoom(BFree, s, 1, 5, 'mercado').ok).toBe(false); // vão de 7, mercado pede 8
+    buildRoom(BFree, s, 1, 0, 'familiar'); // 0..4
+    buildRoom(BFree, s, 1, 5, 'familiar'); // 5..9
+    expect(buildRoom(BFree, s, 1, 10, 'loja').ok).toBe(false); // vão de 2, padaria pede 4
+  });
+  it('mercado ocupa 4 espaços em 2 andares: precisa do andar de cima e o bloqueia', () => {
+    const s = newState({ money: 1e6 });
+    expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(false); // ainda não há andar 2
+    s.floors.push({ rooms: [] });
+    expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(true);
+    expect(roomAt(BFree, s, 2, 3)?.type).toBe('mercado'); // o andar de cima também é do mercado
+    expect(buildRoom(BFree, s, 2, 1, 'apto').ok).toBe(false);
+    expect(buildRoom(BFree, s, 2, 4, 'apto').ok).toBe(true);
+  });
+  it('não constrói a sala alta se o andar de cima já tem algo no caminho', () => {
+    const s = newState({ money: 1e6 });
+    s.floors.push({ rooms: [] });
+    buildRoom(BFree, s, 2, 0, 'apto'); // ocupa 0..1 no andar 2
+    expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(false);
+    expect(buildRoom(BFree, s, 1, 3, 'mercado').ok).toBe(true); // tocando no 3: x=3, 3..6 está livre no andar 2
   });
   it('lobby só no térreo e só um', () => {
     const s = newState({ money: 1e6 });
