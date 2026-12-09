@@ -2,6 +2,7 @@ import { buildFloor, collectRoom } from './core/actions.js';
 import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
+import { safeStorage } from './core/storage.js';
 import { tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { collection, incomePerSecond } from './core/econ.js';
@@ -28,9 +29,10 @@ const params = new URLSearchParams(location.search);
 const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 acelera o jogo para testar
 
 // ----- estado: carrega o save e aplica o tempo offline
-let state = load(B, localStorage) ?? createState(B);
+const storage = safeStorage();
+let state = load(B, storage) ?? createState(B);
 let lastWall = Date.now();
-const prefs = loadPrefs(localStorage);
+const prefs = loadPrefs(storage);
 applyPrefs(prefs);
 function catchUp(seconds) {
   const before = snapshot(state);
@@ -84,7 +86,7 @@ document.getElementById('btn-floor').addEventListener('click', () => {
 });
 
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
-initAudio({ storage: localStorage, getPhase: () => phaseOf(B, state.time) });
+initAudio({ storage, getPhase: () => phaseOf(B, state.time) });
 wireAudio();
 wireFx(() => ({ B, state, view }));
 fx.lite = () => engine.settings.lite;
@@ -103,15 +105,15 @@ document.addEventListener('click', (e) => { if (e.target.closest('button') && e.
 // ----- salvar
 let warnedSave = false;
 const persist = () => {
-  const ok = save(localStorage, state, Date.now());
+  const ok = save(storage, state, Date.now());
   if (!ok && !warnedSave) { warnedSave = true; toast('Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000); }
   if (ok) warnedSave = false;
   return ok;
 };
 bindMenu({
-  prefs, storage: localStorage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
+  prefs, storage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
   wipe() {
-    wipe(localStorage);
+    wipe(storage);
     state = createState(B);
     known = new Set(unlockedTypes(B, state));
     view.cam = 0;
