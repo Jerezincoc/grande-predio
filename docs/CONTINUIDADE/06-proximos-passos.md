@@ -2,7 +2,7 @@
 
 Spec completa com arquivos e testes: [especificacao.md](especificacao.md). Documentos por pilar: [economia](../economia/README.md), [missões](../missoes/README.md), [UI](../ui/README.md), [arte](../arte/README.md), [áudio](../audio/README.md), [juice](../juice/README.md), [direção criativa](../direcao-criativa/README.md).
 
-1. **Fechar o empilhamento de PRs** (#23→#24→#25 e #22→#26), retargetando para `main`. *Aceite:* `main` contém ficha, elevador, teclado, persistência (#20), gemas e subsolo; `npm test` e `npm run build` verdes; `git log main` mostra os commits.
+1. **Mesclar o #30** (integração) e depois o #29. *Aceite:* `main` contém ficha, elevador, teclado, persistência, gemas, subsolo e arte v2; `npm test` e `npm run build` verdes; `git log main` mostra os commits.
 2. **S3, tutorial sem bloqueio.** *Aceite:* os 84 arranjos de três apartamentos deixam rota até o terceiro andar; save já bloqueado (2/6/10) é realocado e o Lobby é instalado.
 3. **S1/S2, restante.** IndexedDB com revisão, `session.js`, uma só rota para voltar à aba e reabrir. *Aceite:* aba B desatualizada não sobrescreve A; apartamento com obra de 6 s e 20 s offline guarda $ 2,80.
 4. **Limite de fila e missão do 1º elevador** em `upgradeRoom` e elevador (S4 com I2). *Aceite:* mesma avaliação duas vezes gera um crédito por ID; elevador entregue offline paga 2 gemas uma vez.
