@@ -11,7 +11,7 @@ describe('economia', () => {
   it('custo da sala sobe com a repetição e com a altura', () => {
     const s = newState();
     const c1 = roomCost(B, s, 1, 'apto');
-    s.floors[0].slots[0] = { type: 'apto', building: false };
+    s.floors[0].rooms.push({ id: 1, type: 'apto', x: 0, building: false });
     expect(roomCost(B, s, 1, 'apto')).toBeGreaterThan(c1);
     expect(roomCost(B, s, 5, 'apto')).toBeGreaterThan(roomCost(B, s, 1, 'apto'));
     expect(roomTime(B, s, 1, 'apto')).toBeGreaterThan(B.rooms.apto.baseTime);
@@ -22,9 +22,9 @@ describe('economia', () => {
   });
   it('só salas prontas rendem', () => {
     const s = newState();
-    s.floors[0].slots[0] = { type: 'apto', building: true };
+    s.floors[0].rooms.push({ id: 1, type: 'apto', x: 0, building: true });
     expect(incomePerSecond(B, s, 'dia')).toBe(0);
-    s.floors[0].slots[0].building = false;
+    s.floors[0].rooms[0].building = false;
     expect(incomePerSecond(B, s, 'dia')).toBeCloseTo(B.rooms.apto.income);
   });
   it('formata dinheiro', () => {

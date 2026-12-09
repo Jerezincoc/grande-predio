@@ -5,8 +5,8 @@ export const SAVE_KEY = 'grande-predio:save';
 /** Valida o formato mínimo; devolve o estado, ou null se o save estiver quebrado. */
 export function migrate(B, raw) {
   if (!raw || typeof raw !== 'object') return null;
-  if (raw.version > SAVE_VERSION) return null; // save de versão futura: não arriscar
-  // Futuras migrações entram aqui, de versão em versão.
+  if (raw.version !== SAVE_VERSION) return null; // versão futura ou anterior ao jogo estável: recomeça
+  // Quando o jogo estabilizar, migrações de versão para versão entram aqui.
   const base = createState(B);
   const ok =
     Array.isArray(raw.floors) && raw.floors.length > 0 && Array.isArray(raw.jobs) &&

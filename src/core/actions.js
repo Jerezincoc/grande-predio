@@ -1,5 +1,6 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
-import { floorCost, floorTime, roomCost, roomTime } from './econ.js';
+import { floorCost, floorTime, roomCost, roomCount, roomTime } from './econ.js';
+import { placeX } from './grid.js';
 
 const no = (reason) => ({ ok: false, reason });
 
@@ -23,23 +24,28 @@ export function buildFloor(B, state) {
   return { ok: true };
 }
 
-export function canBuildRoom(B, state, floor, slot, type) {
+/** `cell` é o espaço tocado; a sala é encaixada a partir dele (ver grid.placeX). */
+export function canBuildRoom(B, state, floor, cell, type) {
   const f = state.floors[floor - 1];
+  const def = B.rooms[type];
   if (!f) return no('Esse andar ainda não existe.');
-  if (!B.rooms[type]) return no('Tipo de sala desconhecido.');
-  if (slot < 0 || slot >= f.slots.length) return no('Vaga inválida.');
-  if (f.slots[slot]) return no('Essa vaga já está ocupada.');
+  if (!def) return no('Tipo de sala desconhecido.');
+  if (def.onlyFloor && def.onlyFloor !== floor) return no(`${def.label} só pode ficar no andar ${def.onlyFloor}.`);
+  if (def.max && roomCount(state, type) >= def.max) return no(`Só pode haver ${def.max} ${def.label.toLowerCase()}.`);
+  if (placeX(B, f, cell, def.cells) < 0) return no('Não cabe nesse espaço.');
   if (state.money < roomCost(B, state, floor, type)) return no('Dinheiro insuficiente.');
   return { ok: true };
 }
 
-export function buildRoom(B, state, floor, slot, type) {
-  const check = canBuildRoom(B, state, floor, slot, type);
+export function buildRoom(B, state, floor, cell, type) {
+  const check = canBuildRoom(B, state, floor, cell, type);
   if (!check.ok) return check;
   const total = roomTime(B, state, floor, type);
   state.money -= roomCost(B, state, floor, type);
-  state.floors[floor - 1].slots[slot] = { type, building: true };
-  state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, slot, type, remaining: total, total });
+  const id = state.nextRoomId++;
+  const x = placeX(B, state.floors[floor - 1], cell, B.rooms[type].cells);
+  state.floors[floor - 1].rooms.push({ id, type, x, building: true });
+  state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, roomId: id, remaining: total, total });
   return { ok: true };
 }
 

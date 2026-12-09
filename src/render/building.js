@@ -2,39 +2,41 @@
 // sempre inteira (regra da direção criativa). O desenho depende só do estado e da vista.
 import { hourOf, phaseOfHour } from '../core/clock.js';
 import { C, mix } from './palette.js';
+import { roomAt } from '../core/grid.js';
 import { ROOM_H, ROOM_W, roomSprite } from './sprites.js';
 
 export const FLOOR_H = 48; // sala 40 + laje 8
 export const CORE_W = 24; // núcleo vertical (elevador)
 export const SIDE = 8; // pilar lateral
+export const CELL = 16; // um espaço da grade
 const ROOF_H = 72; // caixa d'água, antena e céu acima do último andar
 const GROUND_H = 24; // calçada e rua
 const COBOGO_H = 8;
 
 /** Geometria do prédio para o estado atual. */
 export function layout(B, state, viewW) {
-  const slots = B.slotsPerFloor;
+  const cells = B.cellsPerFloor;
   const pending = state.jobs.some((j) => j.kind === 'floor') ? 1 : 0;
   const rows = state.floors.length + pending;
-  const bw = SIDE * 2 + CORE_W + slots * ROOM_W;
+  const bw = SIDE * 2 + CORE_W + cells * CELL;
   return {
-    slots, rows, pending, bw,
+    cells, rows, pending, bw,
     x0: Math.floor((viewW - bw) / 2),
     contentH: ROOF_H + COBOGO_H + rows * FLOOR_H + GROUND_H,
   };
 }
 
-/** Converte um ponto da tela (px lógicos) em { floor, slot } do prédio, ou null. */
+/** Converte um ponto da tela (px lógicos) em { floor, cell, room } do prédio, ou null. */
 export function hitTest(B, state, view, lx, ly) {
   const L = layout(B, state, view.w);
   const wy = ly - (view.h - L.contentH) - view.cam;
   const fromBottom = Math.floor((L.contentH - GROUND_H - wy) / FLOOR_H) + 1;
   if (fromBottom < 1 || fromBottom > state.floors.length) return null;
-  const roomX = L.x0 + SIDE + CORE_W;
-  const slot = Math.floor((lx - roomX) / ROOM_W);
-  if (slot < 0 || slot >= L.slots) return null;
-  const inRoom = (L.contentH - GROUND_H - wy) - (fromBottom - 1) * FLOOR_H > 8; // acima da laje
-  return inRoom ? { floor: fromBottom, slot } : null;
+  const cell = Math.floor((lx - (L.x0 + SIDE + CORE_W)) / CELL);
+  if (cell < 0 || cell >= L.cells) return null;
+  const inRoom = L.contentH - GROUND_H - wy - (fromBottom - 1) * FLOOR_H > 8; // acima da laje
+  if (!inRoom) return null;
+  return { floor: fromBottom, cell, room: roomAt(B, state.floors[fromBottom - 1], cell) ?? null };
 }
 
 function sky(ctx, view, phase, hour, t) {
@@ -65,13 +67,11 @@ function drawFloorFrame(ctx, L, y) {
   ctx.fillRect(x0, y + FLOOR_H - 3, L.bw, 3);
   ctx.fillRect(x0 + SIDE - 2, y, 2, ROOM_H);
   // brise-soleil: aba sobre cada sala
-  for (let s = 0; s < L.slots; s++) {
-    const rx = x0 + SIDE + CORE_W + s * ROOM_W;
-    ctx.fillStyle = C.concretoSombra;
-    ctx.fillRect(rx, y, ROOM_W, 2);
-    ctx.fillStyle = C.terracota;
-    for (let k = 0; k < ROOM_W; k += 4) ctx.fillRect(rx + k, y + 2, 2, 2);
-  }
+  const rx = x0 + SIDE + CORE_W, rw = L.cells * CELL;
+  ctx.fillStyle = C.concretoSombra;
+  ctx.fillRect(rx, y, rw, 2);
+  ctx.fillStyle = C.terracota;
+  for (let k = 0; k < rw; k += 4) ctx.fillRect(rx + k, y + 2, 2, 2);
 }
 
 function drawCore(ctx, L, y) {
@@ -99,16 +99,40 @@ function drawElevator(ctx, L, state, contentH, t) {
   ctx.fillRect(cx + 2, y + 4, 8, 12);
 }
 
-function drawEmptySlot(ctx, rx, y, hover) {
+/**
+ * Encaixa o sprite 64×40 numa sala de largura `w` px. PLACEHOLDER até a P4 desenhar uma arte por
+ * tamanho: mais estreita corta o centro; mais larga repete o sprite espelhado.
+ */
+function fitSprite(ctx, img, x, y, w) {
+  if (w <= ROOM_W) {
+    const sx = Math.floor((ROOM_W - w) / 2);
+    ctx.drawImage(img, sx, 0, w, ROOM_H, x, y, w, ROOM_H);
+    return;
+  }
+  for (let off = 0, k = 0; off < w; off += ROOM_W, k++) {
+    const cw = Math.min(ROOM_W, w - off);
+    if (k % 2 === 0) ctx.drawImage(img, 0, 0, cw, ROOM_H, x + off, y, cw, ROOM_H);
+    else {
+      ctx.save();
+      ctx.translate(x + off + cw, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0, cw, ROOM_H, 0, 0, cw, ROOM_H);
+      ctx.restore();
+    }
+  }
+}
+
+function drawEmptyCell(ctx, rx, y) {
   ctx.fillStyle = C.vazio;
-  ctx.fillRect(rx, y, ROOM_W, ROOM_H);
+  ctx.fillRect(rx, y, CELL, ROOM_H);
   ctx.fillStyle = C.vazioClaro;
-  for (let j = 0; j < ROOM_H; j += 4) for (let i = (j / 4) % 2 ? 2 : 0; i < ROOM_W; i += 4) ctx.fillRect(rx + i, y + j, 1, 1);
+  for (let j = 0; j < ROOM_H; j += 4) for (let i = (j / 4) % 2 ? 2 : 0; i < CELL; i += 4) ctx.fillRect(rx + i, y + j, 1, 1);
+  ctx.fillRect(rx, y, 1, ROOM_H); // divisória do espaço
   // "+" âmbar: ação principal
   ctx.fillStyle = C.ambar;
-  const cx = rx + ROOM_W / 2, cy = y + ROOM_H / 2;
-  ctx.fillRect(cx - 4, cy - 1, 9, 3);
-  ctx.fillRect(cx - 1, cy - 4, 3, 9);
+  const cx = rx + CELL / 2, cy = y + ROOM_H / 2;
+  ctx.fillRect(cx - 2, cy, 5, 1);
+  ctx.fillRect(cx, cy - 2, 1, 5);
 }
 
 function drawRoof(ctx, L, top) {
@@ -170,12 +194,16 @@ export function drawBuilding(ctx, B, state, view, t) {
     ctx.fillStyle = C.concretoEscuro;
     ctx.fillRect(L.x0 + SIDE, y, L.bw - SIDE * 2, ROOM_H);
     drawCore(ctx, L, y);
-    for (let s = 0; s < L.slots; s++) {
-      const rx = L.x0 + SIDE + CORE_W + s * ROOM_W;
-      const slot = built ? state.floors[n - 1].slots[s] : null;
-      if (!built) ctx.drawImage(roomSprite('apto', 'obra', phase, frame), rx, y); // andar em obra
-      else if (!slot) drawEmptySlot(ctx, rx, y);
-      else ctx.drawImage(roomSprite(slot.type, slot.building ? 'obra' : 'pronta', phase, frame), rx, y);
+    const gx = L.x0 + SIDE + CORE_W;
+    if (!built) {
+      for (let c = 0; c < L.cells; c += 4) fitSprite(ctx, roomSprite('apto', 'obra', phase, frame), gx + c * CELL, y, 4 * CELL); // andar em obra
+    } else {
+      const floor = state.floors[n - 1];
+      for (let c = 0; c < L.cells; c++) if (!roomAt(B, floor, c)) drawEmptyCell(ctx, gx + c * CELL, y);
+      for (const r of floor.rooms) {
+        const def = B.rooms[r.type];
+        fitSprite(ctx, roomSprite(def.art, r.building ? 'obra' : 'pronta', phase, frame), gx + r.x * CELL, y, def.cells * CELL);
+      }
     }
     drawFloorFrame(ctx, L, y);
   }
