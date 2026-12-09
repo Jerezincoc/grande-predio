@@ -38,8 +38,10 @@ Uma missão cuja condição já vale ao aparecer é concluída na hora. Missões
 ## Rodar a validação
 
 ```
-python3 -I ferramentas/gravar_linha_do_tempo.py CAMINHO/sim.py /tmp/linha.json 30   # ~2 min
+python3 -I ferramentas/gravar_linha_do_tempo.py ../../economia/simulador/sim_v04.py /tmp/linha.json 30   # ~2 min
 python3 -I ferramentas/validar.py dados/missoes.exemplo.json dados/recompensas.json /tmp/linha.json
 ```
 
 O gravador troca a classe `Jogo` do `sim.py` por uma subclasse que fotografa o prédio a cada 4 s (primeiros 5 min) e depois a cada 60 s de jogo ativo. Não altera o `sim.py`. A linha do tempo (alguns MB) não é versionada; gere de novo quando precisar.
+
+O CI roda `docs/economia/simulador/teste_curto.py` (1 dia, perfil ativo) e confere as chaves da foto. O erro `KeyError: 'tot'` do gravador vinha de o `estado()` do simulador não trazer mais essa chave: a contagem por tipo agora sai de `salas()`.
