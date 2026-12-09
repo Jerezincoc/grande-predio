@@ -11,10 +11,24 @@ import { gainResidentXp, residentBonus } from './residents.js';
  * para o jogador coletar tocando. Devolve o dinheiro que entrou no caixa.
  */
 export function tick(B, state, dt, opts = {}) {
+  // uma reforma que termina no meio do passo divide o passo: antes rende na taxa antiga, depois na nova
+  const jm = opts.jobsMult ?? 1;
+  let left = dt, earned = 0;
+  while (left > 1e-9) {
+    const cut = jm > 0 ? Math.min(Infinity, ...state.jobs.slice(0, state.builders).filter((j) => j.kind === 'upgrade').map((j) => j.remaining / jm)) : Infinity;
+    const step = cut > 1e-9 && cut < left ? cut : left;
+    earned += tickStep(B, state, step, opts);
+    left -= step;
+  }
+  return earned;
+}
+
+function tickStep(B, state, dt, opts = {}) {
   const { incomeMult = 1, jobsMult = 1 } = opts;
-  // um passo nunca atravessa a virada de fase: renda e obras são pagas na fase em que aconteceram
+  // um passo nunca atravessa a virada de fase nem o almoço: renda e obras são pagas na fase em que aconteceram
   const toChange = secondsToPhaseChange(B, state.time);
-  if (toChange > 1e-6 && dt > toChange) return tick(B, state, toChange, opts) + tick(B, state, dt - toChange, opts);
+  if (toChange > 1e-6 && dt > toChange) return tickStep(B, state, toChange, opts) + tickStep(B, state, dt - toChange, opts);
+  const levels = new Map(state.floors.flatMap((f) => f.rooms.map((r) => [r.id, r.level]))); // nível antes de a obra entregar
   const finished = advanceJobs(B, state, dt * jobsMult);
   const phase = phaseOf(B, state.time + 1e-6); // logo após a borda, se o passo começa nela
   const { auto } = collection(B, state);
@@ -26,14 +40,14 @@ export function tick(B, state, dt, opts = {}) {
       if (r.building) continue;
       // sala que ficou pronta neste passo só rende o tempo que sobrou depois da obra
       const ready = r.id in finished ? Math.min(dt, jobsMult > 0 ? finished[r.id] / jobsMult : 0) : dt;
-      const amount = roomIncome(B, r.type, i + 1, phase, bonus) * productionMult(B, res, r.type) * ready * incomeMult;
+      const amount = roomIncome(B, r.type, i + 1, phase, bonus, levels.get(r.id) ?? r.level) * productionMult(B, res, r.type) * ready * incomeMult;
       if (amount <= 0) continue;
       const rep = opts.report; // relatório opcional (volta do offline): produzido, guardado, perdido no teto, cobrado pela Central
       if (rep) rep.produced += amount;
       if (auto.has(r.id)) { earned += amount; if (rep) rep.collected += amount; }
       else {
         const before = r.stock ?? 0;
-        r.stock = Math.min(stockCap(B, r.type, i + 1), before + amount);
+        r.stock = Math.min(stockCap(B, r.type, i + 1, levels.get(r.id) ?? r.level), before + amount);
         if (opts.offline) r.stockOff = Math.min(r.stock, (r.stockOff ?? 0) + r.stock - before); // parte do estoque que veio da ausência
         if (rep) { rep.stored += r.stock - before; rep.wasted += before + amount - r.stock; }
       }

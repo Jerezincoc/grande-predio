@@ -1,7 +1,9 @@
 // Painel inferior: escolher o que construir num espaço livre, ou ver a sala existente.
-import { buildRoom, canBuildRoom, collectRoom, upgradeCentral } from '../core/actions.js';
+import { buildRoom, canBuildRoom, collectRoom, upgradeCentral, upgradeJob, upgradeRoom } from '../core/actions.js';
 import { phaseOf } from '../core/clock.js';
-import { centralCapacity, collection, roomCost, roomIncome, roomTime, stockCap, upgradeCost } from '../core/econ.js';
+import { centralCapacity, collection, levelMult, roomCost, roomIncome, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
+import { residentBonus } from '../core/residents.js';
+import { emit } from '../events.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
 import { freeRun, roomAt } from '../core/grid.js';
 import { lockReason, residentBonus } from '../core/residents.js';
@@ -44,7 +46,7 @@ const kindOf = (room) => (!room ? 'vazia' : room.building ? 'obra' : 'pronta');
 function describe(B, state, floor, room) {
   const r = B.rooms[room.type];
   const job = state.jobs.find((j) => j.kind === 'room' && j.roomId === room.id);
-  const head = `<strong>${r.label}</strong> · ${r.cells} espaços${r.height > 1 ? ` × ${r.height} andares` : ''}`;
+  const head = `<strong>${r.cells} ${r.cells === 1 ? 'espaço' : 'espaços'}${r.height > 1 ? ` × ${r.height} andares` : ''}</strong>`;
   if (room.building) {
     return `${head}<br>Em obra: ${fmtDuration(job ? job.remaining : 0)} restantes${state.jobs.indexOf(job) >= state.builders ? ' (esperando pedreiro)' : ''}.`;
   }
@@ -54,9 +56,19 @@ function describe(B, state, floor, room) {
   }
   if (r.income > 0) {
     const auto = collection(B, state).auto.has(room.id);
-    const rate = roomIncome(B, room.type, floor, phaseOf(B, state.time), residentBonus(B, state)).toFixed(2).replace('.', ',');
-    return `${head}<br>Renda: $ ${rate}/s · cobrança ${auto ? 'automática' : 'manual'}.` +
-      (auto ? '' : `<br>Guardado: $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor))}.`);
+    const phase = phaseOf(B, state.time);
+    const bonus = residentBonus(B, state);
+    const rate = (ph, lv = room.level) => roomIncome(B, room.type, floor, ph, bonus, lv);
+    const money = (v) => v.toFixed(2).replace('.', ',');
+    const pct = (m) => `+${Math.round((m - 1) * 100)}%`;
+    const next = room.level < B.levels.max ? ` → $ ${money(rate(phase, room.level + 1))} no nível ${room.level + 1}` : '';
+    return `${head}` +
+      `<div class="nivel"><b>Nível ${room.level}</b> de ${B.levels.max} · ${r.cells} ${r.cells === 1 ? 'espaço' : 'espaços'} · acabamento ${visualTier(B, room.level) + 1} de ${B.levels.reformaAt.length + 1}${r.housing || r.group === 'trabalho' ? ' · ★ 1 de 5' : ''}</div>` +
+      `<dl><dt>Renda agora</dt><dd>$ ${money(rate(phase))}/s${next}<small>dia ${money(rate('dia'))} · tarde ${money(rate('entardecer'))} · noite ${money(rate('noite'))}</small></dd>` +
+      `<dt>O que soma</dt><dd>nível ${pct(levelMult(B, room.level))} · moradores ${pct(bonus)} · andar ${pct(1 + B.floorIncomeMult * (floor - 1))}</dd>` +
+      `<dt>Cobrança</dt><dd>${auto ? 'automática, pela Central' : `manual · guardado $ ${fmtMoney(room.stock)} de $ ${fmtMoney(stockCap(B, room.type, floor, room.level))}`}</dd>` +
+      `<dt>Gente</dt><dd>${r.people ?? 0} ${r.people === 1 ? 'pessoa' : 'pessoas'}${r.housing ? ' moram aqui' : ' atendidas'}</dd></dl>` +
+      `<p class="dim star">★ Estrela: exige nível ${B.levels.max}, variedade de lojas e satisfação. Chega com a próxima versão da economia.</p>`;
   }
   return head;
 }
@@ -71,9 +83,21 @@ function actionButtons(B, state, floor, room) {
       enabled: () => { const c = upgradeCost(r, room.level); return c !== null && state.money >= c; },
       why: () => { const c = upgradeCost(r, room.level); return c === null ? 'A Central já está no nível máximo.' : `Faltam $ ${fmtMoney(Math.ceil(c - state.money))} para melhorar.`; } });
   } else if (r.income > 0) {
-    out.push({ act: 'collect', run: () => collectRoom(state, floor, room.id).ok,
+    out.push({ act: 'collect', run: () => { const g = collectRoom(state, floor, room.id); if (g.ok) emit('collect', { amount: g.amount, floor, id: room.id }); return g.ok; },
       label: () => `Coletar $ ${fmtMoney(room.stock)}`, enabled: () => room.stock >= 1,
       why: () => 'Ainda não juntou nada para coletar.' });
+    out.push({ act: 'level',
+      run: () => upgradeRoom(B, state, floor, room.id).ok,
+      label: () => {
+        const c = roomLevelCost(B, floor, room.type, room.level);
+        const job = upgradeJob(state, room.id);
+        if (job) return `Em reforma para o nível ${job.toLevel} · ${fmtDuration(job.remaining)}`;
+        if (c === null) return 'Nível máximo';
+        const reform = visualTier(B, room.level + 1) > visualTier(B, room.level);
+        return `${reform ? 'Reformar' : 'Melhorar'} para o nível ${room.level + 1} · $ ${fmtMoney(c)}${reform ? ' · acabamento novo' : ''}`;
+      },
+      enabled: () => { const c = roomLevelCost(B, floor, room.type, room.level); return c !== null && !upgradeJob(state, room.id) && state.money >= c; },
+      why: () => { const c = roomLevelCost(B, floor, room.type, room.level); if (upgradeJob(state, room.id)) return 'A reforma já está na fila de obras.'; return c === null ? 'A sala já está no nível máximo.' : `Faltam $ ${fmtMoney(Math.ceil(c - state.money))} para melhorar.`; } });
   }
   return out;
 }
@@ -136,15 +160,18 @@ function render() {
     });
     refreshOptions();
   } else {
-    root.innerHTML = `${head}<p>${describe(B, state, floor, room)}</p>`;
+    root.innerHTML = `<h2>${B.rooms[room.type].label} · andar ${floor}</h2><div class="ficha">${describe(B, state, floor, room)}</div>`;
     actions = room.building ? [] : actionButtons(B, state, floor, room);
+    const bar = document.createElement('div');
+    bar.className = 'pick';
+    if (actions.length) root.append(bar);
     for (const a of actions) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt';
       b.addEventListener('click', () => { if (!a.run()) toast(a.why()); });
       a.el = b;
-      root.append(b);
+      bar.append(b);
     }
     refreshActions();
   }
@@ -204,7 +231,7 @@ export function refreshSheet() {
   const room = roomHere();
   if (kindOf(room) !== shownKind) return render();
   if (shownKind === 'vazia') return refreshOptions();
-  const p = el().querySelector('p');
+  const p = el().querySelector('.ficha');
   const text = describe(B, state, current.floor, room);
   if (p.innerHTML !== text) p.innerHTML = text;
   refreshActions();

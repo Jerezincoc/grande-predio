@@ -9,11 +9,13 @@ import { collection, incomePerSecond } from './core/econ.js';
 import { unlockedTypes } from './core/residents.js';
 import { floorCost } from './core/econ.js';
 import { fmtMoney } from './core/format.js';
-import { drawBuilding, hitTest, maxCam } from './render/building.js';
+import { visualTier } from './core/econ.js';
+import { drawBuilding, hitTest, maxCam, spaceRect, coinRect, coinVisible } from './render/building.js';
 import { advanceTutorial } from './core/tutorial.js';
 import { drawHint, updateMural } from './ui/mural.js';
 import { getSelection, selectionRevision } from './ui/selection.js';
 import { drawSelection, roomRect } from './render/selection.js';
+import { drawRings } from './render/rings.js';
 import { loadPrefs } from './core/prefs.js';
 import { diffAway, snapshot } from './core/away.js';
 import { applyPrefs, bindMenu, isMotionReduced, showAway } from './ui/menu.js';
@@ -23,7 +25,7 @@ import { floatText, toast, updateHud } from './ui/hud.js';
 import { phaseOf } from './core/clock.js';
 import { updateMissions } from './core/missions.js';
 import { gameView } from './core/view.js';
-import { diffState, emit } from './events.js';
+import { diffState, emit, on } from './events.js';
 import { camShake, fx, drawFx, jiggle, update as updateFx, wireFx } from './fx/fx.js';
 import { initAudio, play, onChange, engine, setMuted } from './audio/index.js';
 import { wireAudio } from './audio/wire.js';
@@ -76,7 +78,9 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
-    if (hit?.room && !hit.room.building) {
+    // coleta só no toque na moeda visível (mesma condição e área do desenho); no resto da sala abre a ficha
+    const cr = hit?.room && coinVisible(B, hit.room, hit.floor) ? coinRect(B, state, view, hit.floor, hit.room) : null;
+    if (cr && lx >= cr.x && lx < cr.x + cr.w && ly >= cr.y && ly < cr.y + cr.h) {
       const got = collectRoom(state, hit.floor, hit.room.id);
       if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount, floor: hit.floor, id: hit.room.id }); }
     }
@@ -90,6 +94,15 @@ bindInput(canvas, {
 document.getElementById('btn-floor').addEventListener('click', () => {
   const r = buildFloor(B, state);
   if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(floorCost(B, state.floors.length + 1) - state.money)))} para o andar.` : r.reason);
+});
+
+// sala melhorada: texto sobe da própria sala
+on('levelUp', ({ floor, id, level }) => {
+  const reform = visualTier(B, level) > visualTier(B, level - 1);
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === id);
+  if (!room) return;
+  const r = spaceRect(B, state, view, floor, room.x, B.rooms[room.type].cells);
+  floatText(reform ? `REFORMA! NÍVEL ${level}` : `NÍVEL ${level}`, (r.x + r.w / 2) * view.scale, r.y * view.scale);
 });
 
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
@@ -194,6 +207,7 @@ function frame(now) {
   const calm = isMotionReduced();
   const tNow = calm ? 0 : now / 1000;
   drawBuilding(ctx, B, state, view, tNow, (kind, id) => (calm ? [0, 0] : jiggle(state, kind, id, now / 1000)));
+  drawRings(ctx, B, state, view, tNow);
   keepSelectionInView();
   if (getSelection()) drawSelection(ctx, B, state, view, getSelection(), tNow);
   else drawHint(ctx, B, state, view, tNow);

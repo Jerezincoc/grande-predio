@@ -13,6 +13,7 @@ export function wireAudio() {
   on('uiOpen', () => play('ui.open'));
   on('uiClose', () => play('ui.close'));
   on('collect', ({ amount }) => play(amount > 50 ? 'money.moedaGrande' : 'money.moeda'));
+  on('levelUp', () => { duck(0.5, 0.5); play('obra.obraPronta'); });
   on('workTick', () => play('obra.martelo'));
   // ganho: moedinha de dia (cada uma sobe um degrau da escala), luzinha acesa de noite
   on('coins', ({ phase }) => {

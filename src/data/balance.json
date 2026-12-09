@@ -452,6 +452,7 @@
     "intervalSeconds": 10
   },
   "cellsPerFloor": 12,
+  "levels": { "_nota": "Nível de sala (v0.3/v0.5, HERDADO): renda +8% por nível, x1,4 nos níveis 5 e 10; custo = custo-base da sala x 4 x 1,6^(n-1) x taxa de andar. A cada 'reformaEvery' níveis a sala ganha acabamento novo (arte). Estrelas dependem de variedade e satisfação e ainda não existem no código.", "max": 10, "bonus": 0.08, "marcos": [[5, 1.4], [10, 1.4]], "costMult": 4, "rate": 1.6, "reformaAt": [4, 8], "timeMult": 1 },
   "collect": {
     "capSeconds": 300,
     "_nota": "Sem Central de Cobrança a renda fica na sala (até stockSeconds de produção, ou capSeconds se a sala não tiver) e se coleta tocando nela: é o relógio do gênero (Tiny Tower). Com Central, as salas atendidas (por ordem de construção, medidas em pessoas) pagam direto no caixa."

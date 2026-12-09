@@ -1,5 +1,5 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
-import { floorCost, floorTime, roomCost, roomCount, roomTime, upgradeCost } from './econ.js';
+import { floorCost, floorTime, roomCost, roomCount, roomLevelCost, roomLevelTime, roomTime, upgradeCost, visualTier } from './econ.js';
 import { pendingDigJob, pendingFloorJob } from './builders.js';
 import { levelOf, placeX } from './grid.js';
 import { tutorialReserve } from './tutorial.js';
@@ -139,3 +139,26 @@ export function digBasement(B, state) {
 
 /** Tipos de sala que fazem sentido no piso `floor` (subsolo: só as de subsolo; andares: as outras). */
 export const typesForLevel = (B, floor) => Object.keys(B.rooms).filter((t) => !B.rooms[t].wip && !!B.rooms[t].basement === floor < 0);
+
+export const upgradeJob = (state, roomId) => state.jobs.find((j) => j.kind === 'upgrade' && j.roomId === roomId);
+
+/**
+ * Reforma que sobe um nível de uma sala de renda: paga na hora, entra na fila de obras e o nível
+ * só muda na entrega (até lá vale a taxa anterior e dá para coletar). `reform` = traz acabamento novo.
+ */
+export function upgradeRoom(B, state, floor, roomId) {
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  const def = room && B.rooms[room.type];
+  if (!def || room.building) return no('Só uma sala pronta pode melhorar.');
+  if (def.central) return no('A Central melhora pelo próprio botão.');
+  if (!(def.income > 0)) return no('Essa sala não tem nível.');
+  if (upgradeJob(state, roomId)) return no('Essa sala já está em reforma.');
+  if (!canQueue(B, state).ok) return no(canQueue(B, state).reason);
+  const cost = roomLevelCost(B, floor, room.type, room.level);
+  if (cost === null) return no('Já está no nível máximo.');
+  if (state.money < cost) return no('Dinheiro insuficiente.');
+  const total = roomLevelTime(B, floor, room.type);
+  state.money -= cost;
+  state.jobs.push({ id: state.nextJobId++, kind: 'upgrade', floor, roomId, toLevel: room.level + 1, remaining: total, total });
+  return { ok: true, level: room.level + 1, cost, time: total, reform: visualTier(B, room.level + 1) > visualTier(B, room.level) };
+}

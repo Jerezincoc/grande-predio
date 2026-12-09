@@ -80,3 +80,15 @@ html[data-movimento=reduzido] #btn-floor.pulse { animation: none; box-shadow: 0 
 #sheet .confirm.ready { background: #4f6b4a; border-color: #9be09b; color: #fff; }
 #sheet .pick { position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom)); background: var(--tinta); margin: 8px -14px 0; padding: 4px 14px 8px; border-top: 2px solid var(--linha); }
 #sheet .pick .place { margin-top: 4px; }
+
+/* ficha da sala construída */
+#sheet .ficha { margin: 4px 0 10px; color: #d8c7a8; }
+#sheet .ficha .nivel { margin: 6px 0 8px; color: var(--creme); }
+#sheet .ficha .nivel b { color: var(--ambar); font-weight: normal; font-size: 1.15em; }
+#sheet .ficha dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+#sheet .ficha dt { color: #b9a98f; } #sheet .ficha dd { margin: 0; font-variant-numeric: tabular-nums; }
+#sheet .ficha dd small { display: block; color: #b9a98f; }
+#sheet .ficha .star { margin: 10px 0 0; font-size: 13px; }
+#sheet .opt { margin-bottom: 8px; width: 100%; }
+#sheet .pick .opt { margin-bottom: 6px; }
+#sheet .ficha strong:first-child { display: none; }
