@@ -55,6 +55,14 @@ export function roomIncome(B, type, floorNumber, phase, bonus = 1, level = 1) {
   return r.income * (1 + B.floorIncomeMult * (floorNumber - 1)) * r.mult[phase] * bonus * levelMult(B, level);
 }
 
+/**
+ * Renda por segundo REAL de uma sala pronta: a fórmula da sala vezes a cobertura de recursos, a satisfação,
+ * a manutenção e o almoço (resources.js). É a que a simulação, o HUD e a ficha usam.
+ */
+export function effectiveRoomIncome(B, state, floorNumber, room, phase, level = room.level, res = resourceState(B, state, phase)) {
+  return roomIncome(B, room.type, floorNumber, phase, residentBonus(B, state), level) * productionMult(B, res, room.type);
+}
+
 /** Quantas pessoas uma Central de Cobrança no nível `level` atende. */
 export const centralCapacity = (def, level) => def.central.baseCapacity + def.central.perLevel * (level - 1);
 
@@ -101,7 +109,7 @@ export function incomePerSecond(B, state, phase = phaseOf(B, state.time)) {
   const bonus = residentBonus(B, state);
   const res = resourceState(B, state, phase);
   state.floors.forEach((f, i) => {
-    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase, bonus, r.level) * productionMult(B, res, r.type);
+    for (const r of f.rooms) if (!r.building) total += roomIncome(B, r.type, i + 1, phase, bonus, r.level) * productionMult(B, res, r.type); // = effectiveRoomIncome
   });
   return total;
 }

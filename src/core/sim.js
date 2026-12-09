@@ -2,7 +2,7 @@ import { advanceJobs } from './builders.js';
 import { hourOf, phaseOf, secondsToPhaseChange } from './clock.js';
 import { productionMult, resourceState } from './resources.js';
 import { collection, roomIncome, stockCap } from './econ.js';
-import { gainResidentXp, residentBonus } from './residents.js';
+import { gainResidentXp, residentBonus, residentCount } from './residents.js';
 
 /**
  * Um passo de simulação de `dt` segundos.
@@ -35,6 +35,7 @@ function tickStep(B, state, dt, opts = {}) {
   const bonus = residentBonus(B, state);
   const res = resourceState(B, state, phase, hourOf(B, state.time + 1e-6)); // energia, comida, serviços: cobertura muda a produção
   // a cobertura (energia, Central) e a taxa valem para o passo inteiro com o estado de ANTES: o que a obra entrega só conta no passo seguinte
+  const people = residentCount(B, state); // moradores do começo do passo: quem chega na entrega só conta no passo seguinte
   const finished = advanceJobs(B, state, dt * jobsMult);
   let earned = 0;
   state.floors.forEach((f, i) => {
@@ -55,7 +56,7 @@ function tickStep(B, state, dt, opts = {}) {
       }
     }
   });
-  gainResidentXp(B, state, dt * incomeMult);
+  gainResidentXp(B, state, dt * incomeMult, people);
   state.money += earned;
   state.stats.earned += earned;
   if (!opts.offline) state.stats.earnedActive += earned;

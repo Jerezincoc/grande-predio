@@ -118,3 +118,47 @@ describe('revisão: almoço', () => {
     } finally { RESOURCES.food.supply.banca = keep; }
   });
 });
+
+import { effectiveRoomIncome, incomePerSecond } from '../src/core/econ.js';
+import { variantOf, VARIANTS } from '../src/render/variant.js';
+import { xpNeeded } from '../src/core/residents.js';
+
+describe('revisão 3: ficha, XP e variante de arte', () => {
+  it('a renda da ficha é a que a simulação deposita (seis kitinetes e um gerador, faltando energia)', () => {
+    const s = withFloors(3); s.resident.level = 1;
+    for (let i = 0; i < 6; i++) addRoom(s, 1, 'kitinete', i);
+    addRoom(s, 1, 'kitinete', 7); addRoom(s, 1, 'kitinete', 8); // 8 salas produtivas
+    s.basements.push({ rooms: [] }); addRoom(s, -1, 'gerador', 0); // energia 5 para 8: 5/8
+    const room = s.floors[0].rooms[0];
+    const ficha = effectiveRoomIncome(B, s, 1, room, 'dia');
+    const antes = room.stock; advance(B, s, 1, undefined, 1);
+    expect(room.stock - antes).toBeCloseTo(ficha, 9);
+    expect(ficha).toBeLessThan(B.rooms.kitinete.income);
+    // e a soma das fichas bate com o HUD
+    const soma = s.floors[0].rooms.reduce((n, r) => n + effectiveRoomIncome(B, s, 1, r, 'dia'), 0);
+    expect(soma).toBeCloseTo(incomePerSecond(B, s, 'dia'), 9);
+  });
+  it('quem chega na entrega da obra não rende XP nesse passo (passos de 0,25 e de 6 s)', () => {
+    for (const step of [0.25, 6]) {
+      const s = fresh();
+      buildRoom(B, s, 1, 0, 'apto'); // 6 s de obra, 2 moradores
+      advance(B, s, 6, undefined, step);
+      expect(s.floors[0].rooms[0].building).toBe(false);
+      expect(s.resident.xp).toBeCloseTo(0, 9);
+      advance(B, s, 10, undefined, step);
+      expect(s.resident.xp).toBeCloseTo(2 * 10, 6);
+      expect(s.resident.level).toBe(1);
+    }
+    expect(xpNeeded(B, 1)).toBeGreaterThan(20);
+  });
+  it('a variante de arte é só do id da sala e sempre cai nas linhas válidas do atlas', () => {
+    for (let id = 0; id < 5000; id++) {
+      const v = variantOf(id);
+      expect(Number.isInteger(v) && v >= 0 && v < VARIANTS).toBe(true);
+      expect(variantOf(id)).toBe(v);
+    }
+    expect(variantOf(6)).toBeGreaterThanOrEqual(0);
+    expect(variantOf(18)).toBeGreaterThanOrEqual(0);
+    expect(new Set(Array.from({ length: 50 }, (_, i) => variantOf(i))).size).toBeGreaterThan(1);
+  });
+});

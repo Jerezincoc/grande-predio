@@ -4,6 +4,7 @@ import { hourOf, phaseOfHour } from '../core/clock.js';
 import { phaseBlend, roomShift } from './luz.js';
 import { GROUND_H as GH, drawGround, drawPilares, drawPoco, drawSky, drawSkyLife, drawSkyline, drawStreetLife, drawTelhado, shader } from './cenario.js';
 import { C } from './palette.js';
+import { hashId, variantOf } from './variant.js';
 import { stockCap, visualTier } from '../core/econ.js';
 import { baseFloorOf, roomAt } from '../core/grid.js';
 import { cabins, elevatorLoad } from '../core/elevator.js';
@@ -179,18 +180,9 @@ function drawEmptyCell(ctx, rx, y) {
   ctx.fillRect(cx, cy - 2, 1, 5);
 }
 
-const hashId = (n) => { n = Math.imul(n + 1, 2246822507); n ^= n >>> 15; n = Math.imul(n, 3266489909); return (n ^ (n >>> 13)) >>> 0; };
-
-/** Variante de arte de cada sala do andar: estável por id e nunca igual à da vizinha do mesmo tipo. */
+/** Variante de arte de cada sala do andar: só do id da própria sala (não muda quando aparece uma vizinha). */
 function variantsOf(floor) {
-  const out = new Map(), sorted = [...floor.rooms].sort((p, q) => p.x - q.x);
-  let prev = null;
-  for (const r of sorted) {
-    let v = hashId(r.id) % 4;
-    if (prev && prev.type === r.type && out.get(prev.id) === v) v = (v + 1 + (hashId(r.id) >> 3) % 3) % 4;
-    out.set(r.id, v); prev = r;
-  }
-  return out;
+  return new Map(floor.rooms.map((r) => [r.id, variantOf(r.id)]));
 }
 
 /** Desenha a sala com a transição de fase em horário próprio (cada sala vira numa hora um pouco diferente). */

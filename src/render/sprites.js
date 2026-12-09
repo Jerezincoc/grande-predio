@@ -76,7 +76,7 @@ export function roomSprite(type, status, phase, frame, cells = 0, level = 0, flo
   const f = ((frame % FRAMES) + FRAMES) % FRAMES;
   const sid = sheetId(type, status, cells, floors), sh = sheets.get(sid);
   if (sh) {
-    const vr = variant % sh.variants, key = `png|${sid}|${vr}|${phase}|${level}|${f % sh.frames}`;
+    const vr = ((variant % sh.variants) + sh.variants) % sh.variants, key = `png|${sid}|${vr}|${phase}|${level}|${f % sh.frames}`;
     let c = cache.get(key);
     if (!c) {
       c = document.createElement('canvas');
