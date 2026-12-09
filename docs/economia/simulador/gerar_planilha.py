@@ -43,5 +43,5 @@ if res:
     sheet("Resultados 30 dias", ["Perfil", "andar 3", "andar 5", "andar 10", "andar 20", "andar 30", "andar 40", "andar final", "renda/s final", "moradores", "central", "gemas gastas"],
           [[k] + [v["m"].get(str(a), "-") for a in (3, 5, 10, 20, 30, 40)] + [v["andar"], v["renda"], v["pop"], v["cen"], v["gemas_gastas"]] for k, v in res["perfis"].items()], [10] + [11] * 11)
     if "var" in res: sheet("Variantes (10 dias)", ["Variante", "andar", "marcos", "renda/s", "estrelas 5", "salas", "variedade", "satisfação", "salas por classe"], [[k, v["andar"], json.dumps(v["m"], ensure_ascii=False), v["renda"], v["est5"], v["n"], v["V"], v["S"], json.dumps(v["cl"], ensure_ascii=False)] for k, v in res["var"].items()], [30, 8, 70, 10, 10, 8, 10, 10, 70])
-wb.save(sys.argv[2] if len(sys.argv) > 2 else "planilha_economia_v04.xlsx")
+wb.save(sys.argv[2] if len(sys.argv) > 2 else "planilha_economia_v05.xlsx")
 print("ok")

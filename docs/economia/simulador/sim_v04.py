@@ -29,7 +29,7 @@ P = {
         "banca":      dict(esp=2, alt=1, cl="loja",   custo=107, taxa=1.06,  tempo=14, renda=1.00, staff=1,    pop=4,  nr=1, cap=6),
         "padaria":    dict(esp=4, alt=1, cl="loja",   custo=210, taxa=1.09,  tempo=22, renda=2.10, staff=2,    pop=10, nr=2, cap=14),
         "mercado":    dict(esp=4, alt=2, cl="loja",   custo=520, taxa=1.12,  tempo=40, renda=5.00, staff=4,    pop=25, nr=3, cap=36),
-        "escritorio": dict(esp=3, alt=1, cl="escritorio", custo=700, taxa=1.10, tempo=45, renda=3.00, staff=5, pop=20, nr=2),
+        "escritorio": dict(esp=3, alt=1, cl="escritorio", custo=700, taxa=1.10, tempo=45, renda=2.40, staff=5, pop=20, nr=2),
         "central":    dict(esp=3, alt=1, cl="central",custo=300, taxa=1.60,  tempo=30, renda=0, pop=5,  nr=1),
         "lobby":      dict(esp=6, alt=1, cl="lobby",  custo=500, taxa=2.0,   tempo=40, renda=0, pop=10, nr=2),
         "area_verde": dict(esp=3, alt=1, cl="verde",  custo=180, taxa=1.30,  tempo=16, renda=0, pop=12, nr=2),
@@ -54,7 +54,7 @@ P = {
     "so_sub": ("gerador", "baterias"),
     # energia (dia, noite)
     "dem_en": {"apto": (0.5, 1.0), "loja": (1.0, 0.3), "escritorio": (1.0, 0.3), "servico": (0.5, 0.5), "verde": (0.2, 0.2), "lobby": (0.5, 0.5), "central": (0.5, 0.5), "gerador": (0.5, 0.5), "baterias": (0.5, 0.5)},
-    "sup_base_en": 6, "sup_gerador": 8, "sup_baterias_noite": 10, "sup_sub": 1.5, "en_min": 0.50,
+    "sup_base_en": 6, "sup_gerador": 5, "sup_baterias_noite": 10, "sup_sub": 1.5, "en_min": 0.50,
     # elevador (infra)
     "elev_base": 14, "elev_por": 12, "elev_custo": 267, "elev_taxa": 1.30, "elev_tempo": 27,
     "dem_sala": 1.0, "dem_andar": 0.06, "elev_min": 0.25, "dem_noite_com": 0.3, "dem_commuter": 0.5, "rush_mult": 1.6,
@@ -68,7 +68,7 @@ P = {
     "dem_cli_pop": 0.4, "dem_cli_staff": 1.0, "dem_share": {"banca": 0.25, "padaria": 0.40, "mercado": 0.35}, "passantes": 0.10,
     "almoco_base": 0.5,
     # variedade para estrela (NOVO): categorias distintas atendidas exigidas para ★2..★5
-    "var_apto": (0, 1, 3, 5, 7), "var_esc": (0, 1, 2, 3, 4), "cov_min_cat": 0.5,
+    "var_apto": (0, 1, 2, 4, 6), "var_esc": (0, 1, 2, 3, 4), "cov_min_cat": 0.7,
     # manutenção de serviço: fração da renda bruta por serviço instalado (NOVO)
     "upkeep_frac": 0.012, "serv_sat": 0.04,
     # combos de vizinhança (NOVO), bônus sobre a classe citada
@@ -91,7 +91,7 @@ P = {
     "gema_obras_total": 163, "gema_resto_total": 168, "gema_resto_tau_min": 250, "gema_renov_dia": 3.1,
     "ralos": (("ped", 30), ("ped", 60), ("fila", 25), ("ped", 100), ("dep", 30), ("ped", 150), ("fila", 25), ("dep", 30), ("ped", 220)),
     # prestígio: Reinauguração, raiz quadrada
-    "selo_div": 1e9, "selo_k": 12, "selo_bonus": 0.02, "prest_min_ganho": 0.5,
+    "selo_div": 1e9, "selo_k": 25, "selo_bonus": 0.04, "prest_min_ganho": 0.5, "nr_keep": 0.6,
 }
 
 TAGS = {}  # preenchido no fim do arquivo (etiquetas)
@@ -420,7 +420,7 @@ class Jogo:
             for t in T:
                 d = T[t]
                 if not s.pode_colocar(t, a) or not s.lib(t, a): continue
-                if t == "escritorio" and aqui(a, t) >= p["esc_max_andar"]: continue
+                if t == "escritorio" and aqui(a, t) >= (p["esc_max_andar"] if a <= 25 else 1): continue
                 if t in ("lobby", "central", "area_verde") and aqui(a, t) >= 1: continue
                 if p.get("bloq_serv") and d["cl"] == "servico": continue
                 if t == "lobby" and s.cont[t] >= 1: continue
@@ -434,7 +434,7 @@ class Jogo:
                     if E["verde"] < 0.9: ops.append(("sala", (t, a), c, 110.0 + 30 * k))
                 elif t == "lobby": ops.append(("sala", (t, a), c, 160.0))
                 elif t == "baterias":
-                    if thr["thr_en"] < 0.95 and k < 4: ops.append(("sala", (t, a), c, 90.0 + 30 * k))
+                    if thr["thr_en"] < 0.99 and k < 4: ops.append(("sala", (t, a), c, 25.0 + 15 * k))
                 elif cl == "servico":
                     # serviço só entra quando há estrela esperando por variedade ou cobertura baixa
                     cov = E["serv"][t] / max(1.0, pop)
@@ -479,6 +479,9 @@ class Jogo:
         p = s.p
         while s.ralo_i < len(p["ralos"]):
             tipo, c = p["ralos"][s.ralo_i]
+            if tipo in ("fila", "dep"):
+                occ = sum(1 for t2, _ in p["ralos"][:s.ralo_i + 1] if t2 == tipo)
+                if (s.fila_x if tipo == "fila" else s.dep) >= occ: s.ralo_i += 1; continue
             if s.gemas < c: break
             s.gemas -= c; s.ralo_i += 1; s.gastos_gema[tipo] += c
             if tipo == "ped": s.ped += 1
@@ -546,8 +549,8 @@ def simular(perfil, dias=30, p=P, prestigio=False, seed=7):
             if j.t - chegou40 >= 24 * 3600 and ganho_rel >= p["prest_min_ganho"] * 0 + 0.0:
                 sel = j.selos + selos_de(p, j.vida)
                 runs.append(dict(dur=j.t - run_t0, vida=j.vida, selos=sel, ganho=ganho_rel))
-                nj = Jogo(p, selos=sel); nj.t = j.t; nj.vip_prox = j.vip_prox; nj.gemas = j.gemas; nj.ralo_i = j.ralo_i; nj.ped = 1; nj.fila_x = j.fila_x; nj.dep = j.dep
-                g_mis = 0.0; min_at = 0.0; j = nj; run_t0 = j.t; ult = j.t; chegou40 = None; nr_prev = 1
+                nj = Jogo(p, selos=sel); nj.t = j.t; nj.vip_prox = j.vip_prox; nj.gemas = j.gemas; nj.ped = 1; nj.fila_x = j.fila_x; nj.dep = j.dep; nj.ralo_i = 0; nj.nr = 1 + int((j.nr - 1) * p["nr_keep"]); nj.cp = nj.limiar(nj.nr) if nj.nr > 1 else 0.0
+                g_mis = 0.0; min_at = 0.0; j = nj; run_t0 = j.t; ult = j.t; chegou40 = None; nr_prev = j.nr
     j.nrt = nrt; j.runs = runs; j.g_mis = g_mis; j.g_ren = g_ren; j.min_at = min_at
     return j, marcos, snaps
 
@@ -578,4 +581,4 @@ def relatorio(perfil, dias, p=P, prestigio=False):
 if __name__ == "__main__":
     dias = int(sys.argv[1]) if len(sys.argv) > 1 else 30
     for pf in (sys.argv[2:] or ["ativo", "casual", "offline"]):
-        print(relatorio(pf, dias, P, prestigio=(pf == "ativo" and dias > 30)), flush=True)
+        print(relatorio(pf, dias, P, prestigio=(pf == "ativo" and (dias > 30 or __import__("os").environ.get("PREST")))), flush=True)

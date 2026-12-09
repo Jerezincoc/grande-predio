@@ -1,8 +1,25 @@
-# Economia v0.4 do Grande Prédio (P5)
+# Economia v0.5 do Grande Prédio (P5)
 
-*Refeita com a pesquisa do gênero. 09/12/2026. Todo número está marcado: **FONTE** (lido numa fonte), **PROJETO** (decisão do usuário ou de outro pilar), **HERDADO** (inventado na v0.2/v0.3 e mantido) ou **INVENTADO** (inventado agora). Arquivos: `docs/economia/simulador/sim_v04.py`, `docs/economia/planilha_economia_v04.xlsx` e `src/data/balance.json`.*
+*v0.4 refeita com a pesquisa do gênero e v0.5 corrigindo os problemas abertos dela. 09/12/2026. Onde a seção diz "v0.4" o número foi medido antes da correção; a seção 0 traz o que vale agora. Todo número está marcado: **FONTE** (lido numa fonte), **PROJETO** (decisão do usuário ou de outro pilar), **HERDADO** (inventado na v0.2/v0.3 e mantido) ou **INVENTADO** (inventado agora). Arquivos: `docs/economia/simulador/sim_v04.py`, `docs/economia/planilha_economia_v05.xlsx`.*
 
-## 1. Resumo
+## 0. v0.5: o que mudou e o que ficou resolvido
+
+Mudanças (todas no simulador `sim_v04.py` com os parâmetros novos e em `balance.json`):
+
+| Problema da v0.4 | Mudança | Resultado medido (robô, ativo salvo quando dito) |
+|---|---|---|
+| Prestígio não acelerava (rodadas de 9 d, +15% a +28%) | A Reinauguração **mantém 60% do nível dos moradores**; selos = 25·√(renda ÷ 1e9), +4% por selo; pedreiros comprados com gema são recomprados | dur 14.5d, vida 1.3e+09, selos 28, ganho 112%; dur 8.5d, vida 1.4e+09, selos 57, ganho 55%; dur 6.0d, vida 1.6e+09, selos 88, ganho 38%; dur 5.2d, vida 1.4e+09, selos 118, ganho 27%; dur 4.4d, vida 1.8e+09, selos 151, ganho 23%; dur 3.7d, vida 2e+09, selos 186, ganho 20%. Tempo até o andar 40 por rodada: 13.5d, 7.5d, 5.0d, 4.2d, 3.4d, 2.7d, não chegou; até o andar 10: 3.3h, 11.1h, 97min, 95min, 96min, 9.7h, 98min |
+| Escritório com 54% da renda | Renda base 3,0 → 2,4 e no máximo 1 por andar acima do 25º | renda por classe aos 10 d: apto 39%, comércio 31%, escritório 30% |
+| Serviços: sem eles a renda caía 66% | Dependência mais branda (★2 a ★5 de moradia exigem 1, 2, 4 e 6 categorias; cobertura mínima 70%) | sem serviços: renda 1828/s contra 1894/s (variação de −3%), **nenhuma ★5** e 20% menos salas; os serviços viraram escolha de luxo, não de sobrevivência |
+| Energia e baterias nunca apertavam | Gerador 8 → 5 de energia; baterias entram quando a noite fica descoberta | baterias construídas: ainda 0 no ativo base (9 geradores de subsolo bastam); em compensação o robô sem serviços constrói 4 baterias e menos geradores |
+
+**Prestígio agora passa no teste do GDC** (a rodada seguinte é mais rápida): o andar 40 cai de 13,5 d para 7,5, 5,0, 4,2, 3,4 e 2,7 dias nas rodadas seguintes. O ganho por reinauguração é +112%, +55%, +38%, +27% e +23%: a partir da 3ª ele fica abaixo de +50%, o que pede a segunda camada de prestígio sugerida pela pesquisa (não implementada). A rodada 6 mostra um andar 10 em 9,7 h contra 97 min nas vizinhas, ruído do robô.
+
+Efeito colateral importante: o ritmo ficou **mais lento**, provavelmente porque o escritório rendia mais e o gerador era folgado (não isolei qual dos dois pesa mais). Ativo chega ao andar 40 em 13.5d (v0.4: 9,0 d), casual em 21.4d (v0.4: 19 d), e quem só entra offline chega ao andar 30 em 30 dias (v0.4: 31). Se isso for lento demais, a alavanca é o expoente do esqueleto (na calibração da v0.4, 1,44 cortou o tempo pela metade; ver seção 4).
+
+Itens da seção 8 conferidos: (1) dependência: agora tem peso mensurável, mas o robô continua construindo os serviços, então não há "espera por dependência"; (2) escritório: resolvido; (3) baterias: ver tabela; mercado continua com 1 a 2 por prédio (o robô prefere padaria, que atende 14 clientes por 210 contra 36 por 520); (4) o robô segue como piso de ritmo, não promessa; (5) a divergência da Central (sim cobre moradores, jogo cobre salas) segue aberta para a P2; (6) **validado no navegador:** PR #11 em viewport de celular 390×844 carrega sem erros, o menu lista as 11 salas jogáveis com a trava de moradores correta e esconde as de serviço e subsolo; um rótulo longo ("Apartamento grande (4×2)") quebra o preço em duas linhas.
+
+## 1. Resumo (v0.4)
 
 1. **A v0.4 troca a v0.3 de "muitas salas utilitárias" por "poucas regras com motivo".** Saem água, lixo, comida, oficina, depósito, alojamento, descanso, solar e cobertura (nenhum tem arte nem foi pedido). Entram exatamente as 17 salas que a P4 desenhou: kitinete, apto, casa família, apto grande 4×2, banca, padaria, mercado 4×2, escritório, Central, lobby, área verde, gerador, baterias, faz-tudo, lavanderia, segurança e creche.
 2. **Cinco regras novas vieram direto da pesquisa** (seção 2): dependências de variedade (Highrise), demanda por categoria (Tiny Tower), almoço por horário (Highrise), combos de vizinhança (Kairosoft) e Central como relógio de estoque (Tiny Tower). O prestígio passou de raiz cúbica para raiz quadrada (AdCap).
@@ -142,7 +159,7 @@ Resultado (30 dias): o ativo entra com 331 + 96 e gasta 420 (5 pedreiros, 2 vaga
 
 ## 7. De onde vem cada número
 
-Contagem na tabela completa abaixo (153 números): FONTE 3, PROJETO 25, HERDADO 27, INVENTADO 98. **A pesquisa deu a forma de cada regra (dependência, demanda, relógio, combo, raiz quadrada), nunca o número.** Preços, rendas, capacidades e percentuais da v0.4 são inventados e foram calibrados só contra o robô. Aluguéis do Highrise, rendas do Tiny Tower e fórmulas de Idle Miner não foram achados (relatório, seção 9) e não entraram.
+Contagem na tabela completa abaixo (155 números): FONTE 2, PROJETO 25, HERDADO 27, INVENTADO 101. **A pesquisa deu a forma de cada regra (dependência, demanda, relógio, combo, raiz quadrada), nunca o número.** Preços, rendas, capacidades e percentuais da v0.4 são inventados e foram calibrados só contra o robô. Aluguéis do Highrise, rendas do Tiny Tower e fórmulas de Idle Miner não foram achados (relatório, seção 9) e não entraram.
 
 ## 8. Riscos, divergências e limites do método
 
@@ -171,6 +188,7 @@ Relatório completo: `pesquisa/relatorio-genero.md`. Usadas aqui: Tiny Tower (Th
 | Prédio | andares (teto da v1) | 40 | PROJETO | P2: maxFloors 40 |
 | Prédio | subsolos | 3 | HERDADO | v0.3 |
 | Prédio | subsolo rende x1,5 em serviços de base | 1.5 | PROJETO | regra do usuário: energia no subsolo |
+| Escritório | máximo por andar: 2 até o andar 25, 1 acima | 2 / 1 | INVENTADO | v0.5: reduz a dominância do escritório |
 | Prédio | esqueleto do andar: custo 70 x 1,50^(andar-2) | 70 / 1,50 | HERDADO | v0.3. A pesquisa mostra Tiny Tower polinomial (150·n²); testamos a alternativa em 'Variantes' |
 | Prédio | esqueleto: tempo 20 x (1+0,22(andar-1)) s | 20 / 0,22 | HERDADO | tempo linear no andar casa com Tiny Tower (0,5 h por andar, lido) |
 | Prédio | custo de sala x 1,10 por andar acima do 1º | 1.1 | HERDADO | v0.3 |
@@ -215,7 +233,7 @@ Relatório completo: `pesquisa/relatorio-genero.md`. Usadas aqui: Tiny Tower (Th
 | Catálogo | mercado: libera com (moradores, nível) | 25, 3 | INVENTADO | regra do usuário: moradores e nível desbloqueiam; limiares nossos |
 | Catálogo | escritorio: espaços | 3 | PROJETO | tamanho do pedido do usuário ou do atlas da arte (P4) |
 | Catálogo | escritorio: custo base x taxa^n | 700 x 1.1 | HERDADO | taxa por sala fica na faixa 1,05 a 1,40; fontes dizem 1,07 a 1,15 para geradores de idle (Math of Idle I, Tuts+). Para salas únicas por andar a taxa maior é escolha nossa |
-| Catálogo | escritorio: renda base por segundo | 3.0 | INVENTADO | renda por espaço sobe com o tamanho da sala (0,19 a 0,33/s por espaço) |
+| Catálogo | escritorio: renda base por segundo | 2.4 | INVENTADO | renda por espaço sobe com o tamanho da sala (0,19 a 0,33/s por espaço) |
 | Catálogo | escritorio: tempo de obra base (s) | 45 | INVENTADO |  |
 | Catálogo | escritorio: libera com (moradores, nível) | 20, 2 | INVENTADO | regra do usuário: moradores e nível desbloqueiam; limiares nossos |
 | Catálogo | central: espaços | 3 | PROJETO | tamanho do pedido do usuário ou do atlas da arte (P4) |
@@ -262,9 +280,9 @@ Relatório completo: `pesquisa/relatorio-genero.md`. Usadas aqui: Tiny Tower (Th
 | Gente | padaria: funcionários | 2 | INVENTADO | Tiny Tower: 3 por andar comercial (lido) |
 | Gente | mercado: funcionários | 4 | INVENTADO | Tiny Tower: 3 por andar comercial (lido) |
 | Gente | escritorio: funcionários | 5 | INVENTADO | Tiny Tower: 3 por andar comercial (lido) |
-| Dependências | estrela de moradia ★2..★5 exige variedade de | (1, 3, 5, 7) | INVENTADO | forma FONTE (Highrise: luxo exige N lojas e serviços diferentes); contagens nossas |
+| Dependências | estrela de moradia ★2..★5 exige variedade de | (1, 2, 4, 6) | INVENTADO | forma FONTE (Highrise: luxo exige N lojas e serviços diferentes); contagens nossas |
 | Dependências | estrela de escritório ★2..★5 exige variedade de | (1, 2, 3, 4) | INVENTADO | forma FONTE (Highrise: escritório exige restaurantes e serviços) |
-| Dependências | cobertura mínima para contar a categoria | 0.5 | INVENTADO | serviço conta se atende 50% dos moradores |
+| Dependências | cobertura mínima para contar a categoria | 0.7 | INVENTADO | serviço conta se atende 70% dos moradores (era 50% na v0.4) |
 | Dependências | capacidade de atendimento: faz-tudo/lavanderia/segurança/creche | 20/25/40/30 pessoas | INVENTADO | Highrise: depósito atende 4 lojas (lido); não há capacidade de serviço publicada |
 | Dependências | manutenção por serviço instalado (% da renda) | 1.2 | INVENTADO | forma FONTE: serviço custa mais do que rende (relato de jogadores, Highrise) |
 | Demanda | clientes por morador / por funcionário | 0.4 / 1.0 | INVENTADO | forma FONTE: demanda por categoria cai ao empilhar do mesmo tipo (Tiny Tower v1.5) |
@@ -295,7 +313,7 @@ Relatório completo: `pesquisa/relatorio-genero.md`. Usadas aqui: Tiny Tower (Th
 | Níveis e estrelas | satisfação mínima ★2..★5 | (0.55, 0.65, 0.75, 0.85) | HERDADO | v0.3 |
 | Níveis e estrelas | nível dos moradores mínimo ★2..★5 | (3, 4, 6, 8) | HERDADO | v0.3 |
 | Marcos | x1,25 aos 10, x1,25 aos 25, x1,5 aos 50 espaços equivalentes | 1,25/1,25/1,5 | HERDADO | forma FONTE (AdCap x2 aos 25 e 50) |
-| Energia | base / gerador / baterias à noite | 6 / 8 / 10 | INVENTADO |  |
+| Energia | base / gerador / baterias à noite | 6 / 5 / 10 | INVENTADO |  |
 | Elevador | capacidade 14 + 12 por elevador; custo 267 x 1,30^n | 14/12 | HERDADO | v0.3; agora infraestrutura sem espaço (não há arte de sala). SimTower: 17 por cabine (lido) |
 | Satisfação | pesos: elevador, energia, serviços, ruído, verde, lobby | {'elevador': 0.25, 'energia': 0.2, 'servico': 0.2, 'ruido': 0.15, 'verde': 0.1, 'lobby': 0.1} | INVENTADO |  |
 | Satisfação | satisfação move a renda: moradia 30%, comércio 15%, escritório 15% | 0,30/0,15/0,15 | HERDADO | v0.3 |
@@ -315,8 +333,9 @@ Relatório completo: `pesquisa/relatorio-genero.md`. Usadas aqui: Tiny Tower (Th
 | Gemas | ralo 7: fila | 25 | INVENTADO | P3 sugeriu 25 (fila), 30 (depósito), 40/90/180 (pedreiro); subimos os pedreiros e acrescentamos 2 compras |
 | Gemas | ralo 8: dep | 30 | INVENTADO | P3 sugeriu 25 (fila), 30 (depósito), 40/90/180 (pedreiro); subimos os pedreiros e acrescentamos 2 compras |
 | Gemas | ralo 9: ped | 220 | INVENTADO | P3 sugeriu 25 (fila), 30 (depósito), 40/90/180 (pedreiro); subimos os pedreiros e acrescentamos 2 compras |
-| Prestígio | selos = floor(12 x raiz(renda da rodada / 1e9)) | 12 / 1e9 | INVENTADO | forma FONTE: raiz quadrada, AdCap 150·√(R/1e15) (Math of Idle III). Constantes nossas |
-| Prestígio | bônus por selo | 0.02 | FONTE | AdCap: +2% por anjo (lido); Cookie Clicker +1% por chip |
+| Prestígio | selos = floor(25 x raiz(renda da rodada / 1e9)) | 25 / 1e9 | INVENTADO | forma FONTE: raiz quadrada, AdCap 150·√(R/1e15) (Math of Idle III). Constantes nossas |
+| Prestígio | bônus por selo | 0.04 | INVENTADO | AdCap dá +2% por anjo e Cookie Clicker +1% por chip (lidos); dobramos para o ciclo de dias |
+| Prestígio | Reinauguração mantém dos níveis de moradores (acima do 1) | 0.6 | INVENTADO | o relógio dos moradores era o gargalo; v0.5 |
 | Prestígio | aviso para reinaugurar quando o ganho passa de | +50% | FONTE | regra do GDC (Pecorella): reiniciar a +50% a +200% |
 | Prestígio | espera após o andar 40 antes de reinaugurar (robô) | 24 h | HERDADO | v0.3 |
 | Ritmo | primeira compra em até 60 s; primeira automação (Central) em 3 min |  | FONTE | metas do dev.to (opinião de um autor, 7 jogos pequenos). Medido: compra em 0 s, Central em 3 min |

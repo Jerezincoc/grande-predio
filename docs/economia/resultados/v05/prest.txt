@@ -1,0 +1,40 @@
+
+== ativo (45 dias, com Reinauguração) ==
+rodada 1 marcos (andar: tempo): {3: '8min', 5: '100min', 10: '3.3h', 15: '6.4h', 20: '9.6h', 30: '28.8h', 40: '13.5d'}
+rodada 2 marcos (andar: tempo): {3: '88min', 5: '91min', 10: '11.1h', 15: '12.7h', 20: '14.4h', 30: '25.5h', 40: '7.5d'}
+rodada 3 marcos (andar: tempo): {3: '2min', 5: '4min', 10: '97min', 15: '3.2h', 20: '4.9h', 30: '12.9h', 40: '5.0d'}
+rodada 4 marcos (andar: tempo): {3: '2min', 5: '4min', 10: '95min', 15: '3.2h', 20: '4.9h', 30: '14.5h', 40: '4.2d'}
+rodada 5 marcos (andar: tempo): {3: '105s', 5: '4min', 10: '96min', 15: '3.2h', 20: '4.9h', 30: '22.5h', 40: '3.4d'}
+rodada 6 marcos (andar: tempo): {3: '2min', 5: '5min', 10: '9.7h', 15: '12.8h', 20: '16.0h', 30: '20.9h', 40: '2.7d'}
+rodada 7 marcos (andar: tempo): {3: '2min', 5: '5min', 10: '98min', 15: '3.2h', 20: '5.0h', 30: '24.2h'}
+reinaugurações: dur 14.5d, vida 1.3e+09, selos 28, ganho 112%; dur 8.5d, vida 1.4e+09, selos 57, ganho 55%; dur 6.0d, vida 1.6e+09, selos 88, ganho 38%; dur 5.2d, vida 1.4e+09, selos 118, ganho 27%; dur 4.4d, vida 1.8e+09, selos 151, ganho 23%; dur 3.7d, vida 2e+09, selos 186, ganho 20%
+fim: andar 39, subsolos 3, selos 186, renda média/s=11979 (bruta 12035; dia 8396, noite 15673), satisfação 0.85, renda acumulada da rodada 1.06e+09, variedade 8/8: ['banca', 'central', 'creche', 'faztudo', 'lavanderia', 'padaria', 'seguranca', 'verde']
+moradores 174 (nível 9), equipe 56, central cobre 99% (2 centrais), demanda comércio 126 x capacidade 480, almoço 1.00, cat_f {'banca': 0.24, 'padaria': 0.14, 'mercado': 1.0}
+primeira compra 42.3d, primeira Central 42.3d; nível dos moradores: {2: '3min', 3: '7min', 4: '20min', 5: '87min', 6: '3.4h', 7: '8.2h', 8: '21.5h', 9: '3.1d', 10: '11.4d'}
+pedreiros=4, fila extra 2, depósito 2, din=2.97e+08, gemas em mãos=138, gemas entradas missões 275 + renováveis 143, gastas {'ped': 190, 'fila': 0, 'dep': 0}, ped 4
+salas: {'apto': 28, 'kitinete': 34, 'central': 2, 'banca': 8, 'padaria': 9, 'familia': 14, 'faztudo': 10, 'escritorio': 6, 'lavanderia': 7, 'area_verde': 6, 'seguranca': 5, 'sub:baterias': 4, 'creche': 6, 'sub:gerador': 6}
+níveis: {1: 44, 3: 1, 10: 100}
+estrelas: {1: 46, 4: 4, 5: 95}
+foto r1 60s: andar 1, 3 salas, renda 0.984/s, nível 1.0, ★ 1.0, S 0.66, moradores 5 (nv 1), central 0% (0), variedade 0, pedreiros 1, ações {'sala': 3, 'nivel': 0, 'estrela': 0, 'est': 0}
+foto r1 60min: andar 4, 20 salas, renda 6.77/s, nível 1.2, ★ 1.0, S 0.77, moradores 20 (nv 4), central 100% (1), variedade 6, pedreiros 1, ações {'sala': 20, 'nivel': 5, 'estrela': 0, 'est': 3}
+foto r1 24.0h: andar 26, 123 salas, renda 695/s, nível 5.5, ★ 1.5, S 0.87, moradores 115 (nv 8), central 97% (2), variedade 9, pedreiros 3, ações {'sala': 136, 'nivel': 549, 'estrela': 62, 'est': 28}
+foto r1 7.0d: andar 37, 146 salas, renda 1.81e+03/s, nível 7.3, ★ 3.5, S 0.86, moradores 133 (nv 9), central 100% (2), variedade 9, pedreiros 4, ações {'sala': 162, 'nivel': 905, 'estrela': 360, 'est': 39}
+foto r2 60s: andar 2, 8 salas, renda 3.17/s, nível 2.4, ★ 1.0, S 0.66, moradores 12 (nv 6), central 0% (0), variedade 0, pedreiros 3, ações {'sala': 8, 'nivel': 11, 'estrela': 0, 'est': 1}
+foto r2 60min: andar 2, 8 salas, renda 3.17/s, nível 2.4, ★ 1.0, S 0.66, moradores 12 (nv 6), central 0% (0), variedade 0, pedreiros 3, ações {'sala': 8, 'nivel': 11, 'estrela': 0, 'est': 1}
+foto r2 24.0h: andar 29, 157 salas, renda 1.38e+03/s, nível 5.9, ★ 2.1, S 0.86, moradores 184 (nv 8), central 100% (2), variedade 8, pedreiros 4, ações {'sala': 173, 'nivel': 756, 'estrela': 180, 'est': 31}
+foto r2 7.0d: andar 39, 205 salas, renda 9.13e+03/s, nível 7.0, ★ 3.2, S 0.84, moradores 250 (nv 9), central 100% (5), variedade 8, pedreiros 5, ações {'sala': 234, 'nivel': 1215, 'estrela': 449, 'est': 41}
+foto r3 60s: andar 2, 8 salas, renda 5.73/s, nível 3.6, ★ 1.0, S 0.66, moradores 12 (nv 6), central 0% (1), variedade 0, pedreiros 3, ações {'sala': 9, 'nivel': 21, 'estrela': 0, 'est': 1}
+foto r3 60min: andar 7, 39 salas, renda 41.3/s, nível 1.8, ★ 1.0, S 0.59, moradores 76 (nv 6), central 100% (2), variedade 2, pedreiros 3, ações {'sala': 42, 'nivel': 27, 'estrela': 0, 'est': 6}
+foto r3 24.0h: andar 31, 163 salas, renda 2.49e+03/s, nível 6.3, ★ 2.3, S 0.85, moradores 211 (nv 8), central 99% (2), variedade 8, pedreiros 4, ações {'sala': 180, 'nivel': 844, 'estrela': 216, 'est': 33}
+foto r4 60s: andar 2, 8 salas, renda 8.05/s, nível 4.4, ★ 1.0, S 0.66, moradores 12 (nv 5), central 0% (0), variedade 0, pedreiros 3, ações {'sala': 8, 'nivel': 27, 'estrela': 0, 'est': 1}
+foto r4 60min: andar 8, 42 salas, renda 93.4/s, nível 2.3, ★ 1.0, S 0.55, moradores 84 (nv 5), central 95% (1), variedade 3, pedreiros 3, ações {'sala': 44, 'nivel': 48, 'estrela': 0, 'est': 7}
+foto r4 24.0h: andar 30, 167 salas, renda 5.18e+03/s, nível 7.3, ★ 2.4, S 0.81, moradores 242 (nv 8), central 99% (3), variedade 6, pedreiros 4, ações {'sala': 188, 'nivel': 1031, 'estrela': 232, 'est': 32}
+foto r5 60s: andar 2, 7 salas, renda 12.8/s, nível 3.3, ★ 1.0, S 0.66, moradores 9 (nv 5), central 100% (1), variedade 1, pedreiros 3, ações {'sala': 12, 'nivel': 16, 'estrela': 0, 'est': 1}
+foto r5 60min: andar 8, 40 salas, renda 76.8/s, nível 2.2, ★ 1.0, S 0.67, moradores 30 (nv 5), central 100% (1), variedade 6, pedreiros 3, ações {'sala': 42, 'nivel': 48, 'estrela': 1, 'est': 7}
+foto r5 24.0h: andar 32, 160 salas, renda 4.73e+03/s, nível 6.5, ★ 2.3, S 0.85, moradores 196 (nv 8), central 98% (3), variedade 8, pedreiros 4, ações {'sala': 176, 'nivel': 871, 'estrela': 221, 'est': 34}
+foto r6 60s: andar 2, 7 salas, renda 23.3/s, nível 4.9, ★ 1.0, S 0.66, moradores 9 (nv 5), central 100% (1), variedade 1, pedreiros 2, ações {'sala': 11, 'nivel': 27, 'estrela': 0, 'est': 1}
+foto r6 60min: andar 7, 30 salas, renda 95.2/s, nível 2.7, ★ 1.1, S 0.67, moradores 20 (nv 5), central 100% (1), variedade 6, pedreiros 3, ações {'sala': 31, 'nivel': 52, 'estrela': 2, 'est': 6}
+foto r6 24.0h: andar 32, 123 salas, renda 7.09e+03/s, nível 6.9, ★ 2.1, S 0.85, moradores 65 (nv 7), central 98% (2), variedade 8, pedreiros 4, ações {'sala': 142, 'nivel': 728, 'estrela': 143, 'est': 34}
+foto r7 60s: andar 2, 7 salas, renda 29/s, nível 5.4, ★ 1.0, S 0.66, moradores 9 (nv 5), central 100% (1), variedade 1, pedreiros 2, ações {'sala': 11, 'nivel': 31, 'estrela': 0, 'est': 1}
+foto r7 60min: andar 7, 42 salas, renda 121/s, nível 3.3, ★ 1.0, S 0.51, moradores 69 (nv 5), central 81% (1), variedade 3, pedreiros 2, ações {'sala': 43, 'nivel': 95, 'estrela': 1, 'est': 6}
+foto r7 24.0h: andar 28, 143 salas, renda 8.3e+03/s, nível 6.9, ★ 2.4, S 0.85, moradores 173 (nv 8), central 99% (2), variedade 8, pedreiros 4, ações {'sala': 157, 'nivel': 827, 'estrela': 205, 'est': 30}
