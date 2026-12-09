@@ -177,7 +177,8 @@ describe('coleta e Central de Cobrança', () => {
     delete old.floors[0].rooms[0].stock;
     delete old.floors[0].rooms[0].level;
     const back = migrate(B, old);
-    expect(back.version).toBe(4);
+    expect(back.version).toBe(5);
+    expect(back.tutorial.step).toBeGreaterThan(0); // save antigo não repete o tutorial
     expect(back.resident).toEqual({ xp: 0, level: 1 });
     expect(back.floors[0].rooms[0]).toMatchObject({ type: 'apto', stock: 0, level: 1 });
   });
@@ -259,7 +260,7 @@ describe('offline e save', () => {
     expect(load(B, st)).toBeNull();
     expect(migrate(B, { version: 99, floors: [{}], jobs: [], money: 1, time: 0 })).toBeNull();
     expect(migrate(B, { version: 1, floors: [{}], jobs: [], money: 1, time: 0 })).toBeNull();
-    expect(migrate(B, { version: 4 })).toBeNull();
+    expect(migrate(B, { version: 5 })).toBeNull();
   });
 });
 
