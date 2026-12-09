@@ -1,5 +1,5 @@
 // Fórmulas de custo, tempo e renda. Funções puras: recebem os parâmetros (B) e o estado.
-import { phaseOf } from './clock.js';
+import { hourOf, phaseOf, phaseSampleHour } from './clock.js';
 import { allRooms } from './grid.js';
 import { productionMult, resourceState } from './resources.js';
 import { residentBonus } from './residents.js';
@@ -61,6 +61,15 @@ export function roomIncome(B, type, floorNumber, phase, bonus = 1, level = 1) {
  */
 export function effectiveRoomIncome(B, state, floorNumber, room, phase, level = room.level, res = resourceState(B, state, phase)) {
   return roomIncome(B, room.type, floorNumber, phase, residentBonus(B, state), level) * productionMult(B, res, room.type);
+}
+
+/**
+ * Renda efetiva de uma sala numa fase, para projeções (ficha): na fase atual vale a hora de agora; nas outras,
+ * uma hora compatível com a fase (o desconto do almoço, por exemplo, não vaza para o entardecer).
+ */
+export function projectedRoomIncome(B, state, floorNumber, room, phase, level = room.level) {
+  const hour = phase === phaseOf(B, state.time) ? hourOf(B, state.time) : phaseSampleHour(B, phase);
+  return effectiveRoomIncome(B, state, floorNumber, room, phase, level, resourceState(B, state, phase, hour));
 }
 
 /** Quantas pessoas uma Central de Cobrança no nível `level` atende. */

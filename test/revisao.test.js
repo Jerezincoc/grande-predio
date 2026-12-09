@@ -162,3 +162,23 @@ describe('revisão 3: ficha, XP e variante de arte', () => {
     expect(new Set(Array.from({ length: 50 }, (_, i) => variantOf(i))).size).toBeGreaterThan(1);
   });
 });
+
+import { projectedRoomIncome } from '../src/core/econ.js';
+import { RESOURCES as R2 } from '../src/core/resources.js';
+
+describe('ficha: projeção por fase', () => {
+  it('às 12h a projeção do entardecer não herda o desconto do almoço', () => {
+    const keep = R2.food.supply.banca;
+    R2.food.supply.banca = 0;
+    try {
+      const hourT = (h) => ((h - B.clock.startHour) / 24) * B.clock.cycleSeconds;
+      const s = fresh({ time: hourT(12) });
+      const room = addRoom(s, 1, 'escritorio', 0);
+      const projetada = projectedRoomIncome(B, s, 1, room, 'entardecer');
+      const real18 = projectedRoomIncome(B, { ...s, time: hourT(18) }, 1, room, 'entardecer'); // às 18h a hora é a de agora
+      expect(projetada).toBeCloseTo(real18, 9);
+      const agora = projectedRoomIncome(B, s, 1, room, 'dia'); // 12h: dentro do almoço
+      expect(agora).toBeLessThan(projectedRoomIncome(B, { ...s, time: hourT(15) }, 1, room, 'dia'));
+    } finally { R2.food.supply.banca = keep; }
+  });
+});

@@ -1,7 +1,7 @@
 // Painel inferior: escolher o que construir num espaço livre, ou ver a sala existente.
 import { buildRoom, canBuildRoom, collectRoom, upgradeCentral, upgradeJob, upgradeRoom } from '../core/actions.js';
 import { phaseOf } from '../core/clock.js';
-import { centralCapacity, collection, effectiveRoomIncome, levelMult, roomCost, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
+import { centralCapacity, collection, levelMult, roomCost, projectedRoomIncome, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
 import { emit } from '../events.js';
 import { buildElevator, canBuildElevator, cabins, elevatorCapacity, elevatorCost, elevatorJob, elevatorLoad } from '../core/elevator.js';
 import { fmtDuration, fmtMoney } from '../core/format.js';
@@ -104,7 +104,7 @@ function describe(B, state, floor, room) {
     const auto = collection(B, state).auto.has(room.id);
     const phase = phaseOf(B, state.time);
     const bonus = residentBonus(B, state);
-    const rate = (ph, lv = room.level) => effectiveRoomIncome(B, state, floor, room, ph, lv); // com recursos, satisfação e almoço: igual ao que a simulação deposita
+    const rate = (ph, lv = room.level) => projectedRoomIncome(B, state, floor, room, ph, lv); // com recursos, satisfação e almoço: igual ao que a simulação deposita
     const money = (v) => v.toFixed(2).replace('.', ',');
     const pct = (m) => `+${Math.round((m - 1) * 100)}%`;
     const next = room.level < B.levels.max ? ` → $ ${money(rate(phase, room.level + 1))} no nível ${room.level + 1}` : '';

@@ -30,6 +30,12 @@ export function formatClock(hour) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
+/** Uma hora representativa de `phase` para projeções (fora do almoço): o começo da fase mais meia hora. */
+export function phaseSampleHour(B, phase) {
+  const { dayFrom, duskFrom, nightFrom } = B.clock;
+  return phase === 'dia' ? dayFrom + 1 : phase === 'entardecer' ? duskFrom + 0.5 : nightFrom + 0.5;
+}
+
 /** Segundos de jogo até a próxima virada de fase ou do almoço (o passo da simulação não atravessa nenhuma) a partir de `t`. */
 export function secondsToPhaseChange(B, t) {
   const { cycleSeconds, dayFrom, duskFrom, nightFrom, lunchFrom, lunchTo } = B.clock;
