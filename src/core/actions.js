@@ -1,5 +1,5 @@
 // Ações do jogador. Cada uma valida, cobra e enfileira a obra; devolve { ok, reason? }.
-import { floorCost, floorTime, roomCost, roomCount, roomTime } from './econ.js';
+import { floorCost, floorTime, roomCost, roomCount, roomTime, upgradeCost } from './econ.js';
 import { placeX } from './grid.js';
 
 const no = (reason) => ({ ok: false, reason });
@@ -44,7 +44,7 @@ export function buildRoom(B, state, floor, cell, type) {
   state.money -= roomCost(B, state, floor, type);
   const id = state.nextRoomId++;
   const x = placeX(B, state.floors[floor - 1], cell, B.rooms[type].cells);
-  state.floors[floor - 1].rooms.push({ id, type, x, building: true });
+  state.floors[floor - 1].rooms.push({ id, type, x, building: true, stock: 0, level: 1 });
   state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, roomId: id, remaining: total, total });
   return { ok: true };
 }
@@ -54,5 +54,30 @@ export function hireBuilder(B, state, cost) {
   if (state.money < cost) return no('Dinheiro insuficiente.');
   state.money -= cost;
   state.builders += 1;
+  return { ok: true };
+}
+
+/** Coleta a renda guardada numa sala (toque). Devolve { ok, amount }. */
+export function collectRoom(state, floor, roomId) {
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  if (!room || room.building) return { ok: false, amount: 0 };
+  const amount = Math.floor(room.stock);
+  if (amount < 1) return { ok: false, amount: 0 };
+  room.stock -= amount;
+  state.money += amount;
+  state.stats.earned += amount;
+  return { ok: true, amount };
+}
+
+/** Sobe o nível da Central de Cobrança (instantâneo, só dinheiro). */
+export function upgradeCentral(B, state, floor, roomId) {
+  const room = state.floors[floor - 1]?.rooms.find((r) => r.id === roomId);
+  const def = room && B.rooms[room.type];
+  if (!def?.central || room.building) return no('Só a Central de Cobrança pronta pode melhorar.');
+  const cost = upgradeCost(def, room.level);
+  if (cost === null) return no('Já está no nível máximo.');
+  if (state.money < cost) return no('Dinheiro insuficiente.');
+  state.money -= cost;
+  room.level += 1;
   return { ok: true };
 }

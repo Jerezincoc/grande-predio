@@ -1,4 +1,4 @@
-import { buildFloor } from './core/actions.js';
+import { buildFloor, collectRoom } from './core/actions.js';
 import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
 import { load, save, wipe } from './core/save.js';
@@ -8,7 +8,7 @@ import { fmtDuration, fmtMoney } from './core/format.js';
 import { drawBuilding, hitTest, maxCam } from './render/building.js';
 import { bindInput } from './ui/input.js';
 import { closeSheet, openSheet, refreshSheet } from './ui/sheet.js';
-import { toast, updateHud } from './ui/hud.js';
+import { floatText, toast, updateHud } from './ui/hud.js';
 
 const STEP = 0.25; // passo fixo da simulação, em segundos de jogo
 const params = new URLSearchParams(location.search);
@@ -40,7 +40,7 @@ function resize() {
   view.h = Math.floor(canvas.height / S);
   view.devScale = S;
 }
-window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(canvas); // também quando o painel inferior abre e fecha
 resize();
 
 const clampCam = () => (view.cam = Math.min(Math.max(0, view.cam), maxCam(B, state, view)));
@@ -49,6 +49,10 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
+    if (hit?.room && !hit.room.building) {
+      const got = collectRoom(state, hit.floor, hit.room.id);
+      if (got.ok) floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale);
+    }
     if (hit) openSheet(B, state, hit.floor, hit.cell);
     else closeSheet();
   },

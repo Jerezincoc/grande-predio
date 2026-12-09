@@ -7,3 +7,10 @@ export const memStorage = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
 };
+
+/** Coloca uma sala pronta direto no estado (sem passar pela obra). */
+export function addRoom(state, floor, type, x, extra = {}) {
+  const room = { id: state.nextRoomId++, type, x, building: false, stock: 0, level: 1, ...extra };
+  state.floors[floor - 1].rooms.push(room);
+  return room;
+}
