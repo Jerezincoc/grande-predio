@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { coinVisible } from '../src/render/building.js';
 import { collectRoom, upgradeRoom } from '../src/core/actions.js';
 import { levelMult, roomIncome, roomLevelCost, stockCap, visualTier } from '../src/core/econ.js';
 import { tick } from '../src/core/sim.js';
@@ -59,5 +60,25 @@ describe('nível da sala', () => {
     const ra = addRoom(a, 1, 'apto', 0), rb = addRoom(b, 1, 'apto', 0, { level: 5 });
     tick(BFree, a, 10); tick(BFree, b, 10);
     expect(rb.stock).toBeGreaterThan(ra.stock * 1.5);
+  });
+  it('reforma que acaba no meio do passo: 1 s na taxa antiga e 1 s na nova', () => {
+    const a = newState({ money: 10000 }), b = newState({ money: 10000 });
+    const ra = addRoom(a, 1, 'apto', 0), rb = addRoom(b, 1, 'apto', 0);
+    const res = upgradeRoom(BFree, a, 1, ra.id);
+    upgradeRoom(BFree, b, 1, rb.id);
+    a.jobs[0].remaining = 1; b.jobs[0].remaining = 1;
+    tick(BFree, a, 2);
+    const antiga = roomIncome(BFree, 'apto', 1, 'dia', 1, 1), nova = roomIncome(BFree, 'apto', 1, 'dia', 1, res.level);
+    expect(ra.level).toBe(2);
+    expect(ra.stock).toBeCloseTo(antiga + nova, 6);
+    // passos de 0,25 s dão o mesmo resultado
+    for (let i = 0; i < 8; i++) tick(BFree, b, 0.25);
+    expect(rb.stock).toBeCloseTo(ra.stock, 6);
+  });
+  it('sem moeda o canto não é área de coleta', () => {
+    const st = newState(); const r = addRoom(st, 1, 'apto', 0, { stock: 1 });
+    expect(coinVisible(BFree, r, 1)).toBe(false);
+    r.stock = 8;
+    expect(coinVisible(BFree, r, 1)).toBe(true);
   });
 });

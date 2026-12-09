@@ -10,7 +10,7 @@ import { unlockedTypes } from './core/residents.js';
 import { floorCost } from './core/econ.js';
 import { fmtMoney } from './core/format.js';
 import { visualTier } from './core/econ.js';
-import { drawBuilding, hitTest, maxCam, spaceRect } from './render/building.js';
+import { drawBuilding, hitTest, maxCam, spaceRect, coinRect, coinVisible } from './render/building.js';
 import { advanceTutorial } from './core/tutorial.js';
 import { drawHint, updateMural } from './ui/mural.js';
 import { getSelection, selectionRevision } from './ui/selection.js';
@@ -73,9 +73,9 @@ bindInput(canvas, {
   onScroll: (dy) => { view.cam += dy; clampCam(); },
   onTap: (lx, ly) => {
     const hit = hitTest(B, state, view, lx, ly);
-    // coleta só no toque na moeda (canto da sala); no resto da sala, abre a ficha sem mexer no caixa
-    const rr = hit?.room && !hit.room.building ? spaceRect(B, state, view, hit.floor, hit.room.x, B.rooms[hit.room.type].cells) : null;
-    if (rr && lx >= rr.x + rr.w - 16 && ly <= rr.y + 16) {
+    // coleta só no toque na moeda visível (mesma condição e área do desenho); no resto da sala abre a ficha
+    const cr = hit?.room && coinVisible(B, hit.room, hit.floor) ? coinRect(B, state, view, hit.floor, hit.room) : null;
+    if (cr && lx >= cr.x && lx < cr.x + cr.w && ly >= cr.y && ly < cr.y + cr.h) {
       const got = collectRoom(state, hit.floor, hit.room.id);
       if (got.ok) { floatText(`+$ ${fmtMoney(got.amount)}`, lx * view.scale, ly * view.scale); emit('collect', { amount: got.amount, floor: hit.floor, id: hit.room.id }); }
     }
