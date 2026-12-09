@@ -22,7 +22,7 @@
       <div class="hud-res"><span class="lbl">Moradores</span> <strong id="residents">0</strong><div class="bar"><i id="res-bar"></i></div></div>
       <div class="hud-builders"><span class="lbl">Pedreiros</span> <strong id="builders">0/1</strong></div>
     </header>
-    <main id="stage"><div id="mural" role="status" aria-live="polite" hidden></div><canvas id="view" aria-label="Prédio em corte"></canvas></main>
+    <main id="stage"><div id="mural" role="status" aria-live="polite" hidden></div><canvas id="view" role="application" aria-label="Prédio em corte. Setas andam pelo prédio, Enter abre, Esc fecha." aria-describedby="kbd-status"></canvas><div id="kbd-status" class="sr-only" aria-live="polite"></div></main>
     <section id="sheet" hidden aria-live="polite"></section>
     <footer id="dock">
       <button id="btn-floor" type="button"></button>
