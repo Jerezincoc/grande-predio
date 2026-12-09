@@ -26,8 +26,14 @@ export function tick(B, state, dt, opts = {}) {
       const ready = r.id in finished ? Math.min(dt, jobsMult > 0 ? finished[r.id] / jobsMult : 0) : dt;
       const amount = roomIncome(B, r.type, i + 1, phase, bonus) * ready * incomeMult;
       if (amount <= 0) continue;
-      if (auto.has(r.id)) earned += amount;
-      else r.stock = Math.min(stockCap(B, r.type, i + 1), (r.stock ?? 0) + amount);
+      const rep = opts.report; // relatório opcional (volta do offline): produzido, guardado, perdido no teto, cobrado pela Central
+      if (rep) rep.produced += amount;
+      if (auto.has(r.id)) { earned += amount; if (rep) rep.collected += amount; }
+      else {
+        const before = r.stock ?? 0;
+        r.stock = Math.min(stockCap(B, r.type, i + 1), before + amount);
+        if (rep) { rep.stored += r.stock - before; rep.wasted += before + amount - r.stock; }
+      }
     }
   });
   gainResidentXp(B, state, dt * incomeMult);

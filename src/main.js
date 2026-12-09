@@ -1,9 +1,9 @@
 import { buildFloor, collectRoom } from './core/actions.js';
 import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
-import { load, save, wipe } from './core/save.js';
+import { SAVE_KEY, load, saveGame, storedRev, wipe } from './core/save.js';
 import { safeStorage } from './core/storage.js';
-import { tick } from './core/sim.js';
+import { advance, tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { collection, incomePerSecond } from './core/econ.js';
 import { unlockedTypes } from './core/residents.js';
@@ -31,10 +31,12 @@ const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 aceler
 // ----- estado: carrega o save e aplica o tempo offline
 const storage = safeStorage();
 let state = load(B, storage) ?? createState(B);
-let lastWall = Date.now();
+let simWall = Date.now(); // relógio real até onde o estado está simulado (é isto que se grava como savedAt)
+const STALL = 1; // segundos sem quadro: a aba ficou escondida ou travou, o tempo é creditado como ausência
 const prefs = loadPrefs(storage);
 applyPrefs(prefs);
 function catchUp(seconds) {
+  if (seconds < B.offline.minSeconds) { advance(B, state, seconds, undefined, 1); return; } // pausa curta: simula normal
   const before = snapshot(state);
   const r = applyOffline(B, state, seconds);
   if (!r) return;
@@ -42,6 +44,7 @@ function catchUp(seconds) {
   else toast(`Enquanto você estava fora: +$ ${fmtMoney(r.earned)}`);
 }
 if (state.savedAt) catchUp((Date.now() - state.savedAt) / 1000);
+simWall = Date.now();
 
 // ----- tela
 const canvas = document.getElementById('view');
@@ -103,17 +106,26 @@ window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') 
 document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
 
 // ----- salvar
-let warnedSave = false;
+let warnedSave = false, conflict = false;
 const persist = () => {
-  const ok = save(storage, state, Date.now());
-  if (!ok && !warnedSave) { warnedSave = true; toast('Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000); }
-  if (ok) warnedSave = false;
-  return ok;
+  if (conflict) return false; // outra aba tem um save mais novo: não sobrescrever
+  const { status } = saveGame(storage, state, simWall);
+  if (status === 'conflict') {
+    conflict = true;
+    toast('Este prédio foi alterado em outra aba. Recarregue a página para continuar de lá; esta aba não vai mais salvar.', 12000);
+  } else if (status !== 'ok' && !warnedSave) {
+    warnedSave = true;
+    toast(status === 'temporary' ? 'Este navegador não guarda o progresso: ele vale só nesta aba, enquanto ela estiver aberta.' : 'Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000);
+  }
+  if (status === 'ok') warnedSave = false;
+  return status === 'ok';
 };
+window.addEventListener('storage', (e) => { if (e.key === SAVE_KEY && !conflict && storedRev(storage) > (state.rev ?? 0)) persist(); });
 bindMenu({
   prefs, storage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
   wipe() {
     wipe(storage);
+    conflict = false; simWall = Date.now();
     state = createState(B);
     known = new Set(unlockedTypes(B, state));
     view.cam = 0;
@@ -122,10 +134,7 @@ bindMenu({
 });
 setInterval(persist, B.save.intervalSeconds * 1000);
 window.addEventListener('pagehide', persist);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) persist();
-  else { catchUp((Date.now() - lastWall) / 1000); lastWall = Date.now(); }
-});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); }); // ao voltar, o 1º quadro vê o intervalo e credita a ausência
 
 // ----- avisos de salas novas liberadas pelos moradores
 let known = new Set(unlockedTypes(B, state));
@@ -142,9 +151,11 @@ let prev = performance.now(), acc = 0, snap = null, coinT = 0, workT = 0;
 function frame(now) {
   const dt = Math.min((now - prev) / 1000, 0.5);
   prev = now;
-  lastWall = Date.now();
-  acc += dt * SPEED;
-  for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP);
+  const wall = Date.now();
+  const gap = (wall - simWall) / 1000;
+  if (gap > STALL && SPEED === 1) { catchUp(gap); acc = 0; } // aba escondida/congelada: nada se perde
+  else { acc += dt * SPEED; for (let i = 0; acc >= STEP && i < 400; i++, acc -= STEP) tick(B, state, STEP); }
+  simWall = wall;
   const tut = advanceTutorial(B, state, dt * SPEED);
   if (tut?.done) { closeSheet(); toast(tut.last ? 'Prédio de pé. A obra agora é sua, no seu ritmo.' : 'Feito. Próxima do mural.', 2500); }
   if (tut?.grant) toast(`A administração completou $ ${fmtMoney(Math.ceil(tut.grant))} para você seguir.`, 3500);

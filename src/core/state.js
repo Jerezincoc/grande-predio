@@ -1,6 +1,6 @@
 import { newTutorial } from './tutorial.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /**
  * Estado do jogo: só dados simples (serializável em JSON).
@@ -22,6 +22,7 @@ export function createState(B) {
     jobs: [],
     stats: { earned: 0, collects: 0 },
     tutorial: newTutorial(),
-    savedAt: 0,
+    savedAt: 0, // relógio real (ms) até onde este estado foi simulado
+    rev: 0, // revisão gravada: sobe a cada save confirmado, e uma aba atrasada não sobrescreve uma mais nova
   };
 }
