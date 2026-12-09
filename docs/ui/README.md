@@ -1,6 +1,8 @@
-# Grande Prédio · Design de UI (P1)
+# Grande Prédio · Design de UI (P1) · v2
 
 Mockups interativos: abra `docs/ui/mockups/index.html` (telas do jogo) e `docs/ui/mockups/componentes.html` (kit). Tudo é desenhado por código com o mesmo motor de `tools/sprites/` (sem imagens, sem fontes externas). Parâmetros de URL úteis em `index.html`: `?d=cel|land|pc&f=dia|tarde|noite&m=obras|salas|reforma|energia|ficha&sel=andar,sala`.
+
+**v2 (decisões do usuário):** andar com **12 espaços** e salas de tamanhos diferentes (seção 3.4), **Central de Cobrança** (coleta automática ou manual, seção 5b), **moradores e desbloqueios** (seção 5c) e **todo o texto em português do Brasil** (seção 12).
 
 Base: `docs/direcao-criativa/` (paleta, regras de pixel art, lista de proibidos, ciclo dia/noite). Este documento só define a interface; não implementa o jogo.
 
@@ -26,17 +28,17 @@ Base: `docs/direcao-criativa/` (paleta, regras de pixel art, lista de proibidos,
 ```
 ┌───────────────────────────┐
 │ MOEDAS (+/s)  RELÓGIO  GEMAS │  HUD linha 1
-│ ENERGIA ▮▮▮▯  ★★★☆☆  ⛑⛑⛑   │  HUD linha 2
+│ ENERGIA ▮▮▮▯  ☺128  ★★★☆☆   │  HUD linha 2
 ├───────────────────────────┤
 │  [mural: aviso colado]       │
 │        prédio em corte       │  rolagem vertical
 │  (telhado→andares→subsolo)   │  1 dedo arrasta, toque numa sala abre a ficha
 ├───────────────────────────┤
 │ (folha do menu: sobe 62%)    │  só quando aberta
-│ OBRAS  SALAS  REFORMA ENERGIA│  navegação inferior, 48 px
+│ ⚒  ▦  ☺  ●  ⚙  ⚡           │  navegação inferior, 6 itens, 48 px
 └───────────────────────────┘
 ```
-Navegação embaixo (alcance do polegar). Tocar no item ativo fecha a folha. A folha sobe em 5 passos de 48 ms; arrastar para baixo também fecha.
+Navegação embaixo (alcance do polegar), seis itens: obras, salas, gente, central, reforma, energia. No celular só o item ativo mostra o rótulo e se alarga; os outros ficam só com o ícone (rótulo no `aria-label`). Tocar no item ativo fecha a folha. A folha sobe em 5 passos de 48 ms; arrastar para baixo também fecha.
 
 ### 3.2 Celular em paisagem e PC
 
@@ -49,9 +51,32 @@ Navegação embaixo (alcance do polegar). Tocar no item ativo fecha a folha. A f
 │ V│                                              │                 │
 └──┴──────────────────────────────────────────────┴─────────────────┘
 ```
-Trilho de ícones à esquerda (rótulo vira `title`/dica ao passar o mouse), coluna de menu fixa à direita (340 px no PC, 224 px em paisagem). Atalhos no PC: `1` obras, `2` salas, `3` reforma, `4` energia, `Esc` fecha, setas rolam o prédio, roda do mouse rola, `Espaço` pausa o ciclo.
+Trilho de ícones à esquerda (rótulo vira `title`/dica ao passar o mouse), coluna de menu fixa à direita (340 px no PC, 224 px em paisagem). Atalhos no PC: `1` obras, `2` salas, `3` gente, `4` central, `5` reforma, `6` energia, `Esc` fecha, setas rolam o prédio, roda do mouse rola, `Espaço` pausa o ciclo.
 
-### 3.3 Cena
+### 3.3 Cena (resumo)
+
+### 3.4 Grade de 12 espaços (substitui as "3 salas por andar")
+
+Cada andar tem **12 espaços** de 16 px de largura (192 px), mais o núcleo de elevador (16 px) e as molduras (8 px): **o prédio continua com 216 px**, então a escala no celular não muda (escala 5 em 1080 px físicos). Um espaço é a unidade de construção; cada sala ocupa um número inteiro de espaços na horizontal e 1 ou 2 andares na vertical.
+
+| Sala | Espaços | Andares | Observação |
+|---|---|---|---|
+| Kitinete | 1 | 1 | 1 morador |
+| Apartamento | 2 | 1 | 2 moradores |
+| Apto grande 4×2 | 4 | 2 | 6 moradores, escada interna, listado no andar de baixo (o de cima mostra a continuação) |
+| Casa família | 5 | 1 | 5 moradores |
+| Padaria | 4 | 1 | comércio, dia |
+| Loja | 2 | 1 | +1,5% de renda global |
+| Escritório | 3 | 1 | máx. 2 por andar |
+| Central de Cobrança | 3 | 1 | só no térreo |
+| Lobby | 6 | 1 | só no térreo |
+| Área verde | 3 | 1 | sem renda, moradores contentes; sem parede de fundo (céu aparece) |
+
+Tamanhos são exemplos: a lista final vem da P5 (balanceamento) e da P4 (arte). O que importa para a UI:
+- **Vaga** é um trecho livre de 1 a 12 espaços, com contorno tracejado, `+`, `VAGA` e o tamanho (`3×1`). O catálogo mostra uma **régua de 12 casinhas** (`ESP`) com as ocupadas em âmbar, e bloqueia o que não cabe com o motivo escrito (`NÃO CABE · A VAGA TEM 3`).
+- Divisórias de espaço: pontinhos discretos na laje, só para o jogador contar a grade.
+- Sala de 2 andares tem um recorte de laje com escada, e a seleção contorna a sala inteira.
+- Toque na sala escolhe a sala toda (não o espaço). Salas de largura 1 e 2 têm alvo de toque menor que 48 px em celular pequeno; solução: tocar seleciona, e a ficha mostra os botões grandes (o alvo é o prédio, não o botão da sala). Zoom por pinça fica para a implementação se o teste de toque pedir.
 
 Fundo fixo (céu em faixas com dithering, skyline em duas camadas, estrelas à noite) e o prédio rola por cima. **Seleção** de sala: contorno âmbar tracejado "formigas marchando" (4 quadros). **Passar o mouse** (PC): contorno creme contínuo. Salas de obra e estrutura (`ESTRUTURA`) não são selecionáveis.
 
@@ -63,6 +88,7 @@ Fundo fixo (céu em faixas com dithering, skyline em duas camadas, estrelas à n
 | **Relógio** | ícone da fase (sol, poente, lua) + hora `HH:MM` + nome da fase. PC e paisagem mostram o arco do dia com o ícone andando | Um dia = 72 s no protótipo; valor final vem da P5. Toque abre as opções "fixar dia/noite". |
 | **Gemas** | ícone azul + total | Azul-azulejo, nunca âmbar (âmbar é dinheiro). Piscada de 4 quadros ao gastar. |
 | **Energia** | barra azul em segmentos + `%` | Abaixo de 20% a barra vira terracota e pisca em 2 passos; as salas apagam do topo para baixo (ver Subsolo). |
+| **Moradores** | ícone de gente + total + `MORADORES` (1x) | Toque abre GENTE. No celular substitui os capacetes na linha 2 (capacetes ficam na tela OBRAS). |
 | **Estrelas** | 5 estrelas, vazias apagadas | Estrela vazia continua visível (forma, não só cor). |
 | **Pedreiros** | capacetes anônimos: cheio = trabalhando, apagado = livre | Sem nome. As cores dos capacetes são só silhueta. |
 
@@ -73,15 +99,37 @@ O contador de moedas sobe em passos de 4 por segundo (nunca animação contínua
 Todos abrem como folha (celular) ou coluna (PC). Título 3x, botão fechar `X`. Um botão âmbar por card, no máximo.
 
 - **OBRAS** (`1`): capacetes (quantos livres), uma carta por obra em andamento (nome, barra, `FALTA mm:ss`, botão `ACELERAR ◆12`), carta `NOVO ANDAR` (custo, tempo, `CONSTRUIR`) e `CONTRATAR` pedreiro com gemas. O selo no ícone mostra obras em andamento.
-- **SALAS** (`2`): catálogo para a vaga selecionada. Cada linha: miniatura da sala 64×40 (a própria arte), nome, chip `DIA`/`NOITE`, uma frase, custo, `INSTALAR`. Sem vaga selecionada, o topo pede para tocar numa vaga. Bloqueios mostram o motivo escrito (`FALTAM 18,5 MIL`, `MÁX. 2 POR ANDAR`).
-- **REFORMA** (`3`): estrelas do prédio e o que falta para a próxima, uma carta por sala com nível `7/20`, barra, `+8% POR NÍVEL` e `REFORMAR`. Abaixo, **efeitos ativos** em chips: buff (seta para cima, borda verde), debuff (seta para baixo, borda terracota), sinergia (ícone de prédio, borda azul). Chips sempre têm sinal e forma, nunca só cor.
-- **ENERGIA** (`4`): gauge do subsolo (`62/100`, geração, consumo), gerador por carta com `MELHORAR`, gerador fechado com cadeado e um aviso do mural.
-- **FICHA DA SALA** (toque na sala): nome e andar, chip `ATIVA`/`DESCANSO`, renda por segundo na fase atual, horário (abre 6h, fecha 17h; moradores chegam 18h), nível, `REFORMAR` e chips de efeitos. Toque numa vaga abre `SALAS`.
+- **SALAS** (`2`): catálogo para a vaga selecionada. Cada linha: miniatura da sala 64×40 (a própria arte), nome, chip `DIA`/`NOITE`, uma frase, custo, `INSTALAR`. Sem vaga selecionada, o topo pede para tocar numa vaga. A linha de cada sala mostra a régua de espaços (1 a 12) e, se ocupa dois andares, `×2 ANDARES`. Bloqueios mostram o motivo escrito (`FALTAM 18,5 MIL`, `NÃO CABE · A VAGA TEM 3`, `BLOQUEADA · ÁREA VERDE: 150 MORADORES`).
+- **GENTE** (`3`): ver 5c.
+- **CENTRAL** (`4`): ver 5b.
+- **REFORMA** (`5`): estrelas do prédio e o que falta para a próxima, uma carta por sala com nível `7/20`, barra, `+8% POR NÍVEL` e `REFORMAR`. Abaixo, **efeitos ativos** em chips: buff (seta para cima, borda verde), debuff (seta para baixo, borda terracota), sinergia (ícone de prédio, borda azul). Chips sempre têm sinal e forma, nunca só cor.
+- **ENERGIA** (`6`): gauge do subsolo (`62/100`, geração, consumo), gerador por carta com `MELHORAR`, gerador fechado com cadeado e um aviso do mural.
+- **FICHA DA SALA** (toque na sala): nome, andar, tamanho em espaços (com a régua), chip `ATIVA`/`DESCANSO`, renda por segundo na fase atual, horário (abre 6h, fecha 17h; moradores chegam 18h), moradores e nível deles, quem cobra (`COBRANÇA: CENTRAL 1` ou `COBRANÇA MANUAL · A COBRAR 35`), nível, `REFORMAR` e chips de efeitos. Toque numa vaga abre `SALAS`.
 - **Configurações** (engrenagem no relógio): som, música, reduzir animações, fixar dia ou noite, tamanho do texto, idioma. Não desenhado em detalhe nesta versão.
+
+## 5b. Central de Cobrança (coleta automática ou manual)
+
+Regra do jogo: **com Central de Cobrança a coleta é automática; sem ela é manual.** A central atende um número limitado de moradores; passou disso, a sala fica de fora e cobra na mão, e é preciso **outra central**. Cada central tem **níveis** que aumentam a capacidade (no protótipo, 60 moradores por nível).
+
+- **Sem central (manual):** cada sala guarda até 10 minutos de renda (a barra de teto é da P5). Uma **moeda num balão** aparece no canto da sala quando há dinheiro guardado; tocar na sala recolhe (moedinha voa de dia, luzinha sobe à noite). Botão âmbar **COLETAR TUDO ◉ total** no canto da cena, só aparece se houver o que coletar. Aviso fixo no canto: `COBRANÇA MANUAL`.
+- **Com central (automática):** o dinheiro cai direto no contador, sem balão. Aviso fixo: `COBRANÇA AUTOMÁTICA` (toque abre CENTRAL).
+- **Fora da capacidade:** as salas que a central não alcança (as mais novas) mostram o balão com **borda terracota** e cobram à mão. Chip `8 FORA DA CAPACIDADE` na tela CENTRAL.
+- **Tela CENTRAL:** cartão da central (nível, `120/120 MORADORES`, barra terracota quando cheia, chip `AUTOMÁTICA`), `MELHORAR PARA NÍVEL 3 +60` com custo, cartão `CENTRAL 2 · LIVRE` com `INSTALAR OUTRA` (precisa de 3 espaços no térreo). Sem central: cartão explicando o modo manual e `CONSTRUIR` (3 espaços, térreo).
+- Sala da central: azulejo azul (Athos Bulcão), letreiro `COBRANÇA` em âmbar, guichê e moedas empilhadas, um funcionário anônimo contando.
+- Alterne no protótipo com a barra "Cobrança" para ver os dois modos.
+
+## 5c. Moradores e desbloqueios
+
+Cada casa traz moradores (kitinete 1, apartamento 2, casa família 5, apto grande 6) e eles têm **nível**. A tela **GENTE** tem duas abas:
+- **MORADORES:** total e nível médio com barra; um cartão por tipo de casa (`×14`, quantos moradores, nível médio, régua de espaços).
+- **DESBLOQUEIOS:** três tipos de requisito, sempre escritos num chip: **quantidade de gente** (`128/150 MORADORES`), **nível dos moradores** (`MORADORES NÍVEL 5 · 4,2/5`) e **nível do prédio** (`PRÉDIO 4 ESTRELAS`). Cada item é liberado (check verde, barra cheia verde), em progresso (percentual âmbar) ou bloqueado (cadeado e barra baixa). Ao liberar, o mural avisa e a sala aparece no catálogo.
+
+Moradores são **contagem e nível**, não personagens: sem nome, sem fala (o humor continua nos ambientes).
 
 ## 6. Tipografia
 
 - **Prumo (pixel 5×7, autoral, no repositório em `pixfont.js`)**: HUD, números, botões e rótulos. Só maiúsculas, acentos completos do português (Á À Â Ã É Ê Í Ó Ô Õ Ú Ç). Tamanhos: **1x** só como apoio (renda, rótulo auxiliar), **2x** rótulo e botão, **3x** número principal, **4x** título de tela. Números tabulares (todos de 5 px). Entre letras 1 px.
+- Acentos e símbolos do português cobertos: `Á À Â Ã É Ê Í Ó Ô Õ Ú Ç`, `º ª`, `× · % / + - ( ) , . : ! ?`. Não existem `Ü`, `Ñ` nem minúsculas (a tradução evita; se surgir, adicionar glifo antes de usar).
 - **Serifada humanista (Fraunces ou Young Serif, OFL)** só em texto corrido e no mural, 13 a 15 px, sempre creme sobre painel escuro (contraste 4,5:1 ou mais). No protótipo cai em Georgia.
 - Caso o time prefira não manter uma fonte própria: Pixelify Sans ou Silkscreen (OFL) servem como substitutas, mas perdem a unidade com os ícones 9×9.
 
@@ -144,9 +192,18 @@ Regra geral: tudo em **passos** (`steps`), 4 a 7 quadros, 240 ms ou menos; nenhu
 
 ### Pontos em aberto (decisões para o usuário ou outros pilares)
 
-1. **3 salas ou 4 vagas por andar?** A direção criativa define 3 salas e um núcleo; a economia v0.2 usa 4 vagas por andar. O layout aqui parte de 3 (largura 216 px). Com 4 vagas o prédio passa a 280 px e a escala no celular cai de 5 para 3 (ainda legível); precisa de decisão da P0 e P5.
+1. **Resolvido na v2:** 12 espaços por andar, largura total 216 px. A P5 precisa ajustar `slotsPerFloor` e custos por tamanho de sala; a P4 precisa desenhar salas de 1, 2, 3, 5 e 6 espaços (hoje só a padaria, o apartamento e a obra têm 4 espaços de arte própria; as demais são pintadas por código no protótipo).
 2. **Quantas telas de obra "andar novo" vs reforma** e se gemas aceleram qualquer obra (P5).
-3. **Coleta ativa**: o idle coleta sozinho; o toque em sala dá um bônus pequeno (moedinha/luzinha). Confirmar com P2 se existe coleta manual.
+3. **Coleta:** resolvida pela Central de Cobrança (seção 5b). Falta a P5 definir o teto de acúmulo manual (10 min no protótipo), a capacidade por nível da central e o custo.
 4. **Fonte própria (Prumo) ou Pixelify Sans** (seção 6).
 5. **Salas faltantes** no catálogo: escritório, loja e portaria têm miniatura provisória até a P4 desenhar.
 6. **Som da UI** (clique, moeda, obra pronta) fica com a P6.
+
+## 12. Idioma: português do Brasil
+
+- **Todo texto do jogo é pt-BR**, com acento, nas duas fontes. O protótipo não tem nenhum texto em inglês (nomes de classes e variáveis no código podem ter; o que o jogador lê, não).
+- **Glossário fixo** (use sempre estes termos): moedas, gemas, energia, estrelas, pedreiros (nunca "trabalhadores"), obras, andar, espaço, vaga, sala, reforma, nível, moradores, central de cobrança, cobrar/coletar, desbloqueio, mural, subsolo, térreo, lobby, área verde.
+- **Números** à brasileira: ponto nos milhares (`12.501`), vírgula decimal (`4,2`), abreviações `mil`, `mi`, `bi`, `tri`. Hora `18:00`. Percentual `+8%`. Ordinais com `º` (`1º ANDAR`).
+- **Tom:** frases curtas, imperativo no botão (`CONSTRUIR`, `MELHORAR`, `INSTALAR`, `COLETAR TUDO`), motivo do bloqueio em maiúsculas e sem rodeio (`FALTAM 18,5 MIL`). Nada de estereótipo regional, de classe ou de profissão.
+- **Preparado para outros idiomas depois:** a implementação deve ler os textos de um dicionário (`pt-BR` como padrão), nunca de dentro das telas. A Prumo só tem maiúsculas e o alfabeto latino com acentos portugueses; outro idioma exigiria novos glifos.
+- A UI de teste do protótipo (barra de cima) também está em português.

@@ -29,6 +29,7 @@ const G = {};
     '%':'11001/11010/00010/00100/01000/01011/10011', '×':'00000/00000/10001/01010/00100/01010/10001',
     '(':'00010/00100/01000/01000/01000/00100/00010', ')':'01000/00100/00010/00010/00010/00100/01000',
     '·':'00000/00000/00000/00100/00000/00000/00000', "'":'00100/00100/01000/00000/00000/00000/00000',
+    'º':'01100/10010/10010/01100/00000/00000/00000', 'ª':'01100/00010/01110/01010/00000/00000/00000',
     ' ':'00000/00000/00000/00000/00000/00000/00000'
   };
   for (const k in d) G[k] = t(d[k]);
@@ -71,7 +72,7 @@ function hydrate(root) { (root || document).querySelectorAll('[data-px]').forEac
 
 // ===== ícones 9x9 =====
 const IC_PAL = { o:'#1c1218', a:'#ffd36b', A:'#c99a2e', w:'#fff0c4', b:'#6fa8c8', B:'#4f7fa0', W:'#c4e4f2', y:'#f2c230', Y:'#b8901c',
-  c:'#cdbfa8', C:'#a8997f', k:'#6d6354', t:'#c8664a', T:'#8a3a2a', g:'#5f8a6a', G:'#3e6048', r:'#e8742c', R:'#8a3a14', s:'#f3e2c4', n:'#2b2024' };
+  p:'#e0a67a', P:'#b47a56', c:'#cdbfa8', C:'#a8997f', k:'#6d6354', t:'#c8664a', T:'#8a3a2a', g:'#5f8a6a', G:'#3e6048', r:'#e8742c', R:'#8a3a14', s:'#f3e2c4', n:'#2b2024' };
 const ICONS = {
   moeda:   ['..ooooo..','.oawwwao.','oawaaaaAo','oawaoaaAo','oawaoaaAo','oawaoaaAo','oaaaaaaAo','.oAAAAAo.','..ooooo..'],
   gema:    ['...ooo...','..oWWbo..','.oWbbbBo.','oWbbbbBBo','oWbbbbBBo','.obbbBBo.','..obbBo..','...obBo..','....oo...'],
@@ -89,6 +90,7 @@ const ICONS = {
   check:   ['.........','........o','.......og','......ogo','o....ogo.','go..ogo..','.go.ogo..','..ogGo...','...oo....'],
   seta:    ['....o....','...oao...','..oaaao..','.oaaaaao.','ooooaoooo','...oao...','...oao...','...oAo...','...ooo...'],
   som:     ['....o....','...oco...','ooooco.o.','occccco.o','occccco.o','ooooco.o.','...oco...','....o....','.........'],
+  gente:   ['...ooo...','..opppo..','..opppo..','...oPo...','.ooooooo.','oBbbbbbBo','oBbbbbbBo','oBBoooBBo','.oo...oo.'],
   aviso:   ['....o....','...oao...','..oaaao..','..oaoao..','.oaaoaao.','.oaaaaao.','oaaaoaaao','oAAAAAAAo','ooooooooo']
 };
 function iconBuf(name, pal) {
