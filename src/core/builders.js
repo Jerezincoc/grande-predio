@@ -9,6 +9,8 @@ function complete(B, state, job) {
     state.basements.push({ rooms: [] });
   } else if (job.kind === 'elevator') {
     state.elevators = (state.elevators ?? 0) + 1;
+  } else if (job.kind === 'lobby') {
+    if (state.lobby?.id === job.roomId) state.lobby.building = false;
   } else if (job.kind === 'upgrade') {
     const room = levelOf(state, job.floor)?.rooms.find((r) => r.id === job.roomId);
     if (room) room.level = Math.max(room.level, job.toLevel); // a renda só sobe na entrega

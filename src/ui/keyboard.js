@@ -9,7 +9,7 @@ export const keyCursor = () => (cursor.on ? cursor : null);
 
 /** Descreve o que há sob o cursor (texto para leitor de tela). */
 export function describeSpot(B, state, floor, cell) {
-  if (cell < 0) return `Andar ${floor}, poço do elevador`;
+  if (cell < 0) return floor === 1 ? 'Térreo, acesso do Lobby e poço do elevador' : `Andar ${floor}, poço do elevador`;
   const room = roomAt(B, state, floor, cell);
   if (!room) return `Andar ${floor}, espaço ${cell + 1} de ${B.cellsPerFloor}: vazio. Enter escolhe a sala.`;
   const def = B.rooms[room.type];

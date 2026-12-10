@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFloor, buildRoom, canBuildFloor, collectRoom, hireBuilder, upgradeCentral } from '../src/core/actions.js';
+import { buildFloor, buildLobby, buildRoom, canBuildFloor, collectRoom, hireBuilder, upgradeCentral } from '../src/core/actions.js';
 import { collection, floorCost, incomePerSecond, roomCost, stockCap, totalCapacity } from '../src/core/econ.js';
 import { lockReason, residentCount, unlockedTypes, xpNeeded } from '../src/core/residents.js';
 import { applyOffline } from '../src/core/offline.js';
@@ -105,12 +105,13 @@ describe('grade de 12 espaços', () => {
     expect(buildRoom(BFree, s, 1, 0, 'mercado').ok).toBe(false);
     expect(buildRoom(BFree, s, 1, 3, 'mercado').ok).toBe(true); // tocando no 3: x=3, 3..6 está livre no andar 2
   });
-  it('lobby só no térreo e só um', () => {
+  it('Lobby só como obra estrutural e só um', () => {
     const s = newState({ money: 1e6 });
     s.floors.push({ rooms: [] });
     expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(false);
-    expect(buildRoom(BFree, s, 1, 0, 'lobby').ok).toBe(true);
-    expect(buildRoom(BFree, s, 1, 6, 'lobby').ok).toBe(false);
+    expect(buildRoom(BFree, s, 1, 0, 'lobby').ok).toBe(false);
+    expect(buildLobby(BFree, s).ok).toBe(true);
+    expect(buildLobby(BFree, s).ok).toBe(false);
   });
   it('as salas somam no máximo 12 espaços por andar', () => {
     const s = newState({ money: 1e9 });
@@ -349,13 +350,12 @@ describe('correções de progressão', () => {
     expect(buildRoom(BFree, s, 26, 0, 'escritorio').ok).toBe(true);
     expect(buildRoom(BFree, s, 26, 3, 'escritorio').ok).toBe(false);
   });
-  it('Lobby: vai ao térreo e só sobe para o 2º andar se o térreo não tiver mais 6 espaços', () => {
+  it('Lobby cabe mesmo com todas as vagas do térreo ocupadas', () => {
     const s = newState({ money: 1e9 });
     s.floors.push({ rooms: [] });
-    expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(false); // térreo livre: tem de ser lá
-    for (const x of [0, 2, 4, 6, 8]) addRoom(s, 1, 'apto', x, { building: false }); // sobra 1 espaço
-    expect(buildRoom(BFree, s, 2, 0, 'lobby').ok).toBe(true);
-    expect(buildRoom(BFree, s, 3, 0, 'lobby').ok).toBe(false);
+    for (const x of [0, 2, 4, 6, 8, 10]) addRoom(s, 1, 'apto', x);
+    expect(buildLobby(BFree, s).ok).toBe(true);
+    expect(s.floors[0].rooms).toHaveLength(6);
   });
 });
 

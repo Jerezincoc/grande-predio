@@ -16,6 +16,7 @@ const knows = (B, name) => (ALIAS[name] ?? [name]).some((t) => B.rooms[t] && !B.
 
 const FIXED = {
   'sala:elevador': (B, s) => s.elevators ?? 0, // infraestrutura sem espaço na grade (core/elevator.js): cabines prontas
+  'sala:lobby': (B, s) => Number(!!s.lobby && !s.lobby.building),
   andar_max: (B, s) => s.floors.length,
   salas_total: (B, s) => rooms(s).length,
   renda_s: (B, s) => incomePerSecond(B, s),
