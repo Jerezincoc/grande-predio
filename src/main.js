@@ -3,6 +3,7 @@ import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
 import { quarantinedSaves } from './core/save.js';
 import { safeStorage } from './core/storage.js';
+import { openSaveStorage } from './save-storage.js';
 import { saveSession } from './save-session.js';
 import { registerPwa } from './pwa.js';
 import { advance, tick } from './core/sim.js';
@@ -40,13 +41,21 @@ const params = new URLSearchParams(location.search);
 const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 acelera o jogo para testar
 
 // ----- estado: carrega o save e aplica o tempo offline
-const storage = safeStorage();
+const local = safeStorage();
+const saveError = 'Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.';
+let warnedSave = false;
+function warnSave(message) {
+  if (warnedSave) return;
+  warnedSave = true;
+  toast(message, 8000);
+}
+const storage = await openSaveStorage(local, window, () => warnSave(saveError));
 const saveConflict = document.getElementById('save-conflict');
 const session = saveSession(B, storage, window, () => { saveConflict.hidden = false; });
 let state = session.initial ?? createState(B);
 let simWall = Date.now(); // relógio real até onde o estado está simulado (é isto que se grava como savedAt)
 const STALL = 1; // segundos sem quadro: a aba ficou escondida ou travou, o tempo é creditado como ausência
-const prefs = loadPrefs(storage);
+const prefs = loadPrefs(local);
 applyPrefs(prefs);
 function catchUp(seconds) {
   if (seconds < B.offline.minSeconds) { advance(B, state, seconds, undefined, 1); return; } // pausa curta: simula normal
@@ -126,7 +135,7 @@ on('levelUp', ({ floor, id, level }) => {
 });
 
 // ----- som: o contexto nasce no primeiro toque; botão e tecla M silenciam
-initAudio({ storage, getPhase: () => phaseOf(B, state.time) });
+initAudio({ storage: local, getPhase: () => phaseOf(B, state.time) });
 wireAudio();
 wireFx(() => ({ B, state, view }));
 fx.lite = () => engine.settings.lite;
@@ -143,13 +152,10 @@ window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') 
 document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
 
 // ----- salvar
-let warnedSave = false;
 const persist = () => {
   const status = session.persist(state, simWall);
-  if ((status === 'temporary' || status === 'failed') && !warnedSave) {
-    warnedSave = true;
-    toast(status === 'temporary' ? 'Este navegador não guarda o progresso: ele vale só nesta aba, enquanto ela estiver aberta.' : 'Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000);
-  }
+  if (status === 'temporary') warnSave('Este navegador não guarda o progresso: ele vale só nesta aba, enquanto ela estiver aberta.');
+  if (status === 'failed') warnSave(saveError);
   if (status === 'ok') warnedSave = false;
   return status;
 };
@@ -163,7 +169,7 @@ function replaceState(next, time) {
   closeSheet();
 }
 bindMenu({
-  prefs, storage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
+  prefs, storage: local, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
   hasConflict: () => session.conflict,
   exportSave: () => JSON.stringify({ ...state, savedAt: simWall }, null, 2),
   getQuarantine: () => quarantinedSaves(B, storage),
@@ -259,5 +265,8 @@ window.__jogo = { get state() { return state; }, B, view, canvas, emit, get api(
 
 // ----- PWA: cache offline (só no build; no `vite dev` o service worker atrapalharia)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  registerPwa(navigator.serviceWorker, `${import.meta.env.BASE_URL}sw.js`, document.getElementById('pwa-update'), () => location.reload(), persist);
+  registerPwa(navigator.serviceWorker, `${import.meta.env.BASE_URL}sw.js`, document.getElementById('pwa-update'), async () => {
+    await storage.flush();
+    location.reload();
+  }, persist);
 }

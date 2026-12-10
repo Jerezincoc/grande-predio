@@ -13,11 +13,16 @@ export function saveSession(B, storage, events, onConflict) {
     return status;
   }
 
-  if (storage.durable !== false) {
+  function checkSave(current) {
+    if (current !== undefined && current !== expected) report('conflict');
+  }
+
+  if (storage.watchSave) {
+    storage.watchSave(events, checkSave);
+  } else if (storage.durable !== false) {
     events.addEventListener('storage', (e) => {
       if (e.storageArea !== storage || (e.key !== SAVE_KEY && e.key !== null)) return;
-      const current = readSaveText(storage);
-      if (current !== undefined && current !== expected) report('conflict');
+      checkSave(readSaveText(storage));
     });
   }
 
