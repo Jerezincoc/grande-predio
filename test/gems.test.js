@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildFloor, buildRoom, canBuildRoom, collectRoom } from '../src/core/actions.js';
+import { buildElevator } from '../src/core/elevator.js';
 import { buyBuilder, buyDeposit, buyQueueSlot, queueCapacity, rushCost, rushJob, shopPrices } from '../src/core/gems.js';
 import { MISSIONS, gemsFor, isActive, missionBoard, updateMissions } from '../src/core/missions.js';
 import { measure } from '../src/core/metrics.js';
@@ -7,6 +8,7 @@ import { applyOffline } from '../src/core/offline.js';
 import { advance } from '../src/core/sim.js';
 import { gameView } from '../src/core/view.js';
 import { load, save } from '../src/core/save.js';
+import { saveSession } from '../src/save-session.js';
 import { B, BFree, addRoom, memStorage, newState } from './helpers.js';
 
 const fresh = (over = {}) => newState({ shop: { queue: 0, deposit: 0 }, ...over });
@@ -16,25 +18,72 @@ describe('gemas: só entram por missões', () => {
     expect(MISSIONS).toHaveLength(221);
     expect(MISSIONS.reduce((n, m) => n + gemsFor(B, m), 0)).toBe(331);
   });
-  it('nada no jogo dá gema fora de missão: andar, obra e coleta não mexem no saldo', () => {
-    const s = fresh({ money: 1e6 });
-    buildFloor(B, s); advance(B, s, 100);
-    addRoom(s, 1, 'apto', 0, { stock: 50 });
-    collectRoom(s, 1, s.floors[0].rooms[0].id);
-    expect(s.gems).toBe(0);
+  it('o segundo andar não dá gema e o terceiro só paga ao cumprir t8', () => {
+    const s = fresh({ money: 1e6, gems: 7 });
+    s.missions.done = ['t1', 't2', 't3', 't4', 't5', 't6', 'cn1'];
+    expect(buildFloor(B, s).ok).toBe(true);
+    advance(B, s, 100);
+    expect(s.floors).toHaveLength(2);
+    expect(updateMissions(B, s)).toMatchObject([{ id: 't7', gems: 0 }]);
+    expect(s.gems).toBe(7);
+
+    expect(buildFloor(B, s).ok).toBe(true);
+    expect(updateMissions(B, s)).toEqual([]);
+    expect(s.gems).toBe(7);
+    advance(B, s, 100);
+    expect(s.floors).toHaveLength(3);
+    expect(updateMissions(B, s)).toMatchObject([{ id: 't8', gems: 1 }]);
+    expect(s.gems).toBe(8);
   });
-  it('concluir uma missão paga gema e caixa uma só vez', () => {
+  it('tempo e renda mantêm o saldo até o ganho de sessão atingir a missão gl04', () => {
+    const s = fresh({ gems: 7 });
+    s.missions.done = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 'cn1', 'gl01', 'gl02', 'gl03'];
+    s.stats.earned = s.stats.earnedActive = 57990;
+    addRoom(s, 1, 'central', 0);
+    addRoom(s, 1, 'apto', 3);
+    expect(updateMissions(B, s)).toEqual([]);
+
+    expect(advance(B, s, 1)).toBeGreaterThan(0);
+    expect(s.stats.earnedActive).toBeLessThan(58000);
+    expect(updateMissions(B, s)).toEqual([]);
+    expect(s.gems).toBe(7);
+
+    const absence = applyOffline(B, s, 60);
+    expect(absence.earned).toBeGreaterThan(0);
+    expect(absence.missions).toEqual([]);
+    expect(s.time).toBe(61);
+    expect(s.stats.earned).toBeGreaterThanOrEqual(58000);
+    expect(s.stats.earnedActive).toBeLessThan(58000);
+    expect(s.gems).toBe(7);
+
+    advance(B, s, 30);
+    expect(s.stats.earnedActive).toBeGreaterThanOrEqual(58000);
+    expect(s.gems).toBe(7);
+    expect(updateMissions(B, s)).toMatchObject([{ id: 'gl04', gems: 1 }]);
+    expect(s.gems).toBe(8);
+  });
+  it('concluir missões paga uma vez por ID, mesmo ao reavaliar após recarregar', () => {
+    const st = memStorage();
     const s = fresh();
-    addRoom(s, 1, 'apto', 0); addRoom(s, 1, 'apto', 2); addRoom(s, 1, 'kitinete', 4); // t4: 3 salas (R1)
-    s.stats.collects = 1; // t2
+    addRoom(s, 1, 'apto', 0, { stock: 1 });
+    addRoom(s, 1, 'apto', 2);
+    addRoom(s, 1, 'central', 4);
+    expect(collectRoom(s, 1, s.floors[0].rooms[0].id).ok).toBe(true);
+    expect(s.gems).toBe(0);
     const done = updateMissions(B, s);
-    expect(done.map((m) => m.id)).toEqual(expect.arrayContaining(['t1', 't2', 't3', 't4']));
-    expect(s.gems).toBe(1);
-    expect(s.stats.gemsEarned).toBe(1);
+    expect(done.map(({ id, gems }) => [id, gems])).toEqual([
+      ['t1', 0], ['t2', 0], ['t3', 0], ['t4', 1], ['t5', 1], ['cn1', 2],
+    ]);
+    expect(s.gems).toBe(4);
+    expect(s.stats.gemsEarned).toBe(4);
     const money = s.money;
-    expect(updateMissions(B, s)).toEqual([]); // idempotente
-    expect(s.gems).toBe(1);
-    expect(s.money).toBe(money);
+    expect(updateMissions(B, s)).toEqual([]);
+    expect(s).toMatchObject({ gems: 4, money, stats: { gemsEarned: 4 } });
+
+    expect(save(st, s, 1)).toBe(true);
+    const back = load(B, st);
+    expect(updateMissions(B, back)).toEqual([]);
+    expect(back).toMatchObject({ gems: 4, money, stats: { gemsEarned: 4 } });
   });
   it('missão só aparece depois das suas requeridas', () => {
     const s = fresh();
@@ -147,23 +196,47 @@ describe('gemas: estado e save', () => {
     expect(c.shop).toEqual({ queue: 2, deposit: 0 });
     expect(c.missions.done).toEqual(['a']);
   });
+  it('importa e grava juntos o saldo e o ID da missão já paga', () => {
+    const s = fresh({ gems: 7, elevators: 1 });
+    expect(updateMissions(B, s)).toMatchObject([{ id: 'o07', gems: 2 }]);
+    const exported = JSON.stringify({ ...s, savedAt: 100 });
+    const storage = memStorage();
+    const session = saveSession(B, storage, new EventTarget(), () => {});
+    const imported = session.importSave(exported, 200, 0);
+    const paid = { gems: 9, missions: { done: ['o07'] }, stats: { gemsEarned: 2 } };
+    expect(imported).toMatchObject({ status: 'ok', state: paid });
+
+    const back = load(B, storage);
+    expect(back).toMatchObject(paid);
+    expect(updateMissions(B, back)).toEqual([]);
+    expect(back).toMatchObject(paid);
+  });
 });
 
 describe('gemas: correções da revisão', () => {
   it('o 1º elevador paga 2 gemas uma única vez, inclusive offline e após recarregar', () => {
     const st = memStorage();
-    const s = fresh();
-    s.missions.done = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8']; // só o tutorial: a 1ª cabine já paga
-    const before = s.gems;
-    s.elevators = 1; // cabine entregue enquanto o jogador estava fora (state.elevators = cabines prontas)
-    const r = applyOffline(B, s, 120);
-    expect(r.missions.find((m) => m.id === 'o07')?.gems).toBe(2);
-    expect(s.gems).toBeGreaterThanOrEqual(before + 2);
-    const g = s.gems;
-    updateMissions(B, s); expect(s.gems).toBe(g);
-    save(st, s, 1);
+    const s = fresh({ money: 1e6, gems: 7 });
+    s.floors.push({ rooms: [] });
+    expect(buildElevator(B, s).ok).toBe(true);
+    expect(save(st, s, 1000)).toBe(true);
+
     const back = load(B, st);
-    updateMissions(B, back); expect(back.gems).toBe(g);
+    expect(back.jobs).toMatchObject([{ kind: 'elevator' }]);
+    expect(back.elevators).toBe(0);
+    expect(updateMissions(B, back)).toEqual([]);
+    expect(back.gems).toBe(7);
+    expect(applyOffline(B, back, 120).missions).toMatchObject([{ id: 'o07', gems: 2 }]);
+    expect(back.jobs).toHaveLength(0);
+    expect(back.elevators).toBe(1);
+    expect(back.gems).toBe(9);
+    expect(back.stats.gemsEarned).toBe(2);
+    expect(updateMissions(B, back)).toEqual([]);
+
+    expect(save(st, back, 121000)).toBe(true);
+    const reopened = load(B, st);
+    expect(applyOffline(B, reopened, 120).missions).toEqual([]);
+    expect(reopened).toMatchObject({ gems: 9, elevators: 1, missions: { done: ['o07'] }, stats: { gemsEarned: 2 } });
   });
   it('estoque juntado na ausência, sem Central, não vira ganho de sessão ao coletar', () => {
     const s = fresh();
