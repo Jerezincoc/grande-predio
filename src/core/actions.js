@@ -2,7 +2,8 @@
 import { floorCost, floorTime, roomCost, roomCount, roomLevelCost, roomLevelTime, roomTime, upgradeCost, visualTier } from './econ.js';
 import { pendingDigJob, pendingFloorJob } from './builders.js';
 import { levelOf, placeX } from './grid.js';
-import { tutorialReserve } from './tutorial.js';
+import { tutorialBlocked, tutorialReserve } from './tutorial.js';
+import { tutorialRepack } from './tutorial-placement.js';
 import { lockReason } from './residents.js';
 import { canQueue } from './gems.js';
 
@@ -37,6 +38,7 @@ function fitsOnFloor(B, state, def) {
 
 /** `cell` é o espaço tocado; a sala é encaixada a partir dele (ver grid.placeX). */
 export function canBuildRoom(B, state, floor, cell, type) {
+  if (type === 'lobby') return no('O Lobby é uma obra do acesso do térreo.');
   const f = levelOf(state, floor);
   const def = B.rooms[type];
   if (!f) return no(floor < 0 ? 'Esse subsolo ainda não foi escavado.' : 'Esse andar ainda não existe.');
@@ -54,8 +56,9 @@ export function canBuildRoom(B, state, floor, cell, type) {
   if (cap && f.rooms.filter((r) => r.type === type).length >= cap) return no(`Só cabem ${cap} ${def.label.toLowerCase()} por andar${floor > 25 ? ' acima do 25º' : ''}.`);
   const h = def.height ?? 1;
   if (floor > 0 && floor + h - 1 > state.floors.length) return no('Precisa de um andar acima para essa sala.');
-  if (placeX(B, state, floor, cell, def.cells, h) < 0) return no('Não cabe nesse espaço.');
-  const reserve = tutorialReserve(B, state, floor, placeX(B, state, floor, cell, def.cells, h), type);
+  const x = placeX(B, state, floor, cell, def.cells, h);
+  if (x < 0) return no('Não cabe nesse espaço.');
+  const reserve = tutorialReserve(B, state, floor, x, type);
   if (reserve) return no(reserve);
   if (state.money < roomCost(B, state, Math.abs(floor), type)) return no('Dinheiro insuficiente.');
   return { ok: true };
@@ -70,6 +73,37 @@ export function buildRoom(B, state, floor, cell, type) {
   const x = placeX(B, state, floor, cell, B.rooms[type].cells, B.rooms[type].height ?? 1);
   levelOf(state, floor).rooms.push({ id, type, x, building: true, stock: 0, level: 1 });
   state.jobs.push({ id: state.nextJobId++, kind: 'room', floor, roomId: id, remaining: total, total });
+  return { ok: true };
+}
+
+/** Aplica só o encaixe mostrado na prévia. As obras continuam referenciando as mesmas salas. */
+export function repackTutorial(B, state, preview) {
+  const moves = tutorialBlocked(B, state) && tutorialRepack(B, state);
+  if (!moves || JSON.stringify(moves) !== JSON.stringify(preview)) return no('O encaixe mudou. Reveja a prévia.');
+  for (const move of moves) state.floors[0].rooms.find((r) => r.id === move.id).x = move.to;
+  return { ok: true };
+}
+
+export const lobbyJob = (state) => state.jobs.find((job) => job.kind === 'lobby');
+
+export function canBuildLobby(B, state) {
+  if (state.lobby) return no(state.lobby.building ? 'O Lobby já está em obra.' : 'O Lobby já está pronto.');
+  const locked = lockReason(B, state, 'lobby');
+  if (locked) return no(`${locked}.`);
+  const queue = canQueue(B, state);
+  if (!queue.ok) return queue;
+  if (state.money < roomCost(B, state, 1, 'lobby')) return no('Dinheiro insuficiente.');
+  return { ok: true };
+}
+
+export function buildLobby(B, state) {
+  const check = canBuildLobby(B, state);
+  if (!check.ok) return check;
+  const total = roomTime(B, state, 1, 'lobby');
+  const id = state.nextRoomId++;
+  state.money -= roomCost(B, state, 1, 'lobby');
+  state.lobby = { id, building: true };
+  state.jobs.push({ id: state.nextJobId++, kind: 'lobby', floor: 1, roomId: id, remaining: total, total });
   return { ok: true };
 }
 
@@ -138,7 +172,7 @@ export function digBasement(B, state) {
 }
 
 /** Tipos de sala que fazem sentido no piso `floor` (subsolo: só as de subsolo; andares: as outras). */
-export const typesForLevel = (B, floor) => Object.keys(B.rooms).filter((t) => !B.rooms[t].wip && !!B.rooms[t].basement === floor < 0);
+export const typesForLevel = (B, floor) => Object.keys(B.rooms).filter((t) => t !== 'lobby' && !B.rooms[t].wip && !!B.rooms[t].basement === floor < 0);
 
 export const upgradeJob = (state, roomId) => state.jobs.find((j) => j.kind === 'upgrade' && j.roomId === roomId);
 

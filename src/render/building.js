@@ -227,6 +227,12 @@ export function drawBuilding(ctx, B, state, view, t, jiggle = () => [0, 0]) {
     ctx.fillRect(L.x0 + SIDE, y, L.bw - SIDE * 2, ROOM_H);
     drawCore(ctx, L, y, B, hour);
     if (built && state.floors.length >= 2) drawShaftDoors(ctx, L, y, n, eload, frame);
+    if (n === 1 && state.lobby) {
+      const def = B.rooms.lobby;
+      const sprite = roomSprite(def.art, state.lobby.building ? 'obra' : 'pronta', phaseOfHour(B, hour), frame, def.cells);
+      const center = Math.floor((sprite.width - CORE_W) / 2);
+      ctx.drawImage(sprite, center, 0, CORE_W, ROOM_H, L.x0 + SIDE, y, CORE_W, ROOM_H);
+    }
     const gx = L.x0 + SIDE + CORE_W;
     if (!built) {
       // andar em obra: esqueleto do andar inteiro (12 espaços) se a arte existe, senão blocos de 4

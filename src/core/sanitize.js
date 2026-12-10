@@ -26,8 +26,17 @@ export function sanitize(B, s) {
   };
   s.floors = s.floors.slice(0, B.maxFloors).map(fixLevel);
   s.basements = (Array.isArray(s.basements) ? s.basements : []).slice(0, B.basement.max).map(fixLevel);
-  const kindOk = (j) => j.kind === 'floor' || j.kind === 'room' || j.kind === 'dig' || j.kind === 'elevator' || (j.kind === 'upgrade' && Number.isInteger(j.toLevel));
+  const kindOk = (j) => j.kind === 'floor' || j.kind === 'room' || j.kind === 'dig' || j.kind === 'elevator' || j.kind === 'lobby' || (j.kind === 'upgrade' && Number.isInteger(j.toLevel));
   s.jobs = s.jobs.filter((j) => j && kindOk(j) && Number.isFinite(j.remaining) && Number.isFinite(j.total) && Number.isInteger(j.floor));
+  const legacyLobby = s.floors.flatMap((floor) => floor.rooms).find((room) => room.type === 'lobby');
+  if (legacyLobby) {
+    const { x, type, ...access } = legacyLobby;
+    s.lobby ??= access;
+    for (const floor of s.floors) floor.rooms = floor.rooms.filter((room) => room.type !== 'lobby');
+    const job = s.jobs.find((j) => j.kind === 'room' && j.roomId === legacyLobby.id);
+    if (job) Object.assign(job, { kind: 'lobby', floor: 1 });
+  }
+  if (!Number.isInteger(s.lobby?.id)) s.lobby = null;
   s.elevators = Math.floor(num(s.elevators, 0, 0));
   return s;
 }

@@ -1,5 +1,5 @@
 // Painel inferior: escolher o que construir num espaço livre, ou ver a sala existente.
-import { buildRoom, canBuildRoom, collectRoom, upgradeCentral, upgradeJob, upgradeRoom } from '../core/actions.js';
+import { buildLobby, buildRoom, canBuildLobby, canBuildRoom, collectRoom, lobbyJob, upgradeCentral, upgradeJob, upgradeRoom } from '../core/actions.js';
 import { phaseOf } from '../core/clock.js';
 import { centralCapacity, collection, levelMult, roomCost, projectedRoomIncome, roomLevelCost, roomTime, stockCap, upgradeCost, visualTier } from '../core/econ.js';
 import { emit } from '../events.js';
@@ -55,6 +55,18 @@ function renderCore() {
     const r = buildElevator(B, state);
     if (!r.ok) toast(r.reason?.startsWith('Dinheiro') ? `Faltam $ ${fmtMoney(Math.max(1, Math.ceil(elevatorCost(B, state) - state.money)))} para o elevador.` : r.reason);
   });
+  if (current.floor === 1) {
+    const access = document.createElement('section');
+    access.innerHTML = '<h2>Lobby · acesso do térreo</h2><p class="lobby-status"></p><button type="button" class="opt build-lobby"></button>';
+    access.querySelector('button').addEventListener('click', () => {
+      const result = buildLobby(B, state);
+      if (!result.ok) toast(refusal(result, roomCost(B, state, 1, 'lobby'), state.money));
+      const focus = document.activeElement === access.querySelector('button');
+      refreshLobby();
+      if (result.ok && focus) root.querySelector('.close').focus();
+    });
+    root.prepend(access);
+  }
   const close = document.createElement('button');
   close.type = 'button'; close.className = 'close'; close.textContent = 'Fechar';
   close.addEventListener('click', closeSheet);
@@ -71,12 +83,29 @@ function refreshCore() {
   const f = el().querySelector('.ficha');
   const html = describeCore(B, state);
   if (f.innerHTML !== html) f.innerHTML = html;
+  if (current.floor === 1) refreshLobby();
+}
+
+function refreshLobby() {
+  const { B, state } = ctx;
+  const b = el().querySelector('.build-lobby');
+  const p = el().querySelector('.lobby-status');
+  const job = lobbyJob(state);
+  const check = canBuildLobby(B, state);
+  const cost = roomCost(B, state, 1, 'lobby');
+  const status = job
+    ? `Em obra · ${fmtDuration(job.remaining)} restantes${state.jobs.indexOf(job) >= state.builders ? ' · aguardando pedreiro' : ''}`
+    : state.lobby ? 'Lobby pronto.' : check.ok ? 'Obra estrutural fora das vagas.' : refusal(check, cost, state.money);
+  if (p.textContent !== status) p.textContent = status;
+  b.textContent = `Construir Lobby · $ ${fmtMoney(cost)} · ${fmtDuration(roomTime(B, state, 1, 'lobby'))}`;
+  b.hidden = !!state.lobby;
+  b.setAttribute('aria-disabled', String(!check.ok));
 }
 
 export function openSheet(B, state, floor, cell, { focus = false } = {}) {
   ctx = { B, state };
   current = { floor, cell };
-  if (cell < 0) { clearSelection(); shownKind = 'nucleo'; renderCore(); if (focus) el().querySelector('.build-elev')?.focus(); return; }
+  if (cell < 0) { clearSelection(); shownKind = 'nucleo'; renderCore(); if (focus) el().querySelector('.build-lobby:not([hidden]), .build-elev')?.focus(); return; }
   const room = roomHere();
   const prev = getSelection();
   // espaço livre: fica selecionado; a sala já escolhida continua valendo se couber no novo vão
@@ -167,7 +196,7 @@ function render() {
     const opts = root.querySelector('.opts');
     for (const [type, r] of Object.entries(B.rooms)) {
       if (allowedTypes(state) && !allowedTypes(state).includes(type)) continue; // menu que cresce com o tutorial
-      if (r.wip || r.basement) continue; // salas de subsolo só aparecem nos subsolos
+      if (r.wip || r.basement || type === 'lobby') continue;
       if (r.cells > run.end - run.start) continue; // não cabe
       if (r.onlyFloor && r.onlyFloor !== floor) continue;
       const b = document.createElement('button');

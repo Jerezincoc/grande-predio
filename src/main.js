@@ -196,7 +196,7 @@ function checkUnlocks() {
   for (const t of unlockedTypes(B, state)) {
     if (known.has(t)) continue;
     known.add(t);
-    toast(`Nova sala liberada: ${B.rooms[t].label}`);
+    toast(t === 'lobby' ? 'Lobby liberado no acesso do térreo.' : `Nova sala liberada: ${B.rooms[t].label}`);
   }
 }
 
@@ -247,18 +247,25 @@ function frame(now) {
   drawBuilding(ctx, B, state, view, tNow, (kind, id) => (calm ? [0, 0] : jiggle(state, kind, id, now / 1000)));
   drawRings(ctx, B, state, view, tNow);
   keepSelectionInView();
-  if (getSelection()) drawSelection(ctx, B, state, view, getSelection(), tNow);
-  else drawHint(ctx, B, state, view, tNow);
+  const selection = getSelection();
+  if (selection) drawSelection(ctx, B, state, view, selection, tNow);
+  drawHint(ctx, B, state, view, tNow, !!selection);
   drawCursor(ctx, B, state, view, tNow);
   fx.reduced = calm; // a opção do menu vale também para partículas e tremida
   drawFx(ctx, B, state, view);
-  updateMural(B, state);
+  updateMural(B, state, onTutorialRepack);
   updateHud(B, state);
   if (now - predioT > 500) { predioT = now; renderPredio(B, state); }
   refreshSheet();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+function onTutorialRepack() {
+  closeSheet();
+  persist();
+  toast('Térreo reorganizado. O tutorial pode continuar.');
+}
 
 // gancho de depuração: window.__jogo no console
 window.__jogo = { get state() { return state; }, B, view, canvas, emit, get api() { return gameView(B, state); } };
