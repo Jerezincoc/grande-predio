@@ -1,8 +1,10 @@
 import { buildFloor, collectRoom } from './core/actions.js';
 import { BALANCE as B } from './core/balance.js';
 import { applyOffline } from './core/offline.js';
-import { SAVE_KEY, load, saveGame, storedRev, wipe } from './core/save.js';
+import { quarantinedSaves } from './core/save.js';
 import { safeStorage } from './core/storage.js';
+import { saveSession } from './save-session.js';
+import { registerPwa } from './pwa.js';
 import { advance, tick } from './core/sim.js';
 import { createState } from './core/state.js';
 import { collection, incomePerSecond } from './core/econ.js';
@@ -39,7 +41,9 @@ const SPEED = Math.max(0, Number(params.get('speed')) || 1); // ?speed=20 aceler
 
 // ----- estado: carrega o save e aplica o tempo offline
 const storage = safeStorage();
-let state = load(B, storage) ?? createState(B);
+const saveConflict = document.getElementById('save-conflict');
+const session = saveSession(B, storage, window, () => { saveConflict.hidden = false; });
+let state = session.initial ?? createState(B);
 let simWall = Date.now(); // relógio real até onde o estado está simulado (é isto que se grava como savedAt)
 const STALL = 1; // segundos sem quadro: a aba ficou escondida ou travou, o tempo é creditado como ausência
 const prefs = loadPrefs(storage);
@@ -139,30 +143,40 @@ window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') 
 document.addEventListener('click', (e) => { if (e.target.closest('button') && e.target !== muteBtn) play('ui.click'); }, true);
 
 // ----- salvar
-let warnedSave = false, conflict = false;
+let warnedSave = false;
 const persist = () => {
-  if (conflict) return false; // outra aba tem um save mais novo: não sobrescrever
-  const { status } = saveGame(storage, state, simWall);
-  if (status === 'conflict') {
-    conflict = true;
-    toast('Este prédio foi alterado em outra aba. Recarregue a página para continuar de lá; esta aba não vai mais salvar.', 12000);
-  } else if (status !== 'ok' && !warnedSave) {
+  const status = session.persist(state, simWall);
+  if ((status === 'temporary' || status === 'failed') && !warnedSave) {
     warnedSave = true;
     toast(status === 'temporary' ? 'Este navegador não guarda o progresso: ele vale só nesta aba, enquanto ela estiver aberta.' : 'Não estou conseguindo salvar neste navegador. Seu progresso vale só enquanto a aba estiver aberta.', 8000);
   }
   if (status === 'ok') warnedSave = false;
-  return status === 'ok';
+  return status;
 };
-window.addEventListener('storage', (e) => { if (e.key === SAVE_KEY && !conflict && storedRev(storage) > (state.rev ?? 0)) persist(); });
+function replaceState(next, time) {
+  state = next;
+  simWall = time;
+  known = new Set(unlockedTypes(B, state));
+  view.cam = 0;
+  acc = 0;
+  snap = null;
+  closeSheet();
+}
 bindMenu({
   prefs, storage, toast, getState: () => state, saveNow: persist, lastSavedAt: () => state.savedAt,
+  hasConflict: () => session.conflict,
+  exportSave: () => JSON.stringify({ ...state, savedAt: simWall }, null, 2),
+  getQuarantine: () => quarantinedSaves(B, storage),
+  importSave(text, accept) {
+    const time = Date.now();
+    const result = session.importSave(text, time, state.rev, accept);
+    if (result.status === 'ok' || result.status === 'temporary') replaceState(result.state, time);
+    return result.status;
+  },
   wipe() {
-    wipe(storage);
-    conflict = false; simWall = Date.now();
-    state = createState(B);
-    known = new Set(unlockedTypes(B, state));
-    view.cam = 0;
-    closeSheet();
+    const status = session.wipe();
+    if (status === 'ok') replaceState(createState(B), Date.now());
+    return status;
   },
 });
 bindPredio({ B, getState: () => state, toast });
@@ -245,5 +259,5 @@ window.__jogo = { get state() { return state; }, B, view, canvas, emit, get api(
 
 // ----- PWA: cache offline (só no build; no `vite dev` o service worker atrapalharia)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); });
+  registerPwa(navigator.serviceWorker, `${import.meta.env.BASE_URL}sw.js`, document.getElementById('pwa-update'), () => location.reload(), persist);
 }

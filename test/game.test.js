@@ -4,7 +4,8 @@ import { collection, floorCost, incomePerSecond, roomCost, stockCap, totalCapaci
 import { lockReason, residentCount, unlockedTypes, xpNeeded } from '../src/core/residents.js';
 import { applyOffline } from '../src/core/offline.js';
 import { SAVE_VERSION } from '../src/core/state.js';
-import { load, migrate, save, saveGame } from '../src/core/save.js';
+import { QUARANTINE_KEY, SAVE_KEY, load, migrate, quarantinedSaves, save, saveGame, wipe } from '../src/core/save.js';
+import { safeStorage } from '../src/core/storage.js';
 import { diffAway, snapshot } from '../src/core/away.js';
 import { advance } from '../src/core/sim.js';
 import { roomAt } from '../src/core/grid.js';
@@ -284,14 +285,32 @@ describe('save adulterado', () => {
 });
 
 describe('cópia do save ilegível', () => {
-  it('guarda o texto original antes de recomeçar', () => {
+  it('guarda cada texto original, inclusive após sobrescrever e apagar o save ativo', () => {
     const st = memStorage();
-    st.setItem('grande-predio:save', '{"version":99,"x":1}');
+    const future = '{ "version": 99, "rev": 800 }';
+    const broken = '{lixo';
+    st.setItem(SAVE_KEY, future);
     expect(load(B, st)).toBeNull();
-    expect(st.getItem('grande-predio:save-backup')).toBe('{"version":99,"x":1}');
-    st.setItem('grande-predio:save', '{lixo');
+    expect(st.key(1)).toMatch(new RegExp(`^${QUARANTINE_KEY}:`));
+    expect(st.getItem(st.key(1))).toBe(future);
+    expect(st.getItem(SAVE_KEY)).toBe(future);
+    expect(saveGame(st, newState(), 5).status).toBe('ok');
+    st.setItem(SAVE_KEY, broken);
+    expect(wipe(st)).toBe('ok');
+    expect(st.getItem(SAVE_KEY)).toBeNull();
+    expect(quarantinedSaves(B, st)).toEqual([future, broken]);
+  });
+
+  it('preserva o texto ativo quando o navegador não confirma a cópia', () => {
+    const st = memStorage();
+    st.setItem(SAVE_KEY, '');
+    const set = st.setItem;
+    st.setItem = (key, value) => { if (key === SAVE_KEY) set(key, value); };
     expect(load(B, st)).toBeNull();
-    expect(st.getItem('grande-predio:save-backup')).toBe('{lixo');
+    expect(saveGame(st, newState(), 5).status).toBe('failed');
+    expect(wipe(st)).toBe('failed');
+    expect(st.getItem(SAVE_KEY)).toBe('');
+    expect(quarantinedSaves(B, st)).toEqual(['']);
   });
 });
 
@@ -364,6 +383,15 @@ describe('persistência', () => {
     expect(saveGame(st, s, 5).status).toBe('temporary');
     expect(s.savedAt).toBe(0);
   });
+  it('continua salvando depois de cair para o Map de safeStorage', () => {
+    const st = safeStorage(); // o ambiente Node não tem window.localStorage
+    const s = newState();
+    expect(st.durable).toBe(false);
+    expect(saveGame(st, s, 5).status).toBe('temporary');
+    expect(saveGame(st, s, 10).status).toBe('temporary');
+    expect(s.rev).toBe(2);
+    expect(load(B, st)).toMatchObject({ rev: 2, savedAt: 10 });
+  });
   it('gravação que não persiste (lê de volta diferente) é falha', () => {
     const st = memStorage(); st.setItem = () => {};
     expect(saveGame(st, newState(), 5).status).toBe('failed');
@@ -377,6 +405,18 @@ describe('persistência', () => {
     const kept = load(B, st);
     expect(kept.floors[0].rooms).toHaveLength(1); // a construção continua lá
     expect(kept.savedAt).toBe(2000);
+  });
+  it('confere novamente a revisão depois de serializar e antes de escrever', () => {
+    const st = memStorage();
+    const a = newState(); saveGame(st, a, 1000);
+    const b = load(B, st);
+    Object.defineProperty(b, 'money', { enumerable: true, get() {
+      a.money = 200;
+      expect(saveGame(st, a, 2000).status).toBe('ok');
+      return 100;
+    } });
+    expect(saveGame(st, b, 3000).status).toBe('conflict');
+    expect(load(B, st)).toMatchObject({ money: 200, savedAt: 2000, rev: 2 });
   });
   it('ocultar → salvar → reabrir credita a ausência uma vez só', () => {
     const st = memStorage(); const s = newState({ money: 1000 });

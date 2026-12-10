@@ -22,6 +22,8 @@
       <div class="hud-res"><span class="lbl">Moradores</span> <strong id="residents">0</strong><div class="bar"><i id="res-bar"></i></div></div>
       <div class="hud-builders"><span class="lbl">Pedreiros</span> <strong id="builders">0/1</strong><div class="hud-gems" title="Gemas: só vêm de missões">◆ <strong id="gems">0</strong></div></div>
     </header>
+    <p id="save-conflict" class="hud-notice" role="status" hidden>Outra aba alterou o save. Recarregue a página para continuar de lá.</p>
+    <div id="pwa-update" class="hud-notice" hidden><span role="status">Nova versão disponível.</span> <button type="button">Recarregar</button></div>
     <main id="stage"><div id="mural" role="status" aria-live="polite" hidden></div><canvas id="view" role="application" aria-label="Prédio em corte. Setas andam pelo prédio, Enter abre, Esc fecha." aria-describedby="kbd-status"></canvas><div id="kbd-status" class="sr-only" aria-live="polite"></div></main>
     <section id="sheet" hidden aria-live="polite"></section>
     <footer id="dock">
@@ -34,8 +36,12 @@
     <dialog id="dlg-config" aria-labelledby="cfg-title">
       <h2 id="cfg-title">Menu</h2>
       <p id="cfg-saved" class="dim"></p>
+      <p id="cfg-save-status" role="status" hidden></p>
       <div class="cfg-list">
         <button id="cfg-save" type="button">Salvar agora</button>
+        <div class="row"><button id="cfg-export" type="button">Exportar save</button><button id="cfg-import" type="button">Importar save</button></div>
+        <input id="cfg-save-file" type="file" accept=".json,application/json" hidden>
+        <button id="cfg-quarantine" type="button" hidden>Exportar save em quarentena</button>
         <label class="cfg-toggle"><input id="cfg-reduce" type="checkbox"> <span>Reduzir movimento<small>Para as animações do prédio e das moedas.</small></span></label>
         <label class="cfg-toggle"><input id="cfg-big" type="checkbox"> <span>Letras maiores<small>Aumenta o texto dos menus.</small></span></label>
         <button id="cfg-skip" type="button" hidden>Pular o tutorial</button>
