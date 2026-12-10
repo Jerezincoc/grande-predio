@@ -12,6 +12,13 @@ export function safeStorage() {
     return s;
   } catch {
     const m = new Map();
-    return { durable: false, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
+    return {
+      durable: false,
+      get length() { return m.size; },
+      key: (i) => [...m.keys()][i] ?? null,
+      getItem: (k) => m.get(k) ?? null,
+      setItem: (k, v) => void m.set(k, String(v)),
+      removeItem: (k) => void m.delete(k),
+    };
   }
 }

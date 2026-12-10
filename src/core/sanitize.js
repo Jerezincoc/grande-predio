@@ -8,6 +8,9 @@ export function sanitize(B, s) {
   s.time = num(s.time, 0, 0);
   s.builders = Math.floor(num(s.builders, 1, 1));
   s.savedAt = num(s.savedAt, 0, 0);
+  s.tutorial.step = Math.floor(num(s.tutorial.step, 0, 0));
+  s.tutorial.hold = num(s.tutorial.hold, 0, 0);
+  s.tutorial.wait = num(s.tutorial.wait, 0, 0);
   s.gems = Math.floor(num(s.gems, 0, 0));
   s.shop.queue = Math.min(B.gems.shop.queue.length, Math.floor(num(s.shop.queue, 0, 0)));
   s.shop.deposit = Math.min(B.gems.shop.deposit.length, Math.floor(num(s.shop.deposit, 0, 0)));

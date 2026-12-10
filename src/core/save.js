@@ -1,8 +1,11 @@
 import { SAVE_VERSION, createState } from './state.js';
 import { sanitize } from './sanitize.js';
 import { finishedTutorial } from './tutorial.js';
+import { BALANCE } from './balance.js';
 
 export const SAVE_KEY = 'grande-predio:save';
+export const QUARANTINE_KEY = `${SAVE_KEY}-quarentena`;
+const LEGACY_BACKUP_KEY = `${SAVE_KEY}-backup`;
 
 function migrateV2(raw) {
   if (!Array.isArray(raw.floors)) return raw;
@@ -19,7 +22,7 @@ export function migrate(B, raw) {
   if (raw.version === 5) raw = { ...raw, rev: 0, version: 6 }; // v6: revisão do save (detecta gravação de outra aba)
   if (raw.version === 6) raw = { ...raw, version: 7 }; // v7: gemas, compras e missões (os campos novos nascem de createState)
   if (raw.version === 7) raw = { ...raw, basements: [], version: 8 }; // v8: subsolos
-  if (raw.version !== SAVE_VERSION) return null; // versão futura ou desconhecida: recomeça
+  if (raw.version !== SAVE_VERSION) return null;
   // Quando o jogo estabilizar, migrações de versão para versão entram aqui.
   const base = createState(B);
   const ok =
@@ -29,60 +32,107 @@ export function migrate(B, raw) {
   return { ...base, ...raw, stats: { ...base.stats, ...raw.stats }, shop: { ...base.shop, ...raw.shop }, basements: Array.isArray(raw.basements) ? raw.basements : [], missions: { ...base.missions, ...raw.missions }, resident: { ...base.resident, ...raw.resident }, tutorial: { ...base.tutorial, ...raw.tutorial }, version: SAVE_VERSION };
 }
 
-/** Revisão gravada no armazenamento (0 se não há save ou ele não tem revisão). */
-export function storedRev(storage) {
+const revision = (rev) => Number.isSafeInteger(rev) && rev >= 0 ? rev : 0;
+
+export function parseSave(B, text) {
   try {
-    const text = storage.getItem(SAVE_KEY);
-    const rev = text ? JSON.parse(text)?.rev : 0;
-    return Number.isFinite(rev) ? rev : 0;
-  } catch { return 0; }
+    const state = migrate(B, JSON.parse(text));
+    if (!state) return null;
+    state.rev = revision(state.rev);
+    return sanitize(B, state);
+  } catch { return null; }
+}
+
+export function readSaveText(storage) {
+  try { return storage.getItem(SAVE_KEY); } catch { return undefined; }
+}
+
+function* quarantineKeys(storage) {
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (key?.startsWith(`${QUARANTINE_KEY}:`)) yield key;
+  }
+}
+
+export function quarantineSave(storage, text) {
+  try {
+    for (const key of quarantineKeys(storage)) if (storage.getItem(key) === text) return true;
+    // Abas podem arquivar ao mesmo tempo. Cada cópia recebe sua própria chave.
+    const id = [...crypto.getRandomValues(new Uint32Array(4))].join('-');
+    const key = `${QUARANTINE_KEY}:${id}`;
+    storage.setItem(key, text);
+    return storage.getItem(key) === text;
+  } catch { return false; }
+}
+
+export function quarantinedSaves(B, storage) {
+  const texts = new Set();
+  try {
+    for (const key of quarantineKeys(storage)) {
+      const text = storage.getItem(key);
+      if (text !== null) texts.add(text);
+    }
+    const legacy = storage.getItem(LEGACY_BACKUP_KEY);
+    if (legacy !== null) texts.add(legacy);
+    const active = storage.getItem(SAVE_KEY);
+    if (active !== null && !parseSave(B, active)) texts.add(active);
+  } catch { /* devolve as cópias que conseguiu ler */ }
+  return [...texts];
 }
 
 /**
  * Grava a partida e CONFIRMA lendo de volta. `storage` é qualquer objeto com getItem/setItem/removeItem
  * (localStorage no navegador). `simulatedAtMs` é a data (relógio real, ms) até onde o estado foi de fato
  * simulado: é daí que o tempo offline vai contar, e não do instante em que gravamos.
- * Devolve { status, savedAt }:
+ * Devolve { status, savedAt } e, quando a cópia confere, o texto gravado:
  *  - 'ok'        gravou e a leitura de volta confere;
  *  - 'temporary' o navegador só tem memória (vale enquanto a aba estiver aberta);
  *  - 'failed'    cota cheia, modo privado ou escrita recusada (o estado em memória fica intacto);
- *  - 'conflict'  outra aba gravou uma revisão mais nova: esta aba NÃO sobrescreve.
- * `state.savedAt` e `state.rev` só mudam quando a gravação é confirmada.
+ *  - 'conflict'  outra aba alterou o save.
+ * Uma gravação temporária confirmada avança `state.rev`; `state.savedAt` indica o último save durável.
  */
-export function saveGame(storage, state, simulatedAtMs) {
-  const rev = state.rev ?? 0;
-  if (storedRev(storage) > rev) return { status: 'conflict', savedAt: state.savedAt };
-  const next = rev + 1;
-  const text = JSON.stringify({ ...state, rev: next, savedAt: simulatedAtMs });
+export function saveGame(storage, state, simulatedAtMs, { expected, B = BALANCE } = {}) {
+  const result = (status) => ({ status, savedAt: state.savedAt });
   try {
+    const previous = storage.getItem(SAVE_KEY);
+    if (expected !== undefined && previous !== expected) return result('conflict');
+    const stored = previous === null ? null : parseSave(B, previous);
+    const rev = revision(state.rev);
+    if (stored && stored.rev > rev) return result('conflict');
+    if (previous !== null && !stored && !quarantineSave(storage, previous)) return result('failed');
+    const next = rev + 1;
+    const text = JSON.stringify({ ...state, rev: next, savedAt: simulatedAtMs });
+    // Confere de novo após preparar o JSON. localStorage não oferece uma escrita condicional atômica.
+    if (storage.getItem(SAVE_KEY) !== previous) return result('conflict');
     storage.setItem(SAVE_KEY, text);
-    if (storage.getItem(SAVE_KEY) !== text) return { status: 'failed', savedAt: state.savedAt };
+    const written = storage.getItem(SAVE_KEY);
+    if (written !== text) return result(written === previous ? 'failed' : 'conflict');
+    state.rev = next;
+    if (storage.durable === false) return { ...result('temporary'), text };
+    state.savedAt = simulatedAtMs;
+    return { ...result('ok'), text };
   } catch {
-    return { status: 'failed', savedAt: state.savedAt }; // cota cheia ou modo privado: o jogo segue, só não grava
+    return result('failed');
   }
-  if (storage.durable === false) return { status: 'temporary', savedAt: state.savedAt };
-  state.rev = next;
-  state.savedAt = simulatedAtMs;
-  return { status: 'ok', savedAt: simulatedAtMs };
 }
 
 /** Atalho: true só quando a gravação foi confirmada. */
 export const save = (storage, state, simulatedAtMs) => saveGame(storage, state, simulatedAtMs).status === 'ok';
 
-function backup(storage, text) {
-  try { storage.setItem(`${SAVE_KEY}-backup`, text); } catch { /* sem espaço: segue sem cópia */ }
+export function load(B, storage, text = readSaveText(storage)) {
+  if (text == null) return null;
+  const state = parseSave(B, text);
+  if (!state) quarantineSave(storage, text);
+  return state;
 }
 
-export function load(B, storage) {
+export function wipe(storage, { expected, B = BALANCE } = {}) {
   try {
-    const text = storage.getItem(SAVE_KEY);
-    const m = text ? migrate(B, JSON.parse(text)) : null;
-    if (text && !m) backup(storage, text); // save ilegível: guarda cópia antes que o próximo salvamento o sobrescreva
-    return m && sanitize(B, m);
-  } catch {
-    try { const t = storage.getItem(SAVE_KEY); if (t) backup(storage, t); } catch { /* ignora */ }
-    return null;
-  }
+    const previous = storage.getItem(SAVE_KEY);
+    if (expected !== undefined && previous !== expected) return 'conflict';
+    if (previous !== null && !parseSave(B, previous) && !quarantineSave(storage, previous)) return 'failed';
+    if (storage.getItem(SAVE_KEY) !== previous) return 'conflict';
+    storage.removeItem(SAVE_KEY);
+    return storage.getItem(SAVE_KEY) === null ? 'ok' : 'failed';
+  } catch { return 'failed'; }
 }
-
-export const wipe = (storage) => { storage.removeItem(SAVE_KEY); storage.removeItem(`${SAVE_KEY}-backup`); };

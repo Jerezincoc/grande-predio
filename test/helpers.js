@@ -11,7 +11,13 @@ for (const r of Object.values(BFree.rooms)) delete r.unlock;
 export const newState = (over = {}) => Object.assign(createState(B), { tutorial: finishedTutorial(), shop: { queue: 99, deposit: 0 } }, over) // fila grande: os testes de regras enfileiram à vontade;
 export const memStorage = () => {
   const m = new Map();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  return {
+    get length() { return m.size; },
+    key: (i) => [...m.keys()][i] ?? null,
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => m.set(k, v),
+    removeItem: (k) => m.delete(k),
+  };
 };
 
 /** Coloca uma sala pronta direto no estado (sem passar pela obra). */
