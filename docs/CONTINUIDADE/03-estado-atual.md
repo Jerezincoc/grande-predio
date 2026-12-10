@@ -22,11 +22,11 @@ Depois do merge, confira que o conteúdo chegou à `main` (`git log main`) e atu
 - **Ligações novas (S8 mínimo):** gemas no HUD e botão **Prédio** (`src/ui/predio.js`) com loja de gemas, missões, recursos, escavar B1-B3 e construir nos subsolos.
 
 ## Pendências
-- S1/S2: IndexedDB com revisão e `session.js` (hoje só localStorage).
+- S1/S2: IndexedDB com transação (hoje localStorage com revisão, aviso entre abas, quarentena e exportar/importar).
 - S3: Lobby como obra estrutural e encaixe automático de saves bloqueados.
 - Arte da cisterna e do lixo (A3); desgaste por idade e render 4×2 final (A4).
 - Tocar no subsolo para selecionar a sala (hoje só pelo botão Prédio).
 - I5: estrela (depende de S7, já no #30).
-- Teste em celular real; aviso de nova versão do PWA; acessibilidade do canvas.
+- Teste em celular real; acessibilidade do canvas. (Aviso de nova versão do PWA: feito.)
 - **Aprovação da prancha de arte pelo dono** antes de propagar o tratamento às outras salas.
 - Recalibrar economia (tutorial t5-t8, gemas, Central).

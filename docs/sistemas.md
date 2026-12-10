@@ -10,6 +10,6 @@ Regras e decisões do motor (`src/core`). O resumo de cada PR está na descriç�
 - **Missões:** as 221 do catálogo; as que dependem de sistemas inexistentes ficam inertes (`missionBoard().activeTotal`).
 
 ## Pendências declaradas
-- **S1:** o save usa `localStorage` com revisão e leitura de volta (não é atômico entre abas). Faltam a transação em IndexedDB, `session.js` e a separação entre `simulatedThrough` e `savedAt` (hoje `savedAt` já guarda a data simulada).
+- **S1:** o save usa `localStorage` com revisão, releitura antes de gravar e aviso entre abas (`src/save-session.js`); saves ilegíveis vão para quarentena (`grande-predio:save-quarentena:*`) e o menu exporta/importa. Segue sem escrita atômica entre abas. Faltam a transação em IndexedDB e a separação entre `simulatedThrough` e `savedAt` (hoje `savedAt` já guarda a data simulada).
 - **S3:** Lobby estrutural fora da grade e realocação gratuita de save já travado (hoje: o Lobby cai no 2º andar e o tutorial de um save travado é liberado).
 - Rotinas (diárias, baú, vistoria), arte própria de cisterna e coleta de lixo, e selecionar o subsolo tocando no prédio (hoje pelo botão **Prédio**).
